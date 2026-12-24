@@ -1,5 +1,14 @@
 import type { ChatMessage } from './api';
 
+export type UserTierTag = 'standard' | 'vip' | 'trial' | 'reseller';
+
+export interface AvailableCountryOption {
+  country_code: string;
+  country_name: string;
+  count: number;
+  min_ping_ms: number;
+}
+
 export interface AdminUser {
   id: string;
   sub_token: string;
@@ -10,12 +19,30 @@ export interface AdminUser {
   bound_code_id: string | null;
   created_at: number;
   last_sub_fetch_at: number | null;
+  server_limit: number;
+  preferred_countries: string[];
+  happ_announce: string | null;
+  sub_salt: number;
+  tier_tag: UserTierTag;
+  admin_note: string | null;
   bound_code: string | null;
   code_redeemed_at: number | null;
   code_batch_label: string | null;
   unread_count: number;
   status: 'active' | 'expired' | 'banned';
 }
+
+export type BulkScope = 'selected' | 'all' | 'active' | 'expired' | 'banned' | 'vip';
+export type BulkActionType =
+  | 'broadcast_chat'
+  | 'set_announce'
+  | 'set_server_limit'
+  | 'adjust_duration'
+  | 'set_tier'
+  | 'shuffle_nodes'
+  | 'ban'
+  | 'unban'
+  | 'delete';
 
 export interface AdminCode {
   id: string;
@@ -108,7 +135,68 @@ export const adminApi = {
     return resp.ok;
   },
 
-  getUsers: () => reqJson<{ server_now: number; users: AdminUser[] }>('/api/admin/users'),
+  getUsers: () =>
+    reqJson<{
+      server_now: number;
+      users: AdminUser[];
+      available_countries: AvailableCountryOption[];
+    }>('/api/admin/users'),
+
+  updateUserControls: (
+    id: string,
+    payload: {
+      server_limit?: number;
+      preferred_countries?: string[];
+      happ_announce?: string | null;
+      tier_tag?: UserTierTag;
+      admin_note?: string | null;
+    }
+  ) =>
+    reqJson<{
+      success: boolean;
+      id: string;
+      server_limit: number;
+      preferred_countries: string[];
+      happ_announce: string | null;
+      tier_tag: UserTierTag;
+      admin_note: string | null;
+    }>(`/api/admin/users/${encodeURIComponent(id)}/controls`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  shuffleUserNodes: (id: string) =>
+    reqJson<{ success: boolean; id: string; sub_salt: number }>(
+      `/api/admin/users/${encodeURIComponent(id)}/shuffle`,
+      { method: 'POST' }
+    ),
+
+  rotateUserToken: (id: string) =>
+    reqJson<{ success: boolean; id: string; sub_token: string }>(
+      `/api/admin/users/${encodeURIComponent(id)}/rotate-token`,
+      { method: 'POST' }
+    ),
+
+  runBulkUsers: (payload: {
+    scope: BulkScope;
+    user_ids?: string[];
+    action: BulkActionType;
+    message?: string;
+    happ_announce?: string | null;
+    server_limit?: number;
+    preferred_countries?: string[];
+    update_countries?: boolean;
+    mode?: 'add' | 'subtract' | 'set_from_now';
+    days?: number;
+    hours?: number;
+    minutes?: number;
+    tier_tag?: UserTierTag;
+    ban_reason?: string | null;
+  }) =>
+    reqJson<{ success: boolean; action: string; affected: number }>('/api/admin/users/bulk', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   banUser: (id: string, is_banned: boolean, ban_reason?: string) =>
     reqJson<{ success: boolean }>(`/api/admin/users/${encodeURIComponent(id)}/ban`, {

@@ -86,16 +86,47 @@ async function getActiveServerPool(db: D1Database): Promise<CachedServerNode[]> 
   return nodes;
 }
 
+function parsePreferredCountries(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed
+          .map((c) => String(c || '').trim().toUpperCase())
+          .filter((c) => /^[A-Z]{2}$/.test(c))
+      )
+    );
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Smart Per-User Load-Balanced 30-Server Allocator:
- * - Every subscription receives EXACTLY 30 elite servers (fast refresh, fast Happ ping).
- * - Guarantees maximum country diversity (top countries first).
- * - Deterministically distributes users across distinct server cohorts within each country
- *   using `user.id` hash so users never crowd onto the same single server!
+ * Smart Per-User Load-Balanced Server Allocator:
+ * - Respects exact per-user `server_limit` (1..150, default 30).
+ * - Respects optional `preferred_countries` ISO-2 whitelist (gracefully falls back if empty).
+ * - Deterministically distributes users across distinct server cohorts using
+ *   `user.id + sub_salt` hash so Admin "Shuffle Nodes" gives a fresh set instantly!
  */
-async function buildUserHappPayload(db: D1Database, userId: string): Promise<string> {
-  const pool = await getActiveServerPool(db);
-  if (pool.length === 0) return '[]';
+async function buildUserHappPayload(db: D1Database, user: UserRow): Promise<string> {
+  const fullPool = await getActiveServerPool(db);
+  if (fullPool.length === 0) return '[]';
+
+  const targetCount = Math.max(
+    1,
+    Math.min(150, Number(user.server_limit) || SERVERS_PER_SUBSCRIPTION)
+  );
+  const preferred = parsePreferredCountries(user.preferred_countries);
+  let pool = fullPool;
+  if (preferred.length > 0) {
+    const allowedSet = new Set(preferred);
+    const filtered = fullPool.filter((n) => allowedSet.has((n.country_code || '').toUpperCase()));
+    if (filtered.length > 0) {
+      pool = filtered;
+    }
+  }
 
   // Group verified servers by country (each group is already sorted by quality + lowest ping)
   const byCountry = new Map<string, CachedServerNode[]>();
@@ -111,19 +142,19 @@ async function buildUserHappPayload(db: D1Database, userId: string): Promise<str
     (a, b) => a[0].ping_ms - b[0].ping_ms
   );
 
-  const userSlot = fnv1aHash(userId);
+  const salt = Number(user.sub_salt) || 0;
+  const userSlot = fnv1aHash(`${user.id}:${salt}`);
   const selected: CachedServerNode[] = [];
   const pickedIds = new Set<string>();
+  const maxRounds = Math.max(12, Math.ceil(targetCount / Math.max(1, countryGroups.length)) + 6);
 
   // Multi-pass round-robin across countries with per-user cohort offset
-  for (let round = 0; round < 6 && selected.length < SERVERS_PER_SUBSCRIPTION; round++) {
+  for (let round = 0; round < maxRounds && selected.length < targetCount; round++) {
     let addedInRound = false;
-    for (let cIdx = 0; cIdx < countryGroups.length && selected.length < SERVERS_PER_SUBSCRIPTION; cIdx++) {
+    for (let cIdx = 0; cIdx < countryGroups.length && selected.length < targetCount; cIdx++) {
       const grp = countryGroups[cIdx];
-      // Use top-speed slice (up to 10 fastest nodes per country) for load distribution
-      const sliceLen = Math.min(grp.length, 10);
+      const sliceLen = Math.min(grp.length, Math.max(10, targetCount));
       if (round >= sliceLen) continue;
-      // Rotate starting server per user AND slightly per country so cohorts stay balanced
       const pickIdx = (userSlot + cIdx + round) % sliceLen;
       const candidate = grp[pickIdx];
       if (!pickedIds.has(candidate.id)) {
@@ -135,9 +166,9 @@ async function buildUserHappPayload(db: D1Database, userId: string): Promise<str
     if (!addedInRound) break;
   }
 
-  // Fallback fill if total unique countries/slices < 30
+  // Fallback fill up to targetCount from active pool
   for (const node of pool) {
-    if (selected.length >= SERVERS_PER_SUBSCRIPTION) break;
+    if (selected.length >= targetCount) break;
     if (!pickedIds.has(node.id)) {
       pickedIds.add(node.id);
       selected.push(node);
@@ -159,7 +190,7 @@ async function getAuthenticatedUser(
   const user = await env.DB.prepare('SELECT * FROM users WHERE id = ?')
     .bind(payload.userId)
     .first<UserRow>();
-  if (!user || user.sub_token !== payload.subToken) return null;
+  if (!user) return null;
   return user;
 }
 
@@ -582,14 +613,17 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       });
     }
 
-    const payloadJson = await buildUserHappPayload(c.env.DB, user.id);
+    const payloadJson = await buildUserHappPayload(c.env.DB, user);
+    const customAnnounce = (user.happ_announce || '').trim() || undefined;
+    const subTitle = user.tier_tag === 'vip' ? 'NULLGATE VPN • VIP' : 'NULLGATE VPN';
 
     return new Response(payloadJson, {
       status: 200,
       headers: buildHappHeaders({
-        title: 'NULLGATE VPN',
+        title: subTitle,
         expiresAt: user.expires_at,
         includeAnnounce: true,
+        customAnnounce,
         supportUrl: renewUrl,
       }),
     });

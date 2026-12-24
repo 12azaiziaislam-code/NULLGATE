@@ -5,6 +5,7 @@ import {
   fromBase64Utf8,
   generateActivationCode,
   generateCodeId,
+  generateSubToken,
   getSessionCookie,
   nowUnix,
   setSessionCookie,
@@ -91,51 +92,100 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
   });
 
   // --- Users Management ---
+  const ALLOWED_TIERS = new Set(['standard', 'vip', 'trial', 'reseller']);
+
+  function normalizeCountryList(input: unknown): string[] {
+    if (!Array.isArray(input)) return [];
+    return Array.from(
+      new Set(
+        input
+          .map((x) => String(x || '').trim().toUpperCase())
+          .filter((x) => /^[A-Z]{2}$/.test(x))
+      )
+    );
+  }
+
+  function parseStoredCountries(raw: string | null | undefined): string[] {
+    if (!raw) return [];
+    try {
+      return normalizeCountryList(JSON.parse(raw));
+    } catch {
+      return [];
+    }
+  }
+
   router.get('/users', async (c) => {
     const now = nowUnix();
-    const rows = await c.env.DB.prepare(
-      `SELECT
-        u.id,
-        u.sub_token,
-        u.plan_type,
-        u.expires_at,
-        u.is_banned,
-        u.ban_reason,
-        u.bound_code_id,
-        u.created_at,
-        u.last_sub_fetch_at,
-        ac.code AS bound_code,
-        ac.redeemed_at AS code_redeemed_at,
-        ac.batch_label AS code_batch_label,
-        (
-          SELECT COUNT(*)
-          FROM chat_messages cm
-          WHERE cm.user_id = u.id AND cm.sender = 'user' AND cm.is_read = 0
-        ) AS unread_count
-      FROM users u
-      LEFT JOIN activation_codes ac ON ac.id = u.bound_code_id
-      ORDER BY u.created_at DESC`
-    ).all<{
-      id: string;
-      sub_token: string;
-      plan_type: string;
-      expires_at: number;
-      is_banned: number;
-      ban_reason: string | null;
-      bound_code_id: string | null;
-      created_at: number;
-      last_sub_fetch_at: number | null;
-      bound_code: string | null;
-      code_redeemed_at: number | null;
-      code_batch_label: string | null;
-      unread_count: number;
-    }>();
+    const [rows, countryRows] = await Promise.all([
+      c.env.DB.prepare(
+        `SELECT
+          u.id,
+          u.sub_token,
+          u.plan_type,
+          u.expires_at,
+          u.is_banned,
+          u.ban_reason,
+          u.bound_code_id,
+          u.created_at,
+          u.last_sub_fetch_at,
+          COALESCE(u.server_limit, 30) AS server_limit,
+          u.preferred_countries,
+          u.happ_announce,
+          COALESCE(u.sub_salt, 0) AS sub_salt,
+          COALESCE(u.tier_tag, 'standard') AS tier_tag,
+          u.admin_note,
+          ac.code AS bound_code,
+          ac.redeemed_at AS code_redeemed_at,
+          ac.batch_label AS code_batch_label,
+          (
+            SELECT COUNT(*)
+            FROM chat_messages cm
+            WHERE cm.user_id = u.id AND cm.sender = 'user' AND cm.is_read = 0
+          ) AS unread_count
+        FROM users u
+        LEFT JOIN activation_codes ac ON ac.id = u.bound_code_id
+        ORDER BY u.created_at DESC`
+      ).all<{
+        id: string;
+        sub_token: string;
+        plan_type: string;
+        expires_at: number;
+        is_banned: number;
+        ban_reason: string | null;
+        bound_code_id: string | null;
+        created_at: number;
+        last_sub_fetch_at: number | null;
+        server_limit: number;
+        preferred_countries: string | null;
+        happ_announce: string | null;
+        sub_salt: number;
+        tier_tag: string;
+        admin_note: string | null;
+        bound_code: string | null;
+        code_redeemed_at: number | null;
+        code_batch_label: string | null;
+        unread_count: number;
+      }>(),
+      c.env.DB.prepare(
+        `SELECT country_code, country_name, COUNT(*) AS count, MIN(ping_ms) AS min_ping_ms
+         FROM servers
+         WHERE is_active = 1
+         GROUP BY country_code, country_name
+         ORDER BY count DESC, min_ping_ms ASC`
+      ).all<{
+        country_code: string;
+        country_name: string;
+        count: number;
+        min_ping_ms: number;
+      }>(),
+    ]);
 
     const users = (rows.results ?? []).map((u) => {
       const status =
         u.is_banned === 1 ? 'banned' : u.expires_at <= now ? 'expired' : 'active';
       return {
         ...u,
+        preferred_countries: parseStoredCountries(u.preferred_countries),
         status,
       };
     });
@@ -143,7 +193,337 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
     return c.json({
       server_now: now,
       users,
+      available_countries: countryRows.results ?? [],
     });
+  });
+
+  // --- Bulk Multi-User Command Engine (MUST come before /users/:id/*) ---
+  router.post('/users/bulk', async (c) => {
+    let body: {
+      scope?: 'selected' | 'all' | 'active' | 'expired' | 'banned' | 'vip';
+      user_ids?: string[];
+      action?:
+        | 'broadcast_chat'
+        | 'set_announce'
+        | 'set_server_limit'
+        | 'adjust_duration'
+        | 'set_tier'
+        | 'shuffle_nodes'
+        | 'ban'
+        | 'unban'
+        | 'delete';
+      message?: string;
+      happ_announce?: string | null;
+      server_limit?: number;
+      preferred_countries?: string[] | null;
+      update_countries?: boolean;
+      mode?: 'add' | 'subtract' | 'set_from_now';
+      days?: number;
+      hours?: number;
+      minutes?: number;
+      tier_tag?: string;
+      ban_reason?: string | null;
+    };
+
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: 'Invalid JSON payload.' }, 400);
+    }
+
+    const scope = body.scope || 'selected';
+    const action = body.action;
+    if (!action) {
+      return c.json({ error: 'Missing bulk action.' }, 400);
+    }
+
+    const now = nowUnix();
+    let targetRows: Array<{ id: string; expires_at: number }> = [];
+
+    if (scope === 'selected') {
+      const ids = Array.isArray(body.user_ids)
+        ? Array.from(new Set(body.user_ids.map((id) => String(id).trim()).filter(Boolean)))
+        : [];
+      if (ids.length === 0) {
+        return c.json({ error: 'Select at least one user.' }, 400);
+      }
+      // Fetch matching users in safe chunks
+      for (let i = 0; i < ids.length; i += 60) {
+        const chunk = ids.slice(i, i + 60);
+        const placeholders = chunk.map(() => '?').join(',');
+        const res = await c.env.DB.prepare(
+          `SELECT id, expires_at FROM users WHERE id IN (${placeholders})`
+        )
+          .bind(...chunk)
+          .all<{ id: string; expires_at: number }>();
+        targetRows.push(...(res.results ?? []));
+      }
+    } else if (scope === 'all') {
+      const res = await c.env.DB.prepare('SELECT id, expires_at FROM users').all<{
+        id: string;
+        expires_at: number;
+      }>();
+      targetRows = res.results ?? [];
+    } else if (scope === 'active') {
+      const res = await c.env.DB.prepare(
+        'SELECT id, expires_at FROM users WHERE is_banned = 0 AND expires_at > ?'
+      )
+        .bind(now)
+        .all<{ id: string; expires_at: number }>();
+      targetRows = res.results ?? [];
+    } else if (scope === 'expired') {
+      const res = await c.env.DB.prepare(
+        'SELECT id, expires_at FROM users WHERE is_banned = 0 AND expires_at <= ?'
+      )
+        .bind(now)
+        .all<{ id: string; expires_at: number }>();
+      targetRows = res.results ?? [];
+    } else if (scope === 'banned') {
+      const res = await c.env.DB.prepare(
+        'SELECT id, expires_at FROM users WHERE is_banned = 1'
+      ).all<{ id: string; expires_at: number }>();
+      targetRows = res.results ?? [];
+    } else if (scope === 'vip') {
+      const res = await c.env.DB.prepare(
+        "SELECT id, expires_at FROM users WHERE tier_tag = 'vip'"
+      ).all<{ id: string; expires_at: number }>();
+      targetRows = res.results ?? [];
+    }
+
+    if (targetRows.length === 0) {
+      return c.json({ error: 'No matching users found for this target.' }, 400);
+    }
+
+    const stmts: D1PreparedStatement[] = [];
+
+    if (action === 'broadcast_chat') {
+      const text = (body.message || '').trim();
+      if (!text) return c.json({ error: 'Broadcast message cannot be empty.' }, 400);
+      if (text.length > 2000) return c.json({ error: 'Message too long (max 2000 chars).' }, 400);
+      for (const u of targetRows) {
+        stmts.push(
+          c.env.DB.prepare(
+            `INSERT INTO chat_messages (user_id, sender, message, is_read, created_at)
+             VALUES (?, 'admin', ?, 0, ?)`
+          ).bind(u.id, text, now)
+        );
+      }
+    } else if (action === 'set_announce') {
+      const announce = (body.happ_announce || '').trim().slice(0, 280) || null;
+      for (const u of targetRows) {
+        stmts.push(
+          c.env.DB.prepare('UPDATE users SET happ_announce = ? WHERE id = ?').bind(announce, u.id)
+        );
+      }
+    } else if (action === 'set_server_limit') {
+      const limit = Math.max(1, Math.min(150, Math.floor(Number(body.server_limit) || 30)));
+      const updateCountries = Boolean(body.update_countries);
+      const countriesList = normalizeCountryList(body.preferred_countries);
+      const countriesJson = countriesList.length > 0 ? JSON.stringify(countriesList) : null;
+      for (const u of targetRows) {
+        if (updateCountries) {
+          stmts.push(
+            c.env.DB.prepare(
+              'UPDATE users SET server_limit = ?, preferred_countries = ? WHERE id = ?'
+            ).bind(limit, countriesJson, u.id)
+          );
+        } else {
+          stmts.push(
+            c.env.DB.prepare('UPDATE users SET server_limit = ? WHERE id = ?').bind(limit, u.id)
+          );
+        }
+      }
+    } else if (action === 'adjust_duration') {
+      const mode = body.mode || 'add';
+      const days = Math.max(0, Math.floor(Number(body.days) || 0));
+      const hours = Math.max(0, Math.floor(Number(body.hours) || 0));
+      const minutes = Math.max(0, Math.floor(Number(body.minutes) || 0));
+      const delta = days * 86400 + hours * 3600 + minutes * 60;
+      if (delta <= 0 && mode !== 'set_from_now') {
+        return c.json({ error: 'Duration must be greater than 0 minutes.' }, 400);
+      }
+      for (const u of targetRows) {
+        let nextExp = u.expires_at;
+        if (mode === 'add') nextExp = Math.max(now, u.expires_at) + delta;
+        else if (mode === 'subtract') nextExp = Math.max(0, u.expires_at - delta);
+        else nextExp = now + delta;
+        stmts.push(
+          c.env.DB.prepare('UPDATE users SET expires_at = ? WHERE id = ?').bind(nextExp, u.id)
+        );
+      }
+    } else if (action === 'set_tier') {
+      const tier = (body.tier_tag || 'standard').trim().toLowerCase();
+      if (!ALLOWED_TIERS.has(tier)) {
+        return c.json({ error: 'Invalid tier tag.' }, 400);
+      }
+      for (const u of targetRows) {
+        stmts.push(c.env.DB.prepare('UPDATE users SET tier_tag = ? WHERE id = ?').bind(tier, u.id));
+      }
+    } else if (action === 'shuffle_nodes') {
+      for (const u of targetRows) {
+        stmts.push(
+          c.env.DB.prepare(
+            'UPDATE users SET sub_salt = COALESCE(sub_salt, 0) + 1 WHERE id = ?'
+          ).bind(u.id)
+        );
+      }
+    } else if (action === 'ban') {
+      const reason = (body.ban_reason || '').trim().slice(0, 240) || null;
+      for (const u of targetRows) {
+        stmts.push(
+          c.env.DB.prepare('UPDATE users SET is_banned = 1, ban_reason = ? WHERE id = ?').bind(
+            reason,
+            u.id
+          )
+        );
+      }
+    } else if (action === 'unban') {
+      for (const u of targetRows) {
+        stmts.push(
+          c.env.DB.prepare('UPDATE users SET is_banned = 0, ban_reason = NULL WHERE id = ?').bind(
+            u.id
+          )
+        );
+      }
+    } else if (action === 'delete') {
+      for (const u of targetRows) {
+        stmts.push(
+          c.env.DB.prepare(
+            `UPDATE activation_codes
+             SET status = 'revoked', redeemed_by_user_id = NULL
+             WHERE redeemed_by_user_id = ?`
+          ).bind(u.id),
+          c.env.DB.prepare('DELETE FROM chat_messages WHERE user_id = ?').bind(u.id),
+          c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(u.id)
+        );
+      }
+    } else {
+      return c.json({ error: 'Unsupported bulk action.' }, 400);
+    }
+
+    // Execute in safe chunks of 45 statements
+    for (let i = 0; i < stmts.length; i += 45) {
+      await c.env.DB.batch(stmts.slice(i, i + 45));
+    }
+
+    return c.json({
+      success: true,
+      action,
+      affected: targetRows.length,
+    });
+  });
+
+  // --- Per-User Advanced Controls (Quota, Country Lock, Happ Banner, Tier, CRM Note) ---
+  router.patch('/users/:id/controls', async (c) => {
+    const userId = c.req.param('id');
+    let body: {
+      server_limit?: number;
+      preferred_countries?: string[] | null;
+      happ_announce?: string | null;
+      tier_tag?: string;
+      admin_note?: string | null;
+    };
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: 'Invalid JSON payload.' }, 400);
+    }
+
+    const existing = await c.env.DB.prepare(
+      'SELECT id, server_limit, preferred_countries, happ_announce, tier_tag, admin_note FROM users WHERE id = ?'
+    )
+      .bind(userId)
+      .first<{
+        id: string;
+        server_limit: number | null;
+        preferred_countries: string | null;
+        happ_announce: string | null;
+        tier_tag: string | null;
+        admin_note: string | null;
+      }>();
+
+    if (!existing) {
+      return c.json({ error: 'User not found.' }, 404);
+    }
+
+    const nextLimit =
+      body.server_limit !== undefined
+        ? Math.max(1, Math.min(150, Math.floor(Number(body.server_limit) || 30)))
+        : existing.server_limit ?? 30;
+
+    let nextCountries = existing.preferred_countries;
+    if (body.preferred_countries !== undefined) {
+      const cleaned = normalizeCountryList(body.preferred_countries);
+      nextCountries = cleaned.length > 0 ? JSON.stringify(cleaned) : null;
+    }
+
+    const nextAnnounce =
+      body.happ_announce !== undefined
+        ? (body.happ_announce || '').trim().slice(0, 280) || null
+        : existing.happ_announce;
+
+    const rawTier =
+      body.tier_tag !== undefined
+        ? String(body.tier_tag || 'standard').trim().toLowerCase()
+        : existing.tier_tag || 'standard';
+    const nextTier = ALLOWED_TIERS.has(rawTier) ? rawTier : 'standard';
+
+    const nextNote =
+      body.admin_note !== undefined
+        ? (body.admin_note || '').trim().slice(0, 500) || null
+        : existing.admin_note;
+
+    await c.env.DB.prepare(
+      `UPDATE users
+       SET server_limit = ?, preferred_countries = ?, happ_announce = ?, tier_tag = ?, admin_note = ?
+       WHERE id = ?`
+    )
+      .bind(nextLimit, nextCountries, nextAnnounce, nextTier, nextNote, userId)
+      .run();
+
+    return c.json({
+      success: true,
+      id: userId,
+      server_limit: nextLimit,
+      preferred_countries: parseStoredCountries(nextCountries),
+      happ_announce: nextAnnounce,
+      tier_tag: nextTier,
+      admin_note: nextNote,
+    });
+  });
+
+  // Instant Node Shuffle (re-allocates a fresh cohort of servers on next Happ refresh)
+  router.post('/users/:id/shuffle', async (c) => {
+    const userId = c.req.param('id');
+    const existing = await c.env.DB.prepare(
+      'SELECT id, COALESCE(sub_salt, 0) AS sub_salt FROM users WHERE id = ?'
+    )
+      .bind(userId)
+      .first<{ id: string; sub_salt: number }>();
+    if (!existing) return c.json({ error: 'User not found.' }, 404);
+
+    const nextSalt = (existing.sub_salt || 0) + 1;
+    await c.env.DB.prepare('UPDATE users SET sub_salt = ? WHERE id = ?')
+      .bind(nextSalt, userId)
+      .run();
+
+    return c.json({ success: true, id: userId, sub_salt: nextSalt });
+  });
+
+  // Rotate Subscription Token (instantly invalidates any leaked Happ link!)
+  router.post('/users/:id/rotate-token', async (c) => {
+    const userId = c.req.param('id');
+    const existing = await c.env.DB.prepare('SELECT id, sub_token FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{ id: string; sub_token: string }>();
+    if (!existing) return c.json({ error: 'User not found.' }, 404);
+
+    const nextToken = generateSubToken();
+    await c.env.DB.prepare('UPDATE users SET sub_token = ? WHERE id = ?')
+      .bind(nextToken, userId)
+      .run();
+
+    return c.json({ success: true, id: userId, sub_token: nextToken });
   });
 
   router.patch('/users/:id/ban', async (c) => {

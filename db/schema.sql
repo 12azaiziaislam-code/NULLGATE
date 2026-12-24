@@ -13,7 +13,13 @@ CREATE TABLE IF NOT EXISTS users (
   ban_reason TEXT,
   bound_code_id TEXT REFERENCES activation_codes(id) ON DELETE SET NULL,
   created_at INTEGER NOT NULL,
-  last_sub_fetch_at INTEGER
+  last_sub_fetch_at INTEGER,
+  server_limit INTEGER NOT NULL DEFAULT 30 CHECK (server_limit BETWEEN 1 AND 150),
+  preferred_countries TEXT,
+  happ_announce TEXT,
+  sub_salt INTEGER NOT NULL DEFAULT 0,
+  tier_tag TEXT NOT NULL DEFAULT 'standard',
+  admin_note TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_expires_at ON users (expires_at);

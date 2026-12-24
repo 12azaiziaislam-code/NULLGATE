@@ -32,6 +32,12 @@ export interface UserRow {
   bound_code_id: string | null;
   created_at: number;
   last_sub_fetch_at: number | null;
+  server_limit?: number;
+  preferred_countries?: string | null;
+  happ_announce?: string | null;
+  sub_salt?: number;
+  tier_tag?: string;
+  admin_note?: string | null;
 }
 
 export interface ActivationCodeRow {
