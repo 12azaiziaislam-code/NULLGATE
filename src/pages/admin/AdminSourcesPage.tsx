@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -324,51 +324,62 @@ export function AdminSourcesPage() {
                             : a.sources.tierGlobal}
                         </span>
                       </div>
-                      <div dir="ltr" className="font-mono-tech mt-1 truncate text-[11px] text-slate-300">
+                      <div
+                        dir="ltr"
+                        className="font-mono-tech mt-1 truncate text-[11px] text-slate-300 rtl:text-right"
+                      >
                         {src.url}
                       </div>
                       {src.notes && (
-                        <div className="mt-1 text-[11px] text-slate-400">{src.notes}</div>
+                        <div
+                          dir="auto"
+                          className="mt-1 text-[11px] text-slate-400 rtl:text-right"
+                        >
+                          {src.notes}
+                        </div>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => moveItem(idx, -1)}
-                      className="cursor-pointer rounded-lg border border-white/[0.08] bg-[#111216] p-1.5 text-slate-300 transition hover:border-white/20 hover:text-white disabled:opacity-25"
-                    >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === sources.length - 1}
-                      onClick={() => moveItem(idx, 1)}
-                      className="cursor-pointer rounded-lg border border-white/[0.08] bg-[#111216] p-1.5 text-slate-300 transition hover:border-white/20 hover:text-white disabled:opacity-25"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveItem(idx, -1)}
+                        className="cursor-pointer rounded-lg border border-white/[0.08] bg-[#111216] p-1.5 text-slate-300 transition hover:border-white/20 hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === sources.length - 1}
+                        onClick={() => moveItem(idx, 1)}
+                        className="cursor-pointer rounded-lg border border-white/[0.08] bg-[#111216] p-1.5 text-slate-300 transition hover:border-white/20 hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
 
-                    {/* Clean Hardware-style Switch */}
+                    {/* Clean Hardware-style Switch (forced LTR so knob never overflows in RTL) */}
                     <button
                       type="button"
                       role="switch"
+                      dir="ltr"
                       aria-checked={src.enabled}
                       onClick={() => toggleEnabled(src.id)}
                       title={src.enabled ? a.sources.enabled : a.sources.disabled}
-                      className={`relative mx-1 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition ${
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors ${
                         src.enabled
                           ? 'border-[#10B981]/50 bg-[#10B981]/25'
-                          : 'border-white/[0.1] bg-[#111216]'
+                          : 'border-white/[0.12] bg-[#111216]'
                       }`}
                     >
                       <span
-                        className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
+                        className={`block h-3.5 w-3.5 rounded-full transition-transform duration-150 ${
                           src.enabled
                             ? 'translate-x-4 bg-[#10B981]'
-                            : 'translate-x-0.5 bg-zinc-500'
+                            : 'translate-x-0 bg-zinc-500'
                         }`}
                       />
                     </button>

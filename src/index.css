@@ -82,12 +82,11 @@ html[dir="rtl"] .font-display {
     0 20px 50px -28px rgba(0, 0, 0, 0.7);
 }
 
-/* Opaque, crisp flush studio header — prevents scrolled content bleed-through */
+/* 100% solid opaque flush studio header — zero text bleed-through & zero GPU blur lag */
 .studio-header {
-  background: rgba(20, 22, 27, 0.96);
+  background-color: #14161B;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.75);
 }
 
 /* Elevated Graphite Panel */
