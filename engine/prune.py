@@ -55,6 +55,7 @@ async def _probe_single_port(
             connector = ProxyConnector.from_url(f"socks5://127.0.0.1:{socks_port}", rdns=True)
             async with aiohttp.ClientSession(
                 connector=connector,
+                cookie_jar=aiohttp.CookieJar(unsafe=True),
                 max_line_size=65536,
                 max_field_size=65536,
             ) as session:

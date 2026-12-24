@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -59,20 +59,20 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/4 (Batch Xray + Dual RU ISP)
+      - name: Run NULLGATE shard ${{ matrix.shard }}/6 (Batch Xray + Dual RU ISP)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
           python engine/main.py
           --shard-index ${{ matrix.shard }}
-          --shard-total 4
-          --concurrency 64
-          --max-gate2-seconds 95
-          --target-gemini 115
-          --max-per-country-pool 20
-          --ru-candidates 115
-          --max-servers 115
-          --max-per-country 18
+          --shard-total 6
+          --concurrency 72
+          --max-gate2-seconds 110
+          --target-gemini 120
+          --max-per-country-pool 24
+          --ru-candidates 120
+          --max-servers 120
+          --max-per-country 20
           --output-json /tmp/shard_${{ matrix.shard }}.json
           --skip-sync
 
@@ -116,8 +116,8 @@ jobs:
         run: >
           python engine/merge_sync.py
           --input-dir /tmp/shards
-          --max-servers 320
-          --max-per-country 30
+          --max-servers 550
+          --max-per-country 45
 
       - name: Commit updated last_scan.json if changed
         run: |

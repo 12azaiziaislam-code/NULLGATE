@@ -196,6 +196,8 @@ async def _check_gemini(
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
         "Cache-Control": "no-cache",
+        # Bypass EU/EEA GDPR consent.google.com redirect loops on European exit nodes
+        "Cookie": "SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiAo_CmBg; CONSENT=PENDING+987",
     }
     started = time.perf_counter()
     try:
@@ -203,7 +205,7 @@ async def _check_gemini(
             GEMINI_URL,
             headers=headers,
             allow_redirects=True,
-            max_redirects=5,
+            max_redirects=8,
             timeout=aiohttp.ClientTimeout(total=GEMINI_TIMEOUT_S),
         ) as resp:
             ping_ms = int((time.perf_counter() - started) * 1000)
@@ -460,6 +462,7 @@ async def _probe_node_via_port(
             )
             async with aiohttp.ClientSession(
                 connector=connector,
+                cookie_jar=aiohttp.CookieJar(unsafe=True),
                 max_line_size=65536,
                 max_field_size=65536,
             ) as session:
