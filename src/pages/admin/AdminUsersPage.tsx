@@ -655,6 +655,27 @@ export function AdminUsersPage() {
     return { total: users.length, active, expired, banned, unread };
   }, [users, nowSec]);
 
+  const bulkScopeCounts = useMemo(() => {
+    let active = 0;
+    let expired = 0;
+    let vip = 0;
+    for (const u of users) {
+      if (u.is_banned !== 1 && u.paused_remaining_seconds == null && u.expires_at > nowSec) active++;
+      else if (u.is_banned !== 1 && u.paused_remaining_seconds == null && u.expires_at <= nowSec) expired++;
+      if (u.tier_tag === 'vip') vip++;
+    }
+    return {
+      selected: selectedIds.size,
+      all: users.length,
+      active,
+      expired,
+      vip,
+      banned: kpis.banned,
+    };
+  }, [users, selectedIds.size, nowSec, kpis.banned]);
+
+  const bulkAffectedCount = bulkScopeCounts[bulkScope] ?? 0;
+
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return users.filter((u) => {
@@ -1282,99 +1303,92 @@ export function AdminUsersPage() {
         )}
       </div>
 
-      {/* Floating Cyber-Ops Multi-Select Bulk Command Dock */}
+      {/* Sleek Single-Row Floating Bulk Command Dock (Linear / Stripe discipline) */}
       {selectedIds.size > 0 && (
-        <div className="fixed inset-x-4 bottom-5 z-40 mx-auto max-w-4xl">
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#2DD4BF]/35 bg-[#151821] px-4 py-3 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]">
-            <div className="flex items-center gap-2.5">
-              <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-lg bg-[#2DD4BF]/15 px-2.5 py-1 text-xs font-bold text-[#5EEAD4]">
-                <Sparkles className="h-3.5 w-3.5" />
+        <div className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center">
+          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-white/[0.14] bg-[#161922]/96 px-2.5 py-2 shadow-[0_24px_60px_-10px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md">
+            <div className="flex shrink-0 items-center gap-1.5 pe-1">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#2DD4BF]/15 px-3 py-1.5 text-xs font-semibold text-[#5EEAD4]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
                 <span>{uc.selectedCount(selectedIds.size)}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedIds(new Set())}
-                className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.07] hover:text-white"
                 title={uc.clearSelection}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => openBulkModal('broadcast_chat', 'selected')}
-                className="btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold"
-              >
-                <Send className="h-3 w-3" />
-                <span>{uc.dockBroadcast}</span>
-              </button>
+            <span className="h-5 w-px shrink-0 bg-white/[0.1]" />
 
-              <button
-                type="button"
-                onClick={() => openBulkModal('set_announce', 'selected')}
-                className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
-              >
-                <Megaphone className="h-3 w-3 text-[#2DD4BF]" />
-                <span>{uc.dockBanner}</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => openBulkModal('broadcast_chat', 'selected')}
+              className="btn-primary inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>{uc.dockBroadcast}</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => openBulkModal('set_server_limit', 'selected')}
-                className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
-              >
-                <Server className="h-3 w-3 text-[#2DD4BF]" />
-                <span>{uc.dockQuota}</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => openBulkModal('adjust_duration', 'selected')}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.07] hover:text-white"
+            >
+              <Clock className="h-3.5 w-3.5 text-emerald-400" />
+              <span>{uc.dockTime}</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => openBulkModal('adjust_duration', 'selected')}
-                className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
-              >
-                <Clock className="h-3 w-3 text-emerald-300" />
-                <span>{uc.dockTime}</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => openBulkModal('set_server_limit', 'selected')}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.07] hover:text-white"
+            >
+              <Server className="h-3.5 w-3.5 text-[#2DD4BF]" />
+              <span>{uc.dockQuota}</span>
+            </button>
 
-              <button
-                type="button"
-                disabled={bulkSaving}
-                onClick={handleInstantBulkShuffle}
-                className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium disabled:opacity-45"
-              >
-                <Shuffle className="h-3 w-3 text-sky-300" />
-                <span>{uc.dockShuffle}</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => openBulkModal('set_announce', 'selected')}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.07] hover:text-white"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-slate-300" />
+              <span>{uc.bulkModalTitle.split(' ')[0]}</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => openBulkModal('set_tier', 'selected')}
-                className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
-              >
-                <Crown className="h-3 w-3 text-amber-300" />
-                <span>{uc.dockTier}</span>
-              </button>
+            <span className="h-5 w-px shrink-0 bg-white/[0.1]" />
 
-              <button
-                type="button"
-                onClick={() => openBulkModal('ban', 'selected')}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20"
-              >
-                <Ban className="h-3 w-3" />
-                <span>{uc.dockBan}</span>
-              </button>
+            <button
+              type="button"
+              disabled={bulkSaving}
+              onClick={handleInstantBulkShuffle}
+              title={uc.dockShuffle}
+              className="inline-flex shrink-0 cursor-pointer items-center rounded-xl p-2 text-sky-300 transition hover:bg-sky-400/12 disabled:opacity-45"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+            </button>
 
-              <button
-                type="button"
-                onClick={() => openBulkModal('delete', 'selected')}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/12 px-2.5 py-1.5 text-[11px] font-medium text-rose-200 hover:bg-rose-500/22"
-              >
-                <Trash2 className="h-3 w-3" />
-                <span>{uc.dockDelete}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => openBulkModal('ban', 'selected')}
+              title={uc.dockBan}
+              className="inline-flex shrink-0 cursor-pointer items-center rounded-xl p-2 text-amber-300 transition hover:bg-amber-400/12"
+            >
+              <Ban className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openBulkModal('delete', 'selected')}
+              title={uc.dockDelete}
+              className="inline-flex shrink-0 cursor-pointer items-center rounded-xl p-2 text-rose-400 transition hover:bg-rose-500/15"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       )}
@@ -2018,336 +2032,529 @@ export function AdminUsersPage() {
         </div>
       )}
 
-      {/* Unified Bulk Command & Broadcast Modal */}
+      {/* Two-Pane Executive Bulk Command Studio Modal (Linear / Stripe Grade) */}
       {bulkOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-5"
           onClick={() => setBulkOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#181A20] p-6 shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#161820] shadow-[0_36px_90px_-20px_rgba(0,0,0,0.95)]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-              <div className="flex items-center gap-2">
-                <Megaphone className="h-4 w-4 text-[#2DD4BF]" />
-                <h3 className="font-display text-base font-semibold text-white">
-                  {uc.bulkModalTitle}
-                </h3>
+            {/* Flush Studio Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-[#1B1E27] px-5 py-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-[#12141B] text-[#2DD4BF]">
+                  <SlidersHorizontal className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-white sm:text-base">
+                    {uc.bulkModalTitle}
+                  </h3>
+                  <p className="text-[11px] text-slate-400">{uc.bulkTargetLabel}</p>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setBulkOpen(false)}
-                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            {/* Target Scope Picker */}
-            <div className="mt-4">
-              <label className="font-mono-tech mb-2 block text-[10px] tracking-wider text-slate-400 uppercase">
-                {uc.bulkTargetLabel}
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedIds.size > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setBulkScope('selected')}
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                      bulkScope === 'selected'
-                        ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#5EEAD4]'
-                        : 'border-white/[0.08] bg-[#111216] text-slate-300'
-                    }`}
-                  >
-                    {uc.scopeSelected(selectedIds.size)}
-                  </button>
-                )}
-                {(
-                  [
-                    { id: 'all', label: uc.scopeAll },
-                    { id: 'active', label: uc.scopeActive },
-                    { id: 'expired', label: uc.scopeExpired },
-                    { id: 'vip', label: uc.scopeVip },
-                  ] as const
-                ).map((sc) => (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => setBulkScope(sc.id)}
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                      bulkScope === sc.id
-                        ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#5EEAD4]'
-                        : 'border-white/[0.08] bg-[#111216] text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {sc.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Action Mode Tabs */}
-            <div className="mt-4 flex flex-wrap gap-1.5 border-y border-white/[0.08] py-3">
-              {(
-                [
-                  { id: 'broadcast_chat', label: uc.dockBroadcast },
-                  { id: 'set_announce', label: uc.dockBanner },
-                  { id: 'set_server_limit', label: uc.dockQuota },
-                  { id: 'adjust_duration', label: uc.dockTime },
-                  { id: 'set_tier', label: uc.dockTier },
-                  { id: 'shuffle_nodes', label: uc.dockShuffle },
-                  { id: 'freeze', label: uc.dockFreeze },
-                  { id: 'unfreeze', label: uc.dockUnfreeze },
-                  { id: 'ban', label: uc.dockBan },
-                  { id: 'unban', label: uc.dockUnban },
-                  { id: 'delete', label: uc.dockDelete },
-                ] as const
-              ).map((act) => (
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-2.5 py-1 text-xs font-semibold text-[#5EEAD4]">
+                  <Users className="h-3.5 w-3.5" />
+                  <span dir="ltr" className="font-mono-tech">
+                    {bulkAffectedCount}
+                  </span>
+                </span>
                 <button
-                  key={act.id}
                   type="button"
-                  onClick={() => setBulkAction(act.id)}
-                  className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
-                    bulkAction === act.id
-                      ? act.id === 'delete'
-                        ? 'border-rose-500/50 bg-rose-500/20 text-rose-200'
-                        : 'border-white/30 bg-white/[0.12] text-white'
-                      : 'border-white/[0.07] bg-[#111216] text-slate-300 hover:text-white'
-                  }`}
+                  onClick={() => setBulkOpen(false)}
+                  className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
                 >
-                  {act.label}
+                  <X className="h-4 w-4" />
                 </button>
-              ))}
+              </div>
             </div>
 
-            {/* Dynamic Action Payload Fields */}
-            <div className="mt-4 space-y-4">
-              {bulkAction === 'broadcast_chat' && (
-                <div>
-                  <textarea
-                    rows={4}
-                    maxLength={2000}
-                    value={bulkMessage}
-                    onChange={(e) => setBulkMessage(e.target.value)}
-                    placeholder={uc.bulkChatPlaceholder}
-                    className="w-full rounded-xl border border-white/[0.09] bg-[#111216] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#2DD4BF]/50 focus:outline-none"
-                  />
-                  <p className="mt-1.5 text-[11px] text-slate-400">{uc.bulkChatHint}</p>
-                </div>
-              )}
-
-              {bulkAction === 'set_announce' && (
-                <div>
-                  <textarea
-                    rows={3}
-                    maxLength={280}
-                    value={bulkBanner}
-                    onChange={(e) => setBulkBanner(e.target.value)}
-                    placeholder={uc.bulkBannerPlaceholder}
-                    className="w-full rounded-xl border border-white/[0.09] bg-[#111216] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#2DD4BF]/50 focus:outline-none"
-                  />
-                  <p className="mt-1.5 text-[11px] text-slate-400">{uc.bulkBannerHint}</p>
-                </div>
-              )}
-
-              {bulkAction === 'set_server_limit' && (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="range"
-                      min={1}
-                      max={150}
-                      value={bulkLimit}
-                      onChange={(e) => setBulkLimit(Number(e.target.value))}
-                      className="h-1.5 flex-1 cursor-pointer accent-[#2DD4BF]"
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      max={150}
-                      value={bulkLimit}
-                      onChange={(e) =>
-                        setBulkLimit(Math.max(1, Math.min(150, Number(e.target.value) || 1)))
-                      }
-                      className="font-mono-tech w-16 rounded-lg border border-white/[0.1] bg-[#111216] px-2.5 py-1.5 text-center text-xs font-semibold text-white"
-                    />
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {QUOTA_PRESETS.map((n) => (
+            {/* Split Two-Pane Body */}
+            <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-12 md:overflow-hidden">
+              {/* Vertical Categorized Command Rail */}
+              <div className="border-b border-white/[0.08] bg-[#13151C] p-3 md:col-span-4 md:overflow-y-auto md:border-e md:border-b-0">
+                <div className="flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
+                  {(
+                    [
+                      { id: 'broadcast_chat', label: uc.dockBroadcast, icon: Send, tone: 'teal' },
+                      { id: 'set_announce', label: uc.dockBanner, icon: Megaphone, tone: 'teal' },
+                      { id: 'set_server_limit', label: uc.dockQuota, icon: Server, tone: 'neutral' },
+                      { id: 'adjust_duration', label: uc.dockTime, icon: Clock, tone: 'neutral' },
+                      { id: 'set_tier', label: uc.dockTier, icon: Crown, tone: 'amber' },
+                      { id: 'shuffle_nodes', label: uc.dockShuffle, icon: Shuffle, tone: 'neutral' },
+                      { id: 'freeze', label: `${uc.dockFreeze} / ${uc.dockUnfreeze}`, icon: Snowflake, tone: 'sky' },
+                      { id: 'ban', label: `${uc.dockBan} / ${uc.dockUnban}`, icon: Ban, tone: 'amber' },
+                      { id: 'delete', label: uc.dockDelete, icon: Trash2, tone: 'rose' },
+                    ] as const
+                  ).map((item) => {
+                    const Icon = item.icon;
+                    const isActive =
+                      bulkAction === item.id ||
+                      (item.id === 'freeze' && bulkAction === 'unfreeze') ||
+                      (item.id === 'ban' && bulkAction === 'unban');
+                    return (
                       <button
-                        key={n}
+                        key={item.id}
                         type="button"
-                        onClick={() => setBulkLimit(n)}
-                        className={`font-mono-tech cursor-pointer rounded-md border px-2.5 py-1 text-[11px] ${
-                          bulkLimit === n
-                            ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#5EEAD4]'
-                            : 'border-white/[0.08] bg-[#111216] text-slate-300'
+                        onClick={() => setBulkAction(item.id)}
+                        className={`relative flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-xs font-medium transition md:w-full ${
+                          isActive
+                            ? item.tone === 'rose'
+                              ? 'bg-rose-500/15 text-rose-200 ring-1 ring-rose-500/35'
+                              : 'bg-white/[0.08] text-white ring-1 ring-white/[0.12]'
+                            : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
                         }`}
                       >
-                        {n} {uc.serversShort}
+                        {isActive && (
+                          <span
+                            className={`hidden md:block absolute inset-y-2 start-0 w-[3px] rounded-full ${
+                              item.tone === 'rose' ? 'bg-rose-400' : 'bg-[#2DD4BF]'
+                            }`}
+                          />
+                        )}
+                        <Icon
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isActive
+                              ? item.tone === 'rose'
+                                ? 'text-rose-400'
+                                : item.tone === 'amber'
+                                  ? 'text-amber-300'
+                                  : item.tone === 'sky'
+                                    ? 'text-sky-300'
+                                    : 'text-[#2DD4BF]'
+                              : 'text-slate-500'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Clean Executive Workspace Pane */}
+              <div className="flex flex-col gap-5 p-5 md:col-span-8 md:overflow-y-auto">
+                {/* Compact Audience Segmented Bar with Live Counts */}
+                <div>
+                  <div className="mb-2 text-[11px] font-medium text-slate-400">
+                    {uc.bulkTargetLabel}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#111319] p-1.5">
+                    {selectedIds.size > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setBulkScope('selected')}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                          bulkScope === 'selected'
+                            ? 'bg-[#2DD4BF]/18 text-[#5EEAD4] ring-1 ring-[#2DD4BF]/35'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <span>{uc.scopeSelected(selectedIds.size)}</span>
+                      </button>
+                    )}
+                    {(
+                      [
+                        { id: 'all', label: uc.scopeAll, count: bulkScopeCounts.all },
+                        { id: 'active', label: uc.scopeActive, count: bulkScopeCounts.active },
+                        { id: 'expired', label: uc.scopeExpired, count: bulkScopeCounts.expired },
+                        { id: 'vip', label: uc.scopeVip, count: bulkScopeCounts.vip },
+                      ] as const
+                    ).map((sc) => (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => setBulkScope(sc.id)}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                          bulkScope === sc.id
+                            ? 'bg-white/[0.1] text-white'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <span>{sc.label}</span>
+                        <span
+                          dir="ltr"
+                          className="font-mono-tech rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-slate-300"
+                        >
+                          {sc.count}
+                        </span>
                       </button>
                     ))}
                   </div>
+                </div>
 
-                  <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
-                    <input
-                      type="checkbox"
-                      checked={bulkUpdateCountries}
-                      onChange={(e) => setBulkUpdateCountries(e.target.checked)}
-                      className="accent-[#2DD4BF]"
-                    />
-                    <span>{uc.bulkQuotaUpdateCountries}</span>
-                  </label>
+                {/* Workspace Content Area */}
+                <div className="flex-1 space-y-4">
+                  {bulkAction === 'broadcast_chat' && (
+                    <div className="space-y-3">
+                      <textarea
+                        rows={5}
+                        maxLength={2000}
+                        value={bulkMessage}
+                        onChange={(e) => setBulkMessage(e.target.value)}
+                        placeholder={uc.bulkChatPlaceholder}
+                        className="w-full resize-none rounded-xl border border-white/[0.1] bg-[#111319] px-4 py-3 text-xs leading-relaxed text-white placeholder:text-zinc-500 focus:border-[#2DD4BF]/50 focus:outline-none"
+                      />
+                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>{uc.bulkChatHint}</span>
+                        <span dir="ltr" className="font-mono-tech text-[10px] text-slate-500">
+                          {bulkMessage.length}/2000
+                        </span>
+                      </div>
+                    </div>
+                  )}
 
-                  {bulkUpdateCountries && (
-                    <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-white/[0.07] bg-[#111216] p-3">
-                      {availableCountries.map((c) => {
-                        const active = bulkCountries.includes(c.country_code);
-                        return (
+                  {bulkAction === 'set_announce' && (
+                    <div className="space-y-3.5">
+                      <textarea
+                        rows={3}
+                        maxLength={280}
+                        value={bulkBanner}
+                        onChange={(e) => setBulkBanner(e.target.value)}
+                        placeholder={uc.bulkBannerPlaceholder}
+                        className="w-full resize-none rounded-xl border border-white/[0.1] bg-[#111319] px-4 py-3 text-xs leading-relaxed text-white placeholder:text-zinc-500 focus:border-[#2DD4BF]/50 focus:outline-none"
+                      />
+                      {/* Realistic Happ App Banner Preview */}
+                      <div className="overflow-hidden rounded-xl border border-white/[0.09] bg-[#151829]">
+                        <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#1B1F36] px-3.5 py-2 text-[10px] text-slate-400">
+                          <span className="font-semibold text-white">NULLGATE VPN</span>
+                          <span>{uc.bannerPreviewLabel}</span>
+                        </div>
+                        <div className="px-4 py-3 text-center text-xs leading-relaxed text-slate-200">
+                          {bulkBanner.trim() || uc.bannerDefaultPreview}
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-slate-400">{uc.bulkBannerHint}</p>
+                    </div>
+                  )}
+
+                  {bulkAction === 'set_server_limit' && (
+                    <div className="space-y-4">
+                      <div className="rounded-xl border border-white/[0.08] bg-[#111319] p-4">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-slate-300">
+                            {uc.quotaLabel}
+                          </span>
+                          <span
+                            dir="ltr"
+                            className="font-mono-tech text-xl font-bold text-[#2DD4BF]"
+                          >
+                            {bulkLimit} {uc.serversShort}
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={1}
+                          max={150}
+                          value={bulkLimit}
+                          onChange={(e) => setBulkLimit(Number(e.target.value))}
+                          className="mt-3 h-1.5 w-full cursor-pointer accent-[#2DD4BF]"
+                        />
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {QUOTA_PRESETS.map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => setBulkLimit(n)}
+                              className={`font-mono-tech cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                                bulkLimit === n
+                                  ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#5EEAD4]'
+                                  : 'border-white/[0.08] bg-[#181A22] text-slate-300 hover:border-white/20'
+                              }`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.07] bg-[#111319] px-3.5 py-2.5 text-xs text-slate-200">
+                        <input
+                          type="checkbox"
+                          checked={bulkUpdateCountries}
+                          onChange={(e) => setBulkUpdateCountries(e.target.checked)}
+                          className="accent-[#2DD4BF]"
+                        />
+                        <span>{uc.bulkQuotaUpdateCountries}</span>
+                      </label>
+
+                      {bulkUpdateCountries && (
+                        <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-white/[0.08] bg-[#111319] p-3">
+                          {availableCountries.map((c) => {
+                            const active = bulkCountries.includes(c.country_code);
+                            return (
+                              <button
+                                key={c.country_code}
+                                type="button"
+                                onClick={() => toggleCountryInList(c.country_code, setBulkCountries)}
+                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] transition ${
+                                  active
+                                    ? 'border-[#2DD4BF]/55 bg-[#2DD4BF]/15 text-white'
+                                    : 'border-white/[0.08] bg-[#181A22] text-slate-300 hover:border-white/20'
+                                }`}
+                              >
+                                <CountryFlag code={c.country_code} name={c.country_name} size="xs" />
+                                <span>{c.country_name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {bulkAction === 'adjust_duration' && (
+                    <div className="space-y-4">
+                      {/* Segmented Add / Subtract / Set */}
+                      <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.08] bg-[#111319] p-1">
+                        {(
+                          [
+                            { id: 'add', label: a.users.modeAdd },
+                            { id: 'subtract', label: a.users.modeSubtract },
+                            { id: 'set_from_now', label: a.users.modeSet },
+                          ] as const
+                        ).map((m) => (
                           <button
-                            key={c.country_code}
+                            key={m.id}
                             type="button"
-                            onClick={() => toggleCountryInList(c.country_code, setBulkCountries)}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] ${
-                              active
-                                ? 'border-[#2DD4BF]/55 bg-[#2DD4BF]/15 text-white'
-                                : 'border-white/[0.08] bg-[#181A20] text-slate-300'
+                            onClick={() => setBulkDurMode(m.id)}
+                            className={`cursor-pointer rounded-lg py-2 text-xs font-semibold transition ${
+                              bulkDurMode === m.id
+                                ? 'bg-white/[0.12] text-white'
+                                : 'text-slate-400 hover:text-white'
                             }`}
                           >
-                            <CountryFlag code={c.country_code} name={c.country_name} size="xs" />
-                            <span>{c.country_name}</span>
+                            {m.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* 1-Click Gift Presets */}
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { label: '+1d', d: 1, h: 0 },
+                          { label: '+3d', d: 3, h: 0 },
+                          { label: '+7d', d: 7, h: 0 },
+                          { label: '+14d', d: 14, h: 0 },
+                          { label: '+30d', d: 30, h: 0 },
+                          { label: '+90d', d: 90, h: 0 },
+                        ].map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() => {
+                              setBulkDays(preset.d);
+                              setBulkHours(preset.h);
+                              setBulkMinutes(0);
+                            }}
+                            dir="ltr"
+                            className={`font-mono-tech cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                              bulkDays === preset.d && bulkHours === 0 && bulkMinutes === 0
+                                ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#5EEAD4]'
+                                : 'border-white/[0.08] bg-[#111319] text-slate-300 hover:border-white/20'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2.5">
+                        {[
+                          { label: a.common.days, val: bulkDays, set: setBulkDays },
+                          { label: a.common.hours, val: bulkHours, set: setBulkHours },
+                          { label: a.common.minutes, val: bulkMinutes, set: setBulkMinutes },
+                        ].map((f) => (
+                          <div
+                            key={f.label}
+                            className="rounded-xl border border-white/[0.08] bg-[#111319] p-3"
+                          >
+                            <label className="mb-1.5 block text-[11px] font-medium text-slate-400">
+                              {f.label}
+                            </label>
+                            <input
+                              type="number"
+                              dir="ltr"
+                              min={0}
+                              max={3650}
+                              value={f.val}
+                              onChange={(e) => f.set(Math.max(0, Number(e.target.value) || 0))}
+                              className="font-mono-tech w-full bg-transparent text-lg font-semibold text-white focus:outline-none"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {bulkAction === 'set_tier' && (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {(
+                        [
+                          { id: 'standard', icon: ShieldCheck, accent: 'text-slate-300' },
+                          { id: 'vip', icon: Crown, accent: 'text-amber-300' },
+                          { id: 'trial', icon: Sparkles, accent: 'text-sky-300' },
+                          { id: 'reseller', icon: Users, accent: 'text-purple-300' },
+                        ] as const
+                      ).map((tItem) => {
+                        const TIcon = tItem.icon;
+                        const active = bulkTier === tItem.id;
+                        return (
+                          <button
+                            key={tItem.id}
+                            type="button"
+                            onClick={() => setBulkTier(tItem.id)}
+                            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-start transition ${
+                              active
+                                ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/12 text-white'
+                                : 'border-white/[0.08] bg-[#111319] text-slate-300 hover:border-white/20'
+                            }`}
+                          >
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#181B24]">
+                              <TIcon className={`h-4 w-4 ${tItem.accent}`} />
+                            </div>
+                            <span className="text-xs font-semibold">{tierLabel(tItem.id)}</span>
                           </button>
                         );
                       })}
                     </div>
                   )}
-                </div>
-              )}
 
-              {bulkAction === 'adjust_duration' && (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {(
-                      [
-                        { id: 'add', label: a.users.modeAdd },
-                        { id: 'subtract', label: a.users.modeSubtract },
-                        { id: 'set_from_now', label: a.users.modeSet },
-                      ] as const
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setBulkDurMode(m.id)}
-                        className={`cursor-pointer rounded-lg py-2 text-xs font-medium ${
-                          bulkDurMode === m.id
-                            ? 'border border-white/25 bg-white/[0.1] text-white'
-                            : 'border border-white/[0.08] bg-[#111216] text-slate-300'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { label: a.common.days, val: bulkDays, set: setBulkDays },
-                      { label: a.common.hours, val: bulkHours, set: setBulkHours },
-                      { label: a.common.minutes, val: bulkMinutes, set: setBulkMinutes },
-                    ].map((f) => (
-                      <div key={f.label}>
-                        <label className="font-mono-tech mb-1 block text-[10px] text-slate-400">
-                          {f.label}
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={3650}
-                          value={f.val}
-                          onChange={(e) => f.set(Math.max(0, Number(e.target.value) || 0))}
-                          className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3 py-2 text-sm text-white"
-                        />
+                  {bulkAction === 'shuffle_nodes' && (
+                    <div className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#111319] p-4">
+                      <Shuffle className="mt-0.5 h-5 w-5 shrink-0 text-[#2DD4BF]" />
+                      <div>
+                        <div className="text-xs font-semibold text-white">{uc.shuffleTitle}</div>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                          {uc.shuffleDesc}
+                        </p>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  )}
+
+                  {(bulkAction === 'freeze' || bulkAction === 'unfreeze') && (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setBulkAction('freeze')}
+                          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-3 text-xs font-semibold transition ${
+                            bulkAction === 'freeze'
+                              ? 'border-sky-400/50 bg-sky-400/15 text-sky-200'
+                              : 'border-white/[0.08] bg-[#111319] text-slate-300'
+                          }`}
+                        >
+                          <Snowflake className="h-4 w-4" />
+                          <span>{uc.dockFreeze}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBulkAction('unfreeze')}
+                          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-3 text-xs font-semibold transition ${
+                            bulkAction === 'unfreeze'
+                              ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-200'
+                              : 'border-white/[0.08] bg-[#111319] text-slate-300'
+                          }`}
+                        >
+                          <Play className="h-4 w-4" />
+                          <span>{uc.dockUnfreeze}</span>
+                        </button>
+                      </div>
+                      <p className="rounded-xl border border-white/[0.07] bg-[#111319] p-3.5 text-xs leading-relaxed text-slate-300">
+                        {uc.freezeDesc}
+                      </p>
+                    </div>
+                  )}
+
+                  {(bulkAction === 'ban' || bulkAction === 'unban') && (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setBulkAction('ban')}
+                          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-3 text-xs font-semibold transition ${
+                            bulkAction === 'ban'
+                              ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
+                              : 'border-white/[0.08] bg-[#111319] text-slate-300'
+                          }`}
+                        >
+                          <Ban className="h-4 w-4" />
+                          <span>{uc.dockBan}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBulkAction('unban')}
+                          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-3 text-xs font-semibold transition ${
+                            bulkAction === 'unban'
+                              ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-200'
+                              : 'border-white/[0.08] bg-[#111319] text-slate-300'
+                          }`}
+                        >
+                          <ShieldCheck className="h-4 w-4" />
+                          <span>{uc.dockUnban}</span>
+                        </button>
+                      </div>
+                      {bulkAction === 'ban' ? (
+                        <input
+                          type="text"
+                          value={bulkBanReason}
+                          onChange={(e) => setBulkBanReason(e.target.value)}
+                          placeholder={a.users.banReasonPlaceholder}
+                          className="w-full rounded-xl border border-white/[0.1] bg-[#111319] px-4 py-3 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/50 focus:outline-none"
+                        />
+                      ) : (
+                        <p className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5 text-xs text-emerald-200">
+                          {a.users.unbanDesc}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {bulkAction === 'delete' && (
+                    <div className="flex items-start gap-3 rounded-xl border border-rose-500/35 bg-rose-500/10 p-4">
+                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+                      <p className="text-xs leading-relaxed text-rose-200">{uc.bulkDeleteWarn}</p>
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {bulkAction === 'set_tier' && (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {TIER_OPTIONS.map((tOpt) => (
-                    <button
-                      key={tOpt}
-                      type="button"
-                      onClick={() => setBulkTier(tOpt)}
-                      className={`cursor-pointer rounded-lg border px-3 py-2.5 text-xs font-semibold ${
-                        bulkTier === tOpt
-                          ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-white'
-                          : 'border-white/[0.08] bg-[#111216] text-slate-300'
-                      }`}
-                    >
-                      {tierLabel(tOpt)}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {bulkAction === 'shuffle_nodes' && (
-                <p className="rounded-xl border border-white/[0.08] bg-[#111216] p-3.5 text-xs leading-relaxed text-slate-300">
-                  {uc.shuffleDesc}
-                </p>
-              )}
-
-              {(bulkAction === 'freeze' || bulkAction === 'unfreeze') && (
-                <p className="rounded-xl border border-sky-400/25 bg-sky-400/10 p-3.5 text-xs leading-relaxed text-sky-200">
-                  {uc.freezeDesc}
-                </p>
-              )}
-
-              {bulkAction === 'ban' && (
-                <input
-                  type="text"
-                  value={bulkBanReason}
-                  onChange={(e) => setBulkBanReason(e.target.value)}
-                  placeholder={a.users.banReasonPlaceholder}
-                  className="w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500"
-                />
-              )}
-
-              {bulkAction === 'unban' && (
-                <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs text-emerald-200">
-                  {a.users.unbanDesc}
-                </p>
-              )}
-
-              {bulkAction === 'delete' && (
-                <p className="rounded-xl border border-rose-500/35 bg-rose-500/12 p-3.5 text-xs text-rose-200">
-                  {uc.bulkDeleteWarn}
-                </p>
-              )}
+              </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2 border-t border-white/[0.08] pt-4">
-              <button
-                type="button"
-                onClick={() => setBulkOpen(false)}
-                className="btn-secondary cursor-pointer rounded-lg px-4 py-2 text-xs font-medium"
-              >
-                {a.common.cancel}
-              </button>
-              <button
-                type="button"
-                disabled={bulkSaving || (bulkAction === 'broadcast_chat' && !bulkMessage.trim())}
-                onClick={handleExecuteBulk}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-45 ${
-                  bulkAction === 'delete'
-                    ? 'bg-rose-600 text-white hover:bg-rose-500'
-                    : 'btn-primary'
-                }`}
-              >
-                {bulkSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>{uc.bulkConfirmExecute}</span>
-              </button>
+            {/* Flush Studio Footer */}
+            <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] bg-[#1B1E27] px-5 py-3.5">
+              <span className="text-xs text-slate-400">
+                {uc.selectedCount(bulkAffectedCount)}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBulkOpen(false)}
+                  className="btn-secondary cursor-pointer rounded-xl px-4 py-2 text-xs font-medium"
+                >
+                  {a.common.cancel}
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    bulkSaving ||
+                    bulkAffectedCount === 0 ||
+                    (bulkAction === 'broadcast_chat' && !bulkMessage.trim())
+                  }
+                  onClick={handleExecuteBulk}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2 text-xs font-semibold transition disabled:opacity-40 ${
+                    bulkAction === 'delete'
+                      ? 'bg-rose-600 text-white hover:bg-rose-500'
+                      : 'btn-primary'
+                  }`}
+                >
+                  {bulkSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{uc.bulkConfirmExecute}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

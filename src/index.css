@@ -53,6 +53,12 @@ html[dir="rtl"] .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+/* Never apply Latin monospace or wide tracking to Arabic RTL prose/table headers */
+html[dir="rtl"] .font-mono-tech:not([dir="ltr"]) {
+  font-family: "Cairo", "Inter", system-ui, sans-serif;
+  letter-spacing: 0 !important;
+}
+
 /* Subtle museum-grade studio overhead lighting (zero neon, zero CSS blur -> 60fps) */
 .ambient-hero-aurora {
   background:
