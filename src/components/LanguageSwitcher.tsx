@@ -60,7 +60,7 @@ export function LanguageSwitcher({
       {open && (
         <div
           role="listbox"
-          className={`absolute top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-white/[0.1] bg-[#17233D]/98 p-1 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.95)] backdrop-blur-md ${
+          className={`absolute top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-white/[0.1] bg-[#1D2028]/98 p-1 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.95)] backdrop-blur-md ${
             align === 'end' ? 'end-0' : 'start-0'
           }`}
         >

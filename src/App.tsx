@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+﻿import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { I18nProvider } from './lib/i18n';
@@ -30,7 +30,7 @@ const AdminSettingsPage = lazy(() =>
 function RouteFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#040609]">
-      <Loader2 className="h-5 w-5 animate-spin text-[#00E5FF]" />
+      <Loader2 className="h-5 w-5 animate-spin text-[#2DD4BF]" />
     </div>
   );
 }

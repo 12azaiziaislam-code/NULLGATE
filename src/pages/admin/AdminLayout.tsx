@@ -110,9 +110,9 @@ export function AdminLayout() {
 
   if (authorized === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B1120] text-slate-300">
+      <div className="flex min-h-screen items-center justify-center bg-[#111216] text-slate-300">
         <div className="flex items-center gap-2.5 text-xs">
-          <Loader2 className="h-4 w-4 animate-spin text-[#06D6F2]" />
+          <Loader2 className="h-4 w-4 animate-spin text-[#2DD4BF]" />
           <span className="font-mono-tech tracking-wider">{t.admin.verifying}</span>
         </div>
       </div>
@@ -162,10 +162,10 @@ export function AdminLayout() {
   const renderSidebarContent = (isMobile = false) => {
     const showLabels = isMobile || !collapsed;
     return (
-      <div className="flex h-full flex-col justify-between bg-[#0E1629] text-zinc-200">
+      <div className="flex h-full flex-col justify-between bg-[#14161B] text-zinc-200">
         <div>
           {/* Flush Brand Identity Header */}
-          <div className="flex h-16 items-center justify-between border-b border-slate-400/16 px-4">
+          <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
             <Link to="/admin/users" className="flex items-center gap-2.5 overflow-hidden">
               <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
                 <img
@@ -173,7 +173,7 @@ export function AdminLayout() {
                   alt="NULLGATE"
                   className="h-7 w-7 object-contain"
                 />
-                <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#0E1629]" />
+                <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#14161B]" />
               </div>
               {showLabels && (
                 <div className="min-w-0">
@@ -181,7 +181,7 @@ export function AdminLayout() {
                     dir="ltr"
                     className="font-display truncate text-[13px] font-semibold tracking-[0.15em] text-white"
                   >
-                    NULLGATE <span className="font-mono-tech font-normal text-[#06D6F2]/80">// CMD</span>
+                    NULLGATE <span className="font-mono-tech font-normal text-[#2DD4BF]/80">// CMD</span>
                   </div>
                   <div className="truncate text-[10px] text-slate-400">
                     {t.admin.vaultSubtitle}
@@ -215,7 +215,7 @@ export function AdminLayout() {
           </div>
 
           {/* Sleek Portal-Accent Tactical Action: Run Scanner */}
-          <div className="border-b border-slate-400/15 p-3">
+          <div className="border-b border-white/[0.08] p-3">
             <button
               type="button"
               onClick={handleRunScanner}
@@ -224,9 +224,9 @@ export function AdminLayout() {
               className="btn-tactical flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
             >
               {scanning ? (
-                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#06D6F2]" />
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#2DD4BF]" />
               ) : (
-                <Play className="h-3.5 w-3.5 shrink-0 fill-[#06D6F2] text-[#06D6F2]" />
+                <Play className="h-3.5 w-3.5 shrink-0 fill-[#2DD4BF] text-[#2DD4BF]" />
               )}
               {showLabels && <span>{scanning ? t.admin.dispatching : t.admin.runScanner}</span>}
             </button>
@@ -264,12 +264,12 @@ export function AdminLayout() {
                   {({ isActive }) => (
                     <>
                       {isActive && (
-                        <span className="absolute inset-y-2 start-0 w-[2.5px] rounded-full bg-gradient-to-b from-[#06D6F2] to-[#10B981]" />
+                        <span className="absolute inset-y-2 start-0 w-[2.5px] rounded-full bg-gradient-to-b from-[#2DD4BF] to-[#10B981]" />
                       )}
                       <span className="flex items-center gap-2.5 overflow-hidden ps-1">
                         <Icon
                           className={`h-4 w-4 shrink-0 transition ${
-                            isActive ? 'text-[#06D6F2]' : 'text-slate-400 group-hover:text-slate-200'
+                            isActive ? 'text-[#2DD4BF]' : 'text-slate-400 group-hover:text-slate-200'
                           }`}
                         />
                         {showLabels && <span className="truncate">{item.label}</span>}
@@ -281,7 +281,7 @@ export function AdminLayout() {
                             item.badgeUrgent
                               ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/35'
                               : isActive
-                                ? 'bg-[#06D6F2]/15 text-[#7ef0ff] ring-1 ring-[#06D6F2]/25'
+                                ? 'bg-[#2DD4BF]/15 text-[#5EEAD4] ring-1 ring-[#2DD4BF]/25'
                                 : 'bg-white/[0.045] text-slate-300'
                           }`}
                         >
@@ -300,7 +300,7 @@ export function AdminLayout() {
         </div>
 
         {/* Footer System Bar */}
-        <div className="space-y-0.5 border-t border-slate-400/15 p-2.5">
+        <div className="space-y-0.5 border-t border-white/[0.08] p-2.5">
           <a
             href="/"
             target="_blank"
@@ -324,10 +324,10 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0B1120] text-zinc-100">
+    <div className="flex min-h-screen bg-[#111216] text-zinc-100">
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-e border-slate-400/16 transition-all duration-200 lg:block ${
+        className={`hidden shrink-0 border-e border-white/[0.08] transition-all duration-200 lg:block ${
           collapsed ? 'w-[68px]' : 'w-60'
         }`}
       >
@@ -341,7 +341,7 @@ export function AdminLayout() {
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="h-full w-64 border-e border-slate-400/16"
+            className="h-full w-64 border-e border-white/[0.08]"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarContent(true)}

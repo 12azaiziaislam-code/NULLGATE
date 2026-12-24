@@ -46,7 +46,7 @@ export function CountryFlag({
 
   return (
     <span
-      className={`relative inline-flex shrink-0 overflow-hidden bg-[#17233D] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-white/15 ${SIZE_CLASSES[size]} ${className}`}
+      className={`relative inline-flex shrink-0 overflow-hidden bg-[#1D2028] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-white/15 ${SIZE_CLASSES[size]} ${className}`}
     >
       <img
         src={`/flags/${normalized}.svg`}

@@ -637,19 +637,28 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
 
   router.delete('/codes/:id', async (c) => {
     const codeId = c.req.param('id');
-    const row = await c.env.DB.prepare('SELECT id, status FROM activation_codes WHERE id = ?')
+    const row = await c.env.DB.prepare(
+      'SELECT id, status, redeemed_by_user_id FROM activation_codes WHERE id = ?'
+    )
       .bind(codeId)
-      .first<{ id: string; status: string }>();
+      .first<{ id: string; status: string; redeemed_by_user_id: string | null }>();
 
     if (!row) {
       return c.json({ error: 'Activation code not found.' }, 404);
     }
 
-    if (row.status === 'available') {
-      await c.env.DB.prepare('DELETE FROM activation_codes WHERE id = ?').bind(codeId).run();
+    // Permanently delete available, revoked, or orphaned codes from D1
+    if (row.status === 'available' || row.status === 'revoked' || !row.redeemed_by_user_id) {
+      await c.env.DB.batch([
+        c.env.DB.prepare('UPDATE users SET bound_code_id = NULL WHERE bound_code_id = ?').bind(
+          codeId
+        ),
+        c.env.DB.prepare('DELETE FROM activation_codes WHERE id = ?').bind(codeId),
+      ]);
       return c.json({ success: true, action: 'deleted', id: codeId });
     }
 
+    // For a code actively bound to an existing user, revoke first (next delete removes it permanently)
     await c.env.DB.prepare("UPDATE activation_codes SET status = 'revoked' WHERE id = ?")
       .bind(codeId)
       .run();

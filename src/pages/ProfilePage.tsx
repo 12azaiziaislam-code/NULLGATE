@@ -164,7 +164,7 @@ export function ProfilePage() {
 
   if (loading || !profile) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0B1120] px-4">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#111216] px-4">
         <BrandLogo size="lg" showWordmark={false} />
         <div className="mt-5 flex items-center gap-2 text-xs text-slate-300">
           <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-200" />
@@ -197,7 +197,7 @@ export function ProfilePage() {
   const ggsel3m = stats?.ggsel_url_3m || 'https://ggsel.net/';
 
   return (
-    <div className="relative min-h-screen bg-[#0B1120] pb-20 text-zinc-100">
+    <div className="relative min-h-screen bg-[#111216] pb-20 text-zinc-100">
       {/* Subtle atmospheric top horizon light + dot veil */}
       <div
         aria-hidden="true"
@@ -223,11 +223,11 @@ export function ProfilePage() {
             <div className="hidden items-center gap-2 sm:flex">
               <span
                 dir="ltr"
-                className="font-mono-tech rounded-md border border-slate-400/16 bg-white/[0.03] px-2.5 py-1 text-[11px] text-slate-200"
+                className="font-mono-tech rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] text-slate-200"
               >
                 {profile.user.id}
               </span>
-              <span className="rounded-md border border-slate-400/16 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-slate-200">
+              <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-slate-200">
                 {t.profile.planNames[profile.user.plan_type]}
               </span>
               {isBanned ? (
@@ -286,11 +286,11 @@ export function ProfilePage() {
         <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.06] px-4 py-2 sm:hidden">
           <span
             dir="ltr"
-            className="font-mono-tech rounded border border-slate-400/16 bg-white/[0.03] px-2 py-0.5 text-[11px] text-slate-200"
+            className="font-mono-tech rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[11px] text-slate-200"
           >
             {profile.user.id}
           </span>
-          <span className="rounded border border-slate-400/16 bg-white/[0.03] px-2 py-0.5 text-[11px] text-slate-200">
+          <span className="rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[11px] text-slate-200">
             {t.profile.planNames[profile.user.plan_type]}
           </span>
           {isBanned ? (
@@ -324,7 +324,7 @@ export function ProfilePage() {
         )}
 
         {/* Architectural Subscription Countdown Frame */}
-        <section className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#121C33]">
+        <section className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#181A20]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
@@ -335,7 +335,7 @@ export function ProfilePage() {
             <div className="p-6 sm:p-8 lg:col-span-8">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-mono-tech inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-slate-300 uppercase">
-                  <Clock className="h-3.5 w-3.5 text-[#06D6F2]" />
+                  <Clock className="h-3.5 w-3.5 text-[#2DD4BF]" />
                   <span>{t.profile.countdownTitle}</span>
                 </span>
                 <span dir="ltr" className="font-mono-tech text-[11px] text-slate-400">
@@ -345,7 +345,7 @@ export function ProfilePage() {
 
               <div
                 dir="ltr"
-                className="mt-5 grid grid-cols-4 gap-px overflow-hidden rounded-xl border border-slate-400/16 bg-white/[0.07]"
+                className="mt-5 grid grid-cols-4 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.07]"
               >
                 {[
                   { val: pad2(countdown.days), label: t.profile.days },
@@ -353,7 +353,7 @@ export function ProfilePage() {
                   { val: pad2(countdown.minutes), label: t.profile.minutes },
                   { val: pad2(countdown.seconds), label: t.profile.seconds },
                 ].map((unit) => (
-                  <div key={unit.label} className="bg-[#0B1120] px-3 py-4 text-center sm:py-5">
+                  <div key={unit.label} className="bg-[#111216] px-3 py-4 text-center sm:py-5">
                     <div
                       className={`font-mono-tech text-2xl font-semibold tracking-tight sm:text-4xl ${
                         isExpired || isBanned ? 'text-rose-400' : 'text-white'
@@ -372,7 +372,7 @@ export function ProfilePage() {
               <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    isExpired || isBanned ? 'bg-rose-500' : 'bg-[#06D6F2]'
+                    isExpired || isBanned ? 'bg-rose-500' : 'bg-[#2DD4BF]'
                   }`}
                   style={{ width: `${progressPct}%` }}
                 />
@@ -453,10 +453,10 @@ export function ProfilePage() {
         {/* Bottom 2-Column Workspace: Happ Vault + Live Support Chat */}
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Happ Connection Vault */}
-          <section className="flex flex-col justify-between rounded-2xl border border-slate-400/16 bg-[#121C33] p-6 sm:p-7 lg:col-span-6">
+          <section className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#181A20] p-6 sm:p-7 lg:col-span-6">
             <div>
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-[#06D6F2]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-[#2DD4BF]">
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div>
@@ -470,7 +470,7 @@ export function ProfilePage() {
               {/* Encrypted URL Preview */}
               <div
                 dir="ltr"
-                className="font-mono-tech mt-5 truncate rounded-lg border border-slate-400/16 bg-[#0B1120] px-3.5 py-3 text-xs text-zinc-200"
+                className="font-mono-tech mt-5 truncate rounded-lg border border-white/[0.08] bg-[#111216] px-3.5 py-3 text-xs text-zinc-200"
               >
                 {profile.encrypted_happ_url}
               </div>
@@ -508,21 +508,21 @@ export function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setShowQr((v) => !v)}
-                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-400/15 bg-[#0B1120] px-4 py-2.5 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:text-white"
+                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#111216] px-4 py-2.5 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:text-white"
               >
                 <QrCode className="h-3.5 w-3.5 text-slate-300" />
                 <span>{showQr ? t.profile.hideQrBtn : t.profile.showQrBtn}</span>
               </button>
 
               {showQr && (
-                <div className="mt-4 flex flex-col items-center rounded-xl border border-slate-400/16 bg-[#0B1120] p-5">
+                <div className="mt-4 flex flex-col items-center rounded-xl border border-white/[0.08] bg-[#111216] p-5">
                   <div className="rounded-xl bg-white p-3">
                     <QRCodeSVG
                       value={profile.encrypted_happ_url}
                       size={180}
                       level="M"
                       bgColor="#FFFFFF"
-                      fgColor="#0B1120"
+                      fgColor="#111216"
                     />
                   </div>
                   <p className="mt-3 text-center text-xs text-slate-300">
@@ -533,7 +533,7 @@ export function ProfilePage() {
             </div>
 
             {/* Mandatory Fair-Use Device Notice */}
-            <div className="mt-6 flex items-start gap-3 rounded-xl border border-slate-400/15 bg-[#0B1120] p-4">
+            <div className="mt-6 flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#111216] p-4">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
               <div>
                 <div className="text-xs font-semibold text-zinc-200">
@@ -547,12 +547,12 @@ export function ProfilePage() {
           </section>
 
           {/* Live Support Chat Panel */}
-          <section className="flex h-[540px] flex-col overflow-hidden rounded-2xl border border-slate-400/16 bg-[#121C33] lg:col-span-6">
-            <div className="flex items-center justify-between border-b border-slate-400/15 bg-[#17233D] px-5 py-4">
+          <section className="flex h-[540px] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#181A20] lg:col-span-6">
+            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1D2028] px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-200">
                   <MessageSquare className="h-4 w-4" />
-                  <span className="absolute -top-0.5 -end-0.5 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#17233D]" />
+                  <span className="absolute -top-0.5 -end-0.5 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#1D2028]" />
                 </div>
                 <div>
                   <h2 className="font-display text-sm font-semibold text-white">
@@ -570,7 +570,7 @@ export function ProfilePage() {
             >
               {messages.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-400/16 bg-white/[0.03] text-slate-400">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-slate-400">
                     <MessageSquare className="h-5 w-5" />
                   </div>
                   <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-400">
@@ -591,7 +591,7 @@ export function ProfilePage() {
                       className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                     >
                       <div className="mb-1 flex items-center gap-2 text-[10px] text-slate-400">
-                        <span className={isUser ? '' : 'text-[#06D6F2]'}>
+                        <span className={isUser ? '' : 'text-[#2DD4BF]'}>
                           {isUser ? t.profile.chatYou : t.profile.chatAdmin}
                         </span>
                         <span className="font-mono-tech">{timeStr}</span>
@@ -600,7 +600,7 @@ export function ProfilePage() {
                         className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words ${
                           isUser
                             ? 'rounded-ee-sm border border-white/[0.12] bg-[#141923] text-white'
-                            : 'rounded-es-sm border border-slate-400/15 bg-[#0B1120] text-zinc-200'
+                            : 'rounded-es-sm border border-white/[0.08] bg-[#111216] text-zinc-200'
                         }`}
                       >
                         {msg.message}
@@ -614,7 +614,7 @@ export function ProfilePage() {
             {/* Chat Input */}
             <form
               onSubmit={handleSendChat}
-              className="border-t border-slate-400/15 bg-[#17233D] p-3.5"
+              className="border-t border-white/[0.08] bg-[#1D2028] p-3.5"
             >
               {chatError && (
                 <p className="mb-2 text-xs text-rose-400">{chatError}</p>
@@ -627,7 +627,7 @@ export function ProfilePage() {
                   placeholder={t.profile.chatPlaceholder}
                   disabled={sendingChat || isBanned}
                   maxLength={2000}
-                  className="flex-1 rounded-lg border border-white/[0.09] bg-[#0B1120] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none disabled:opacity-50"
+                  className="flex-1 rounded-lg border border-white/[0.09] bg-[#111216] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none disabled:opacity-50"
                 />
                 <button
                   type="submit"

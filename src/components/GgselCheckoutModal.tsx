@@ -51,7 +51,7 @@ export function GgselCheckoutModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#121C33] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
+        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#181A20] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
       >
         <div
           aria-hidden="true"
@@ -84,7 +84,7 @@ export function GgselCheckoutModal({
           </div>
         </div>
 
-        <div className="mb-5 flex items-center justify-between rounded-xl border border-slate-400/16 bg-[#0B1120] px-4 py-3.5">
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#111216] px-4 py-3.5">
           <div>
             <div className="font-mono-tech text-[10px] tracking-[0.14em] text-slate-400 uppercase">
               NULLGATE SUBSCRIPTION
@@ -103,9 +103,9 @@ export function GgselCheckoutModal({
           href={plan.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-5 py-3 text-sm font-semibold text-[#0B1120] transition hover:bg-[#19c78c]"
+          className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-5 py-3 text-sm font-semibold text-[#111216] transition hover:bg-[#19c78c]"
         >
-          <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#0B1120]" />
+          <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#111216]" />
           <span>{t.pricing.modal.payBtn}</span>
           <ExternalLink className="h-4 w-4" />
         </a>
@@ -122,7 +122,7 @@ export function GgselCheckoutModal({
           </span>
         </div>
 
-        <div className="mt-5 rounded-xl border border-slate-400/16 bg-white/[0.025] p-4">
+        <div className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
           <div className="mb-1 text-xs font-medium text-white">
             {t.pricing.modal.instructionTitle}
           </div>

@@ -276,11 +276,11 @@ export function AdminUsersPage() {
   }, [users, search, statusFilter, nowSec]);
 
   const kpiCards = [
-    { label: a.users.kpiTotal, value: kpis.total, icon: Users, accent: 'text-white' },
-    { label: a.users.kpiActive, value: kpis.active, icon: CheckCircle2, accent: 'text-[#10B981]' },
-    { label: a.users.kpiExpired, value: kpis.expired, icon: Clock, accent: 'text-amber-300' },
-    { label: a.users.kpiBanned, value: kpis.banned, icon: ShieldAlert, accent: 'text-rose-400' },
-    { label: a.users.kpiUnread, value: kpis.unread, icon: MessageSquare, accent: 'text-[#06D6F2]' },
+    { label: a.users.kpiTotal, value: kpis.total, icon: Users, dot: 'bg-[#A1A6B3]' },
+    { label: a.users.kpiActive, value: kpis.active, icon: CheckCircle2, dot: 'bg-emerald-400' },
+    { label: a.users.kpiExpired, value: kpis.expired, icon: Clock, dot: 'bg-amber-400' },
+    { label: a.users.kpiBanned, value: kpis.banned, icon: ShieldAlert, dot: 'bg-rose-400' },
+    { label: a.users.kpiUnread, value: kpis.unread, icon: MessageSquare, dot: 'bg-[#2DD4BF]' },
   ];
 
   const statusTabs = [
@@ -321,20 +321,21 @@ export function AdminUsersPage() {
       )}
 
       {/* Unified Architectural KPI Frame (Linear / Vercel style) */}
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-400/16 bg-white/[0.07] sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.07] sm:grid-cols-3 lg:grid-cols-5">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <SpotlightCard key={card.label} className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-[11px] font-medium text-slate-300">
-                  {card.label}
+                <span className="inline-flex items-center gap-2 truncate text-[11px] font-medium text-[#A1A6B3]">
+                  <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${card.dot}`} />
+                  <span className="truncate">{card.label}</span>
                 </span>
-                <Icon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <Icon className="h-3.5 w-3.5 shrink-0 text-[#6E7382]" />
               </div>
               <div
                 dir="ltr"
-                className={`font-mono-tech mt-3 text-3xl font-semibold tracking-tight ${card.accent}`}
+                className="font-mono-tech mt-3 text-3xl font-semibold tracking-tight text-[#F3F4F6]"
               >
                 {card.value}
               </div>
@@ -344,7 +345,7 @@ export function AdminUsersPage() {
       </div>
 
       {/* Control Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-400/16 bg-[#121C33] p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#181A20] p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-md">
           <Search className="pointer-events-none absolute top-1/2 start-3.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
@@ -352,11 +353,11 @@ export function AdminUsersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={a.users.searchPlaceholder}
-            className="font-mono-tech w-full rounded-lg border border-slate-400/16 bg-[#0B1120] py-2 ps-9 pe-4 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+            className="font-mono-tech w-full rounded-lg border border-white/[0.08] bg-[#111216] py-2 ps-9 pe-4 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
           />
         </div>
 
-        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-400/15 bg-[#0B1120] p-1">
+        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-[#111216] p-1">
           {statusTabs.map((st) => (
             <button
               key={st.id}
@@ -375,7 +376,7 @@ export function AdminUsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-400/16 bg-[#121C33]">
+      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#181A20]">
         {loading ? (
           <div className="py-16 text-center">
             <Loader2 className="mx-auto h-5 w-5 animate-spin text-slate-300" />
@@ -404,7 +405,7 @@ export function AdminUsersPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[880px] text-start text-xs">
               <thead>
-                <tr className="border-b border-slate-400/15 bg-[#17233D] font-mono-tech text-[10px] tracking-[0.12em] text-slate-400 uppercase">
+                <tr className="border-b border-white/[0.08] bg-[#1D2028] font-mono-tech text-[10px] tracking-[0.12em] text-slate-400 uppercase">
                   <th className="px-4 py-3 text-start">{a.users.colUser}</th>
                   <th className="px-4 py-3 text-start">{a.users.colBoundCode}</th>
                   <th className="px-4 py-3 text-start">{a.users.colPlan}</th>
@@ -433,7 +434,7 @@ export function AdminUsersPage() {
                           <div>
                             <span
                               dir="ltr"
-                              className="font-mono-tech inline-block rounded border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-[#06D6F2]"
+                              className="font-mono-tech inline-block rounded border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-[#2DD4BF]"
                             >
                               {u.bound_code}
                             </span>
@@ -448,7 +449,7 @@ export function AdminUsersPage() {
                         )}
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="font-mono-tech rounded border border-slate-400/16 bg-white/[0.03] px-2 py-0.5 text-[11px] font-medium uppercase text-slate-200">
+                        <span className="font-mono-tech rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[11px] font-medium uppercase text-slate-200">
                           {u.plan_type}
                         </span>
                       </td>
@@ -568,13 +569,13 @@ export function AdminUsersPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-md flex-col border-s border-white/[0.09] bg-[#121C33] shadow-2xl"
+            className="flex h-full w-full max-w-md flex-col border-s border-white/[0.09] bg-[#181A20] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-400/15 bg-[#17233D] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1D2028] px-5 py-4">
               <div>
                 <div className="font-display text-sm font-semibold text-white">
                   {a.users.chatHeader} •{' '}
-                  <span dir="ltr" className="font-mono-tech text-[#06D6F2]">
+                  <span dir="ltr" className="font-mono-tech text-[#2DD4BF]">
                     {chatUser.id}
                   </span>
                 </div>
@@ -614,7 +615,7 @@ export function AdminUsersPage() {
                         className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed break-words ${
                           isAdmin
                             ? 'rounded-ee-sm border border-white/[0.12] bg-[#141923] text-white'
-                            : 'rounded-es-sm border border-slate-400/15 bg-[#0B1120] text-zinc-200'
+                            : 'rounded-es-sm border border-white/[0.08] bg-[#111216] text-zinc-200'
                         }`}
                       >
                         {m.message}
@@ -627,14 +628,14 @@ export function AdminUsersPage() {
 
             <form
               onSubmit={handleSendAdminChat}
-              className="flex items-center gap-2 border-t border-slate-400/15 bg-[#17233D] p-3.5"
+              className="flex items-center gap-2 border-t border-white/[0.08] bg-[#1D2028] p-3.5"
             >
               <input
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder={a.users.chatPlaceholder}
-                className="flex-1 rounded-lg border border-white/[0.09] bg-[#0B1120] px-3.5 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+                className="flex-1 rounded-lg border border-white/[0.09] bg-[#111216] px-3.5 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
               />
               <button
                 type="submit"
@@ -661,14 +662,14 @@ export function AdminUsersPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#121C33] p-6 shadow-2xl"
+            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#181A20] p-6 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-400/15 pb-4">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
               <div>
                 <h3 className="font-display text-base font-semibold text-white">
                   {a.users.timeTitle}
                 </h3>
-                <p dir="ltr" className="font-mono-tech mt-0.5 text-xs text-[#06D6F2]">
+                <p dir="ltr" className="font-mono-tech mt-0.5 text-xs text-[#2DD4BF]">
                   {durationUser.id}
                 </p>
               </div>
@@ -705,7 +706,7 @@ export function AdminUsersPage() {
               </div>
             </div>
 
-            <div className="mt-5 border-t border-slate-400/15 pt-4">
+            <div className="mt-5 border-t border-white/[0.08] pt-4">
               <div className="font-mono-tech mb-2 text-[10px] tracking-[0.12em] text-slate-400 uppercase">
                 {a.users.exactAdjust}
               </div>
@@ -724,7 +725,7 @@ export function AdminUsersPage() {
                     className={`cursor-pointer rounded-lg py-2 text-xs font-medium transition ${
                       durMode === m.id
                         ? 'border border-white/25 bg-white/[0.1] text-white'
-                        : 'border border-slate-400/15 bg-[#0B1120] text-slate-300 hover:text-zinc-200'
+                        : 'border border-white/[0.08] bg-[#111216] text-slate-300 hover:text-zinc-200'
                     }`}
                   >
                     {m.label}
@@ -748,14 +749,14 @@ export function AdminUsersPage() {
                       max={3650}
                       value={f.val}
                       onChange={(e) => f.set(Math.max(0, Number(e.target.value) || 0))}
-                      className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#0B1120] px-3 py-2 text-sm text-white focus:border-white/25 focus:outline-none"
+                      className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3 py-2 text-sm text-white focus:border-white/25 focus:outline-none"
                     />
                   </div>
                 ))}
               </div>
 
               {previewNewExpiry !== null && (
-                <div className="font-mono-tech mt-4 rounded-lg border border-slate-400/15 bg-[#0B1120] px-3.5 py-2.5 text-[11px] text-slate-300">
+                <div className="font-mono-tech mt-4 rounded-lg border border-white/[0.08] bg-[#111216] px-3.5 py-2.5 text-[11px] text-slate-300">
                   {a.users.newExpiry}:{' '}
                   <span className="font-semibold text-white">
                     {new Intl.DateTimeFormat(localeTag, {
@@ -788,7 +789,7 @@ export function AdminUsersPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-white/[0.11] bg-[#121C33] p-6 shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-white/[0.11] bg-[#181A20] p-6 shadow-2xl"
           >
             <h3 className="font-display text-base font-semibold text-white">
               {banUser.is_banned === 1 ? a.users.unbanTitle : a.users.banTitle}
@@ -802,7 +803,7 @@ export function AdminUsersPage() {
                 value={banReason}
                 onChange={(e) => setBanReason(e.target.value)}
                 placeholder={a.users.banReasonPlaceholder}
-                className="mt-4 w-full rounded-lg border border-white/[0.09] bg-[#0B1120] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-rose-500/45 focus:outline-none"
+                className="mt-4 w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-rose-500/45 focus:outline-none"
               />
             )}
             <div className="mt-5 flex justify-end gap-2">
@@ -819,7 +820,7 @@ export function AdminUsersPage() {
                 onClick={handleConfirmBan}
                 className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold ${
                   banUser.is_banned === 1
-                    ? 'bg-[#10B981] text-[#0B1120]'
+                    ? 'bg-[#10B981] text-[#111216]'
                     : 'bg-rose-500 text-white'
                 }`}
               >
@@ -838,7 +839,7 @@ export function AdminUsersPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-rose-500/30 bg-[#121C33] p-6 shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-rose-500/30 bg-[#181A20] p-6 shadow-2xl"
           >
             <h3 className="font-display text-base font-semibold text-rose-200">
               {a.users.deleteTitle}

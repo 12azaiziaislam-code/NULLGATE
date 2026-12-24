@@ -58,7 +58,7 @@ export function ActivationForm({ onSuccess, compact = false }: ActivationFormPro
             autoComplete="off"
             spellCheck={false}
             disabled={loading}
-            className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#0B1120] py-3 ps-10 pe-4 text-sm tracking-[0.14em] text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none disabled:opacity-60"
+            className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#111216] py-3 ps-10 pe-4 text-sm tracking-[0.14em] text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none disabled:opacity-60"
           />
         </div>
 
@@ -109,7 +109,7 @@ export function ActivationModal({ open, onClose }: ActivationModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/[0.12] bg-[#121C33] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/[0.12] bg-[#181A20] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
       >
         <div
           aria-hidden="true"

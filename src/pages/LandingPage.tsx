@@ -139,7 +139,7 @@ export function LandingPage() {
   const arrowFlip = dir === 'rtl' ? 'rotate-180' : '';
 
   return (
-    <div className="relative min-h-screen bg-[#0B1120] text-slate-100">
+    <div className="relative min-h-screen bg-[#111216] text-slate-100">
       {/* 1. Flush Full-Width Studio Header */}
       <header className="studio-header sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -185,7 +185,7 @@ export function LandingPage() {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Menu"
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] p-2 text-slate-200 transition hover:text-white lg:hidden"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] p-2 text-zinc-300 transition hover:text-white lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -194,20 +194,20 @@ export function LandingPage() {
 
         {/* Clean Flush Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="border-t border-slate-400/15 bg-[#0E1629] px-4 py-4 lg:hidden">
+          <div className="border-t border-white/[0.07] bg-[#07090D] px-4 py-4 lg:hidden">
             <div className="flex flex-col space-y-1">
               {navLinks.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/[0.04] hover:text-white"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.04] hover:text-white"
                 >
                   {item.label}
                 </a>
               ))}
             </div>
-            <div className="mt-3 grid gap-2 border-t border-slate-400/15 pt-3">
+            <div className="mt-3 grid gap-2 border-t border-white/[0.07] pt-3">
               <button
                 type="button"
                 onClick={() => {
@@ -238,7 +238,7 @@ export function LandingPage() {
                   }}
                   className="btn-secondary flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-medium"
                 >
-                  <Download className="h-4 w-4 text-[#06D6F2]" />
+                  <Download className="h-4 w-4 text-[#2DD4BF]" />
                   <span>{t.nav.installApp}</span>
                 </button>
               )}
@@ -268,12 +268,12 @@ export function LandingPage() {
             {/* Editorial Copy Column */}
             <div className="lg:col-span-6">
               {/* Crisp Luminous Status Telemetry Pill */}
-              <div className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-sky-400/25 bg-sky-500/[0.09] px-3.5 py-1.5 text-xs">
+              <div className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1.5 text-xs">
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#34D399]" />
                 </span>
-                <span className="font-mono-tech truncate text-[11px] font-semibold tracking-[0.06em] text-sky-100">
+                <span className="font-mono-tech truncate text-[11px] font-semibold tracking-[0.06em] text-[#D1D5DF]">
                   {activeServers > 0
                     ? t.hero.badgeActive(activeServers)
                     : t.hero.badgeFallback}
@@ -307,13 +307,13 @@ export function LandingPage() {
                   onClick={() => setActivateModalOpen(true)}
                   className="btn-secondary inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold"
                 >
-                  <KeyRound className="h-4 w-4 text-sky-300" />
+                  <KeyRound className="h-4 w-4 text-[#A1A6B3]" />
                   <span>{t.hero.ctaSecondary}</span>
                 </button>
               </div>
 
               {/* Elevated Frosted Hero Telemetry Strip */}
-              <div className="mt-10 grid grid-cols-3 divide-x divide-slate-400/15 overflow-hidden rounded-2xl border border-slate-400/18 bg-[#121D35]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+              <div className="mt-10 grid grid-cols-3 divide-x divide-slate-400/15 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#181A20]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                 <div className="px-4 py-4">
                   <div dir="ltr" className="font-mono-tech text-xl font-bold text-white sm:text-2xl">
                     {activeServers > 0 ? activeServers : '100+'}
@@ -331,7 +331,7 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div className="px-4 py-4">
-                  <div className="font-mono-tech text-lg font-bold text-[#38BDF8] sm:text-xl">
+                  <div className="font-mono-tech text-lg font-bold text-[#2DD4BF] sm:text-xl">
                     {t.hero.metricRotationVal}
                   </div>
                   <div className="mt-1 text-[11px] font-medium text-slate-400">
@@ -354,7 +354,7 @@ export function LandingPage() {
       </section>
 
       {/* Architectural Platform Verification Rail + Live 24-Country SVG Network */}
-      <div className="border-y border-slate-400/15 bg-[#0E1629]/90">
+      <div className="border-y border-white/[0.08] bg-[#14161B]/90">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-4 sm:flex-row sm:px-6 lg:px-8">
           <span className="font-mono-tech shrink-0 text-[10px] font-semibold tracking-[0.18em] text-slate-400 uppercase">
             {t.platformsStrip.label}
@@ -373,13 +373,13 @@ export function LandingPage() {
         </div>
 
         {stats && stats.countries.length > 0 && (
-          <div className="border-t border-slate-400/12 bg-[#0C1425]/85">
+          <div className="border-t border-white/[0.07] bg-[#13151B]/85">
             <div className="no-scrollbar mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
               {stats.countries.map((c) => (
                 <span
                   key={c.country_code}
                   dir="ltr"
-                  className="font-mono-tech inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-400/15 bg-[#131F38] px-2.5 py-1 text-[11px] text-slate-200"
+                  className="font-mono-tech inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#1B1E25] px-2.5 py-1 text-[11px] text-slate-200"
                 >
                   <CountryFlag code={c.country_code} name={c.country_name} size="xs" />
                   <span>{c.country_name}</span>
@@ -397,8 +397,8 @@ export function LandingPage() {
           <Reveal>
             <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-slate-400 uppercase">
-                  <span className="text-[#06D6F2]">01</span>
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#2DD4BF]">01</span>
                   <span className="h-px w-8 bg-white/15" />
                   <span>{t.capabilities.eyebrow}</span>
                 </div>
@@ -407,7 +407,7 @@ export function LandingPage() {
                 </h2>
               </div>
               <div className="lg:col-span-5">
-                <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
                   {t.capabilities.subtitle}
                 </p>
               </div>
@@ -416,24 +416,24 @@ export function LandingPage() {
 
           {/* Unified Hairline Architectural Grid (Linear / Vercel style — shared 1px dividers!) */}
           <Reveal delayMs={80}>
-            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-slate-400/16 bg-white/[0.08] md:grid-cols-6">
+            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-6">
               {/* Tile 1 (Span 4): VLESS REALITY + Finalmask */}
               <SpotlightCard className="p-7 sm:p-8 md:col-span-4">
                 <div className="flex items-center justify-between">
-                  <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#06D6F2]">
+                  <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#2DD4BF]">
                     {t.capabilities.cards.reality.tag}
                   </span>
-                  <ShieldCheck className="h-4 w-4 text-slate-400" />
+                  <ShieldCheck className="h-4 w-4 text-zinc-500" />
                 </div>
                 <h3 className="font-display mt-4 text-xl font-bold tracking-[-0.02em] text-white sm:text-2xl">
                   {t.capabilities.cards.reality.title}
                 </h3>
-                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-300">
+                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-zinc-400">
                   {t.capabilities.cards.reality.desc}
                 </p>
 
                 {/* Crisp Micro Packet Fragmentation Visualizer */}
-                <div dir="ltr" className="mt-7 rounded-xl border border-slate-400/15 bg-[#0B1120] p-4">
+                <div dir="ltr" className="mt-7 rounded-xl border border-white/[0.07] bg-[#06080D] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px]">
                     <span className="rounded border border-white/12 bg-white/[0.03] px-2.5 py-1 text-zinc-200">
                       TLS ClientHello
@@ -442,7 +442,7 @@ export function LandingPage() {
                       {['12B', '14B', '16B', '18B'].map((sz) => (
                         <span
                           key={sz}
-                          className="rounded border border-[#06D6F2]/30 bg-[#06D6F2]/[0.08] px-2 py-0.5 text-[10px] text-[#06D6F2]"
+                          className="rounded border border-[#2DD4BF]/30 bg-[#2DD4BF]/[0.08] px-2 py-0.5 text-[10px] text-[#2DD4BF]"
                         >
                           {sz}
                         </span>
@@ -453,7 +453,7 @@ export function LandingPage() {
                     </span>
                   </div>
                   <div className="relative mt-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
-                    <div className="animate-packet absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#06D6F2] to-transparent" />
+                    <div className="animate-packet absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#2DD4BF] to-transparent" />
                   </div>
                 </div>
               </SpotlightCard>
@@ -465,27 +465,27 @@ export function LandingPage() {
                     <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#10B981]">
                       {t.capabilities.cards.gemini.tag}
                     </span>
-                    <Sparkles className="h-4 w-4 text-slate-400" />
+                    <Sparkles className="h-4 w-4 text-zinc-500" />
                   </div>
                   <h3 className="font-display mt-4 text-xl font-bold tracking-[-0.02em] text-white">
                     {t.capabilities.cards.gemini.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
                     {t.capabilities.cards.gemini.desc}
                   </p>
                 </div>
 
                 <div
                   dir="ltr"
-                  className="font-mono-tech mt-6 space-y-1.5 rounded-xl border border-slate-400/15 bg-[#0B1120] p-3 text-[11px]"
+                  className="font-mono-tech mt-6 space-y-1.5 rounded-xl border border-white/[0.07] bg-[#06080D] p-3 text-[11px]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-300">GET /app</span>
+                    <span className="text-zinc-400">GET /app</span>
                     <span className="font-semibold text-[#10B981]">200 OK</span>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <div className="flex items-center justify-between text-[10px] text-zinc-500">
                     <span>captcha / geo-block</span>
-                    <span className="text-slate-200">0 detected</span>
+                    <span className="text-zinc-300">0 detected</span>
                   </div>
                 </div>
               </SpotlightCard>
@@ -494,15 +494,15 @@ export function LandingPage() {
               <SpotlightCard className="flex flex-col justify-between p-7 sm:p-8 md:col-span-2">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-slate-300">
+                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-zinc-400">
                       {t.capabilities.cards.split.tag}
                     </span>
-                    <Split className="h-4 w-4 text-slate-400" />
+                    <Split className="h-4 w-4 text-zinc-500" />
                   </div>
                   <h3 className="font-display mt-4 text-lg font-bold tracking-[-0.02em] text-white">
                     {t.capabilities.cards.split.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                     {t.capabilities.cards.split.desc}
                   </p>
                 </div>
@@ -510,7 +510,7 @@ export function LandingPage() {
                   {['Sber', 'T-Bank', 'VTB', 'Ozon', 'WB', 'Gosuslugi'].map((b) => (
                     <span
                       key={b}
-                      className="font-mono-tech rounded border border-slate-400/16 bg-[#0B1120] px-2 py-0.5 text-[10px] text-slate-200"
+                      className="font-mono-tech rounded border border-white/[0.08] bg-[#06080D] px-2 py-0.5 text-[10px] text-zinc-300"
                     >
                       {b}
                     </span>
@@ -522,21 +522,21 @@ export function LandingPage() {
               <SpotlightCard className="flex flex-col justify-between p-7 sm:p-8 md:col-span-2">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#06D6F2]">
+                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#2DD4BF]">
                       {t.capabilities.cards.rotation.tag}
                     </span>
-                    <RefreshCw className="animate-slow-spin h-4 w-4 text-slate-400" />
+                    <RefreshCw className="animate-slow-spin h-4 w-4 text-zinc-500" />
                   </div>
                   <h3 className="font-display mt-4 text-lg font-bold tracking-[-0.02em] text-white">
                     {t.capabilities.cards.rotation.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                     {t.capabilities.cards.rotation.desc}
                   </p>
                 </div>
-                <div dir="ltr" className="font-mono-tech mt-5 flex items-center justify-between rounded-lg border border-slate-400/15 bg-[#0B1120] px-3 py-2 text-[11px]">
-                  <span className="text-slate-400">interval</span>
-                  <span className="font-semibold text-[#06D6F2]">every 60m</span>
+                <div dir="ltr" className="font-mono-tech mt-5 flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#06080D] px-3 py-2 text-[11px]">
+                  <span className="text-zinc-500">interval</span>
+                  <span className="font-semibold text-[#2DD4BF]">every 60m</span>
                 </div>
               </SpotlightCard>
 
@@ -547,18 +547,18 @@ export function LandingPage() {
                     <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#10B981]">
                       {t.capabilities.cards.happ.tag}
                     </span>
-                    <Lock className="h-4 w-4 text-slate-400" />
+                    <Lock className="h-4 w-4 text-zinc-500" />
                   </div>
                   <h3 className="font-display mt-4 text-lg font-bold tracking-[-0.02em] text-white">
                     {t.capabilities.cards.happ.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                     {t.capabilities.cards.happ.desc}
                   </p>
                 </div>
                 <div
                   dir="ltr"
-                  className="font-mono-tech mt-5 truncate rounded-lg border border-slate-400/15 bg-[#0B1120] px-3 py-2 text-[11px] text-slate-300"
+                  className="font-mono-tech mt-5 truncate rounded-lg border border-white/[0.07] bg-[#06080D] px-3 py-2 text-[11px] text-zinc-400"
                 >
                   happ://crypt5/•••••••••
                 </div>
@@ -574,14 +574,14 @@ export function LandingPage() {
       {/* 5. 03 / PRICING — Architectural Two-Column Comparison */}
       <section
         id="pricing"
-        className="scroll-mt-24 border-t border-slate-400/15 py-24 sm:py-32"
+        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-slate-400 uppercase">
-                  <span className="text-[#06D6F2]">03</span>
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#2DD4BF]">03</span>
                   <span className="h-px w-8 bg-white/15" />
                   <span>{t.pricing.eyebrow}</span>
                 </div>
@@ -590,7 +590,7 @@ export function LandingPage() {
                 </h2>
               </div>
               <div className="lg:col-span-5">
-                <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
                   {t.pricing.subtitle}
                 </p>
               </div>
@@ -601,13 +601,13 @@ export function LandingPage() {
           <Reveal delayMs={80}>
             <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.09] md:grid-cols-2">
               {/* 1 Month Plan */}
-              <div className="flex flex-col justify-between bg-[#121C33] p-8 sm:p-10">
+              <div className="flex flex-col justify-between bg-[#080A0F] p-8 sm:p-10">
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="font-display text-xl font-bold text-white">
                       {t.pricing.plan1m.name}
                     </span>
-                    <span dir="ltr" className="font-mono-tech text-xs text-slate-400">
+                    <span dir="ltr" className="font-mono-tech text-xs text-zinc-500">
                       30 DAYS
                     </span>
                   </div>
@@ -616,19 +616,19 @@ export function LandingPage() {
                     <span dir="ltr" className="font-display text-5xl font-bold tracking-[-0.04em] text-white">
                       {t.pricing.plan1m.price}
                     </span>
-                    <span className="font-mono-tech text-xs text-slate-400">
+                    <span className="font-mono-tech text-xs text-zinc-500">
                       {t.pricing.plan1m.period}
                     </span>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-400">
                     {t.pricing.plan1m.desc}
                   </p>
 
-                  <ul className="mt-8 space-y-3.5 border-t border-slate-400/15 pt-7">
+                  <ul className="mt-8 space-y-3.5 border-t border-white/[0.07] pt-7">
                     {t.pricing.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-3 text-sm text-slate-200">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <li key={feat} className="flex items-start gap-3 text-sm text-zinc-300">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -646,13 +646,13 @@ export function LandingPage() {
               </div>
 
               {/* 3 Months Plan (Featured — subtle specular top light, crisp white primary button) */}
-              <div className="relative flex flex-col justify-between bg-gradient-to-b from-[#0E131C] to-[#121C33] p-8 sm:p-10">
+              <div className="relative flex flex-col justify-between bg-gradient-to-b from-[#0E131C] to-[#080A0F] p-8 sm:p-10">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
                   style={{
                     background:
-                      'linear-gradient(90deg, transparent 0%, #06D6F2 50%, transparent 100%)',
+                      'linear-gradient(90deg, transparent 0%, #2DD4BF 50%, transparent 100%)',
                   }}
                 />
 
@@ -661,7 +661,7 @@ export function LandingPage() {
                     <span className="font-display text-xl font-bold text-white">
                       {t.pricing.plan3m.name}
                     </span>
-                    <span className="font-mono-tech rounded border border-[#06D6F2]/35 bg-[#06D6F2]/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#06D6F2]">
+                    <span className="font-mono-tech rounded border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#2DD4BF]">
                       {t.pricing.bestValue}
                     </span>
                   </div>
@@ -670,12 +670,12 @@ export function LandingPage() {
                     <span dir="ltr" className="font-display text-5xl font-bold tracking-[-0.04em] text-white">
                       {t.pricing.plan3m.price}
                     </span>
-                    <span className="font-mono-tech text-xs text-slate-300">
+                    <span className="font-mono-tech text-xs text-zinc-400">
                       {t.pricing.plan3m.period}
                     </span>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-slate-200">
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-300">
                     {t.pricing.plan3m.desc}
                   </p>
 
@@ -701,7 +701,7 @@ export function LandingPage() {
             </div>
           </Reveal>
 
-          <p className="mt-5 text-xs leading-relaxed text-slate-400">
+          <p className="mt-5 text-xs leading-relaxed text-zinc-500">
             {t.pricing.fairUseFootnote}
           </p>
 
@@ -709,17 +709,17 @@ export function LandingPage() {
           <Reveal delayMs={100}>
             <div
               id="activate"
-              className="scroll-mt-24 mt-14 grid items-center gap-8 rounded-2xl border border-white/[0.09] bg-[#121C33] p-7 sm:p-9 lg:grid-cols-12"
+              className="scroll-mt-24 mt-14 grid items-center gap-8 rounded-2xl border border-white/[0.09] bg-[#080A0F] p-7 sm:p-9 lg:grid-cols-12"
             >
               <div className="lg:col-span-5">
-                <div className="font-mono-tech flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-[#06D6F2] uppercase">
+                <div className="font-mono-tech flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-[#2DD4BF] uppercase">
                   <KeyRound className="h-3.5 w-3.5" />
                   <span>{t.activation.eyebrow}</span>
                 </div>
                 <h3 className="font-display mt-2.5 text-2xl font-bold tracking-[-0.02em] text-white">
                   {t.activation.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
                   {t.activation.subtitle}
                 </p>
               </div>
@@ -734,14 +734,14 @@ export function LandingPage() {
       {/* 6. 04 / APPS — Verified Cross-Platform Happ Deployment */}
       <section
         id="apps"
-        className="scroll-mt-24 border-t border-slate-400/15 py-24 sm:py-32"
+        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-slate-400 uppercase">
-                  <span className="text-[#06D6F2]">04</span>
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#2DD4BF]">04</span>
                   <span className="h-px w-8 bg-white/15" />
                   <span>{t.apps.eyebrow}</span>
                 </div>
@@ -750,7 +750,7 @@ export function LandingPage() {
                 </h2>
               </div>
               <div className="lg:col-span-5">
-                <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
                   {t.apps.subtitle}
                 </p>
               </div>
@@ -759,7 +759,7 @@ export function LandingPage() {
 
           {/* Unified 4-Column Hairline App Grid with Authentic Brand Glyphs */}
           <Reveal delayMs={80}>
-            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-slate-400/16 bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
               {HAPP_APPS.map((app) => {
                 const Glyph = app.glyph;
                 return (
@@ -780,14 +780,14 @@ export function LandingPage() {
                       <h3 className="font-display mt-5 text-lg font-bold text-white">
                         {app.name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-slate-400">{app.subtitle}</p>
+                      <p className="mt-0.5 text-xs text-zinc-500">{app.subtitle}</p>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between border-t border-slate-400/15 pt-3.5">
-                      <span dir="ltr" className="font-mono-tech text-[10px] text-slate-400">
+                    <div className="mt-6 flex items-center justify-between border-t border-white/[0.07] pt-3.5">
+                      <span dir="ltr" className="font-mono-tech text-[10px] text-zinc-500">
                         {app.badge}
                       </span>
-                      <span className="text-xs font-semibold text-zinc-200 transition group-hover:text-[#06D6F2]">
+                      <span className="text-xs font-semibold text-zinc-200 transition group-hover:text-[#2DD4BF]">
                         {t.apps.download}
                       </span>
                     </div>
@@ -799,16 +799,16 @@ export function LandingPage() {
 
           {/* Connected 3-Step Editorial Timeline */}
           <Reveal delayMs={120}>
-            <div className="mt-12 grid gap-8 border-t border-slate-400/15 pt-10 md:grid-cols-3">
+            <div className="mt-12 grid gap-8 border-t border-white/[0.07] pt-10 md:grid-cols-3">
               {t.apps.steps.map((step) => (
                 <div key={step.num} className="relative">
-                  <div className="font-mono-tech text-xs font-bold text-[#06D6F2]">
+                  <div className="font-mono-tech text-xs font-bold text-[#2DD4BF]">
                     {step.num}
                   </div>
                   <h4 className="font-display mt-2 text-base font-bold text-white">
                     {step.title}
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{step.desc}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{step.desc}</p>
                 </div>
               ))}
             </div>
@@ -819,14 +819,14 @@ export function LandingPage() {
       {/* 7. 05 / FAQ — Two-Column Editorial Split (Stripe / Linear Style) */}
       <section
         id="faq"
-        className="scroll-mt-24 border-t border-slate-400/15 py-24 sm:py-32"
+        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
               <div className="lg:sticky lg:top-28">
-                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-slate-400 uppercase">
-                  <span className="text-[#06D6F2]">05</span>
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#2DD4BF]">05</span>
                   <span className="h-px w-8 bg-white/15" />
                   <span>{t.faq.eyebrow}</span>
                 </div>
@@ -837,7 +837,7 @@ export function LandingPage() {
             </Reveal>
 
             <Reveal delayMs={70} className="lg:col-span-8">
-              <div className="divide-y divide-white/[0.08] border-y border-slate-400/16">
+              <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
                 {t.faq.items.map((item, idx) => {
                   const isOpen = openFaq === idx;
                   return (
@@ -851,15 +851,15 @@ export function LandingPage() {
                           {item.q}
                         </span>
                         <Plus
-                          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                            isOpen ? 'rotate-45 text-[#06D6F2]' : ''
+                          className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ${
+                            isOpen ? 'rotate-45 text-[#2DD4BF]' : ''
                           }`}
                         />
                       </button>
 
                       <div className="accordion-body" data-open={isOpen}>
                         <div>
-                          <p className="pb-5 text-sm leading-relaxed text-slate-300">
+                          <p className="pb-5 text-sm leading-relaxed text-zinc-400">
                             {item.a}
                           </p>
                         </div>
@@ -874,14 +874,14 @@ export function LandingPage() {
       </section>
 
       {/* Architectural Minimal Footer */}
-      <footer className="border-t border-slate-400/15 bg-[#0B1120] py-12">
+      <footer className="border-t border-white/[0.07] bg-[#06080D] py-12">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <BrandLogo size="sm" />
-            <p className="text-xs text-slate-400">{t.footer.tagline}</p>
+            <p className="text-xs text-zinc-500">{t.footer.tagline}</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-400">
             <button
               type="button"
               onClick={() => setActivateModalOpen(true)}

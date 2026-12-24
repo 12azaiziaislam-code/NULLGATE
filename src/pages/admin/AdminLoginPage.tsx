@@ -40,14 +40,14 @@ export function AdminLoginPage() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B1120]">
+      <div className="flex min-h-screen items-center justify-center bg-[#111216]">
         <Loader2 className="h-5 w-5 animate-spin text-slate-300" />
       </div>
     );
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0B1120] px-4 py-12 text-zinc-100">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#111216] px-4 py-12 text-zinc-100">
       {/* Subtle architectural dot matrix (zero GPU blur cost) */}
       <div
         aria-hidden="true"
@@ -62,13 +62,13 @@ export function AdminLoginPage() {
         <LanguageSwitcher compact />
       </div>
 
-      <div className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121C33] p-7 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.95)] sm:p-8">
+      <div className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#181A20] p-7 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.95)] sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
         />
 
-        <div className="mb-7 flex items-center justify-between border-b border-slate-400/15 pb-5">
+        <div className="mb-7 flex items-center justify-between border-b border-white/[0.08] pb-5">
           <div className="flex items-center gap-3">
             <img
               src="/icons/logo.png"
@@ -114,7 +114,7 @@ export function AdminLoginPage() {
                 placeholder={t.admin.passwordPlaceholder}
                 autoFocus
                 autoComplete="current-password"
-                className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#0B1120] py-3 ps-10 pe-11 text-sm text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none"
+                className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#111216] py-3 ps-10 pe-11 text-sm text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none"
               />
               <button
                 type="button"
@@ -153,7 +153,7 @@ export function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-slate-400/15 pt-4 text-xs text-slate-400">
+        <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs text-slate-400">
           <Link to="/" className="transition hover:text-white">
             {t.admin.returnHome}
           </Link>
