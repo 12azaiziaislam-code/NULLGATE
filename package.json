@@ -13,10 +13,13 @@
     "typecheck": "tsc -b --noEmit && tsc -p functions/tsconfig.json --noEmit"
   },
   "dependencies": {
+    "framer-motion": "^15.0.3",
     "hono": "^4.7.10",
     "lucide-react": "^0.511.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250520.0",
