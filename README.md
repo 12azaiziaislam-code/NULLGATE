@@ -20,5 +20,5 @@ Configure in Cloudflare Pages (`Settings -> Environment variables` or `wrangler 
 
 ### GitHub Actions Repository Secrets
 Configure in GitHub (`Settings -> Secrets and variables -> Actions`):
-- `NULLGATE_API_URL` — Production Cloudflare Pages base URL (e.g. `https://nullgate.pages.dev`)
+- `SYNC_API_URL` — Production Cloudflare Pages base URL (e.g. `https://nullgate.pages.dev`)
 - `INTERNAL_SYNC_SECRET` — Must match the Cloudflare Pages `INTERNAL_SYNC_SECRET`

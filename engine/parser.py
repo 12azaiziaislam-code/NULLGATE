@@ -1,0 +1,438 @@
+"""NULLGATE Subscription Source Harvester & VLESS Parser.
+
+Reads enabled sources from /data/sources.json in priority order, fetches raw or
+base64-encoded subscription payloads, extracts and validates VLESS REALITY and
+VLESS TLS configurations, and deduplicates them deterministically.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import hashlib
+import ipaddress
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, unquote, urlsplit
+
+import aiohttp
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_SOURCES_PATH = ROOT_DIR / "data" / "sources.json"
+
+ALLOWED_TLS_NETWORKS = {"tcp", "raw", "ws", "grpc", "xhttp", "splithttp"}
+ALLOWED_REALITY_NETWORKS = {"tcp", "raw", "grpc", "xhttp", "splithttp", "ws"}
+UUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
+VLESS_LINK_RE = re.compile(r"vless://[^\s<>\"'`]+", re.IGNORECASE)
+
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/134.0.0.0 Safari/537.36"
+)
+
+
+@dataclass
+class ParsedNode:
+    fingerprint_hash: str
+    address: str
+    port: int
+    uuid: str
+    security: str  # "reality" | "tls"
+    network: str  # "tcp" | "ws" | "grpc" | "xhttp"
+    encryption: str
+    flow: str
+    sni: str
+    fingerprint: str
+    public_key: str
+    short_id: str
+    spider_x: str
+    alpn: list[str] = field(default_factory=list)
+    host_header: str = ""
+    path: str = ""
+    service_name: str = ""
+    grpc_mode: str = "gun"
+    xhttp_mode: str = "auto"
+    header_type: str = "none"
+    source_id: str = ""
+    source_name: str = ""
+    source_tier: str = "global_pool"
+    source_priority: int = 99
+    original_remark: str = ""
+
+    @property
+    def priority_score(self) -> tuple[int, int, int, int]:
+        """Lower tuple sorts earlier (higher priority)."""
+        tier_rank = 0 if self.source_tier == "russia_priority" else 1
+        sec_rank = 0 if self.security == "reality" else 1
+        flow_rank = 0 if "xtls-rprx-vision" in self.flow.lower() else 1
+        return (tier_rank, sec_rank, flow_rank, self.source_priority)
+
+    @property
+    def protocol_label(self) -> str:
+        net = self.network.upper()
+        sec = self.security.upper()
+        if self.network == "tcp" and self.security in ("reality", "tls"):
+            return f"VLESS / {net} / {sec} + Fragment"
+        return f"VLESS / {net} / {sec}"
+
+    def to_raw_params(self) -> dict[str, Any]:
+        """Structured parameter metadata for Admin Panel inspector."""
+        return {
+            "address": self.address,
+            "port": self.port,
+            "uuid": self.uuid,
+            "security": self.security,
+            "network": self.network,
+            "encryption": self.encryption,
+            "flow": self.flow,
+            "sni": self.sni,
+            "fingerprint": self.fingerprint,
+            "publicKey": self.public_key,
+            "shortId": self.short_id,
+            "spiderX": self.spider_x,
+            "alpn": self.alpn,
+            "hostHeader": self.host_header,
+            "path": self.path,
+            "serviceName": self.service_name,
+            "grpcMode": self.grpc_mode,
+            "xhttpMode": self.xhttp_mode,
+            "headerType": self.header_type,
+            "fragmentInjected": self.network == "tcp" and self.security in ("reality", "tls"),
+            "sourceId": self.source_id,
+            "sourceTier": self.source_tier,
+        }
+
+
+def load_sources(sources_path: Path = DEFAULT_SOURCES_PATH) -> list[dict[str, Any]]:
+    """Load enabled sources from sources.json sorted by priority ascending."""
+    raw = json.loads(sources_path.read_text(encoding="utf-8"))
+    enabled = [s for s in raw if s.get("enabled", True) and s.get("url")]
+    enabled.sort(key=lambda s: int(s.get("priority", 999)))
+    return enabled
+
+
+def _is_valid_public_host(host: str) -> bool:
+    """Reject empty, loopback, private, link-local, or malformed hostnames."""
+    if not host or len(host) > 253 or " " in host:
+        return False
+    host_clean = host.strip("[]")
+    try:
+        ip = ipaddress.ip_address(host_clean)
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_multicast
+            or ip.is_reserved
+            or ip.is_unspecified
+        ):
+            return False
+        return True
+    except ValueError:
+        # Must look like a valid domain name
+        if "." not in host_clean:
+            return False
+        if host_clean.startswith(".") or host_clean.endswith("."):
+            return False
+        if not re.match(r"^[a-zA-Z0-9._-]+$", host_clean):
+            return False
+        return True
+
+
+def _maybe_decode_base64(text: str) -> str:
+    """Decode base64/urlsafe-base64 subscription blobs if not already plain links."""
+    if "vless://" in text.lower():
+        return text
+    compact = "".join(text.strip().split())
+    if not compact or len(compact) < 16:
+        return text
+    # Add missing padding
+    padded = compact + "=" * ((4 - len(compact) % 4) % 4)
+    for decoder in (base64.b64decode, base64.urlsafe_b64decode):
+        try:
+            decoded = decoder(padded.encode("ascii")).decode("utf-8", errors="ignore")
+            if "vless://" in decoded.lower():
+                return decoded
+        except Exception:
+            continue
+    return text
+
+
+def compute_fingerprint_hash(address: str, port: int, uuid: str, public_key: str) -> str:
+    """Deterministic SHA-256 fingerprint of address+port+uuid+pbk."""
+    canonical = f"{address.strip().lower()}:{port}:{uuid.strip().lower()}:{public_key.strip()}"
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:32]
+
+
+def parse_vless_uri(
+    uri: str,
+    *,
+    source_id: str = "",
+    source_name: str = "",
+    source_tier: str = "global_pool",
+    source_priority: int = 99,
+) -> ParsedNode | None:
+    """Parse and strictly validate a single vless:// URI."""
+    uri = uri.strip()
+    if not uri.lower().startswith("vless://"):
+        return None
+
+    try:
+        parts = urlsplit(uri)
+    except ValueError:
+        return None
+
+    uuid = unquote(parts.username or "").strip()
+    if not uuid or not UUID_RE.match(uuid):
+        return None
+
+    address = (parts.hostname or "").strip()
+    if not _is_valid_public_host(address):
+        return None
+
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if port is None or not (1 <= port <= 65535):
+        return None
+
+    qs = parse_qs(parts.query, keep_blank_values=True)
+
+    def get_param(key: str, default: str = "") -> str:
+        vals = qs.get(key)
+        if not vals:
+            return default
+        return unquote(vals[0]).strip()
+
+    security = get_param("security", "").lower()
+    if security not in ("reality", "tls"):
+        return None
+
+    raw_net = get_param("type", "tcp").lower()
+    if raw_net == "raw":
+        network = "tcp"
+    elif raw_net == "splithttp":
+        network = "xhttp"
+    else:
+        network = raw_net
+
+    if security == "reality":
+        if network not in ALLOWED_REALITY_NETWORKS:
+            return None
+    else:
+        if network not in ALLOWED_TLS_NETWORKS:
+            return None
+
+    sni = get_param("sni") or get_param("peer") or get_param("servername")
+    public_key = get_param("pbk")
+    short_id = get_param("sid")
+    spider_x = get_param("spx", "/") or "/"
+    fingerprint = get_param("fp") or "firefox"
+    flow = get_param("flow")
+    encryption = get_param("encryption", "none") or "none"
+    host_header = get_param("host")
+    path = get_param("path", "/")
+    service_name = get_param("serviceName") or get_param("servicename")
+    grpc_mode = get_param("mode", "gun") or "gun"
+    xhttp_mode = get_param("mode", "auto") or "auto"
+    header_type = get_param("headerType", "none") or "none"
+    alpn_raw = get_param("alpn")
+    alpn = [a.strip() for a in alpn_raw.split(",") if a.strip()] if alpn_raw else []
+
+    if security == "reality":
+        # REALITY strictly requires publicKey (pbk) and SNI
+        if not public_key or len(public_key) < 32 or not sni:
+            return None
+        # ShortId must be valid hex (or empty) and <= 16 chars
+        if short_id and (len(short_id) > 16 or not re.fullmatch(r"[0-9a-fA-F]+", short_id)):
+            return None
+    else:
+        # TLS requires valid SNI or domain address
+        if not sni:
+            try:
+                ipaddress.ip_address(address.strip("[]"))
+                # Bare IP with TLS and no SNI -> reject
+                return None
+            except ValueError:
+                sni = address
+
+    # Flow xtls-rprx-vision is only valid for tcp
+    if flow and network != "tcp":
+        flow = ""
+
+    fp_hash = compute_fingerprint_hash(address, port, uuid, public_key)
+    remark = unquote(parts.fragment or "").strip()
+
+    return ParsedNode(
+        fingerprint_hash=fp_hash,
+        address=address,
+        port=port,
+        uuid=uuid,
+        security=security,
+        network=network,
+        encryption=encryption,
+        flow=flow,
+        sni=sni,
+        fingerprint=fingerprint,
+        public_key=public_key,
+        short_id=short_id,
+        spider_x=spider_x,
+        alpn=alpn,
+        host_header=host_header,
+        path=path,
+        service_name=service_name,
+        grpc_mode=grpc_mode,
+        xhttp_mode=xhttp_mode,
+        header_type=header_type,
+        source_id=source_id,
+        source_name=source_name,
+        source_tier=source_tier,
+        source_priority=source_priority,
+        original_remark=remark,
+    )
+
+
+async def _fetch_source(
+    session: aiohttp.ClientSession,
+    source: dict[str, Any],
+    timeout_s: float = 20.0,
+) -> tuple[dict[str, Any], str | None, str | None]:
+    url = source["url"]
+    try:
+        async with session.get(
+            url,
+            timeout=aiohttp.ClientTimeout(total=timeout_s),
+            headers={"User-Agent": USER_AGENT},
+        ) as resp:
+            if resp.status != 200:
+                return source, None, f"HTTP {resp.status}"
+            body = await resp.text(errors="ignore")
+            return source, body, None
+    except Exception as exc:
+        return source, None, str(exc)
+
+
+async def harvest_sources(
+    sources_path: Path = DEFAULT_SOURCES_PATH,
+    max_per_source: int = 1200,
+) -> tuple[list[ParsedNode], dict[str, Any]]:
+    """Fetch all enabled sources concurrently, parse, filter, deduplicate, and prioritize."""
+    sources = load_sources(sources_path)
+    source_stats: list[dict[str, Any]] = []
+    seen_fingerprints: dict[str, ParsedNode] = {}
+    total_raw_links = 0
+
+    connector = aiohttp.TCPConnector(limit=12, ssl=False)
+    async with aiohttp.ClientSession(connector=connector) as session:
+        tasks = [_fetch_source(session, src) for src in sources]
+        results = await asyncio.gather(*tasks)
+
+    # Process in strict priority order
+    results.sort(key=lambda item: int(item[0].get("priority", 999)))
+
+    for source, body, err in results:
+        sid = source.get("id", "")
+        sname = source.get("name", sid)
+        tier = source.get("tier", "global_pool")
+        prio = int(source.get("priority", 99))
+
+        if err or not body:
+            source_stats.append(
+                {
+                    "id": sid,
+                    "name": sname,
+                    "tier": tier,
+                    "ok": False,
+                    "error": err or "empty response",
+                    "parsed": 0,
+                    "added": 0,
+                }
+            )
+            continue
+
+        decoded = _maybe_decode_base64(body)
+        links = VLESS_LINK_RE.findall(decoded)
+        total_raw_links += len(links)
+
+        parsed_count = 0
+        added_count = 0
+
+        for link in links:
+            if added_count >= max_per_source:
+                break
+            node = parse_vless_uri(
+                link,
+                source_id=sid,
+                source_name=sname,
+                source_tier=tier,
+                source_priority=prio,
+            )
+            if node is None:
+                continue
+            parsed_count += 1
+
+            if node.fingerprint_hash in seen_fingerprints:
+                existing = seen_fingerprints[node.fingerprint_hash]
+                if node.priority_score < existing.priority_score:
+                    seen_fingerprints[node.fingerprint_hash] = node
+                continue
+
+            seen_fingerprints[node.fingerprint_hash] = node
+            added_count += 1
+
+        source_stats.append(
+            {
+                "id": sid,
+                "name": sname,
+                "tier": tier,
+                "ok": True,
+                "error": None,
+                "raw_vless": len(links),
+                "parsed": parsed_count,
+                "added": added_count,
+            }
+        )
+
+    # Order by tier (russia_priority first, then global_pool), round-robin across
+    # sources within each tier while prioritizing REALITY + xtls-rprx-vision first.
+    nodes: list[ParsedNode] = []
+    for tier in ("russia_priority", "global_pool"):
+        tier_buckets: dict[str, list[ParsedNode]] = {}
+        for node in seen_fingerprints.values():
+            if node.source_tier != tier:
+                continue
+            tier_buckets.setdefault(node.source_id, []).append(node)
+        ordered_buckets = sorted(
+            tier_buckets.values(),
+            key=lambda b: b[0].source_priority,
+        )
+        for bucket in ordered_buckets:
+            bucket.sort(key=lambda n: n.priority_score)
+        idx = 0
+        while True:
+            added_any = False
+            for bucket in ordered_buckets:
+                if idx < len(bucket):
+                    nodes.append(bucket[idx])
+                    added_any = True
+            if not added_any:
+                break
+            idx += 1
+
+    meta = {
+        "sources_total": len(sources),
+        "sources_ok": sum(1 for s in source_stats if s["ok"]),
+        "raw_vless_links": total_raw_links,
+        "unique_valid_candidates": len(nodes),
+        "reality_candidates": sum(1 for n in nodes if n.security == "reality"),
+        "tls_candidates": sum(1 for n in nodes if n.security == "tls"),
+        "sources": source_stats,
+    }
+    return nodes, meta

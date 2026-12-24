@@ -1,0 +1,123 @@
+{
+  "started_at": 1798125532,
+  "finished_at": 1798125553,
+  "duration_seconds": 21,
+  "trigger": "local",
+  "status": "no_servers_verified",
+  "sync_status": "skipped_flag",
+  "stats": {
+    "sources_total": 10,
+    "sources_ok": 6,
+    "raw_vless_links": 4371,
+    "unique_candidates": 1455,
+    "tested": 40,
+    "gemini_verified": 0,
+    "ru_checked": 0,
+    "ru_verified": 0,
+    "active": 0
+  },
+  "ru_nodes_used": [],
+  "failure_breakdown": {
+    "gemini_timeout": 39,
+    "gemini_error:ClientOSError": 1
+  },
+  "sources": [
+    {
+      "id": "igareck-ru-mobile-whitelist",
+      "name": "Igareck RU Mobile Whitelist",
+      "tier": "russia_priority",
+      "ok": true,
+      "error": null,
+      "raw_vless": 30,
+      "parsed": 30,
+      "added": 5
+    },
+    {
+      "id": "igareck-ru-white-cidr",
+      "name": "Igareck RU White CIDR All",
+      "tier": "russia_priority",
+      "ok": true,
+      "error": null,
+      "raw_vless": 30,
+      "parsed": 30,
+      "added": 0
+    },
+    {
+      "id": "kort0881-ru-clean-vless",
+      "name": "Kort0881 RU Clean VLESS",
+      "tier": "russia_priority",
+      "ok": false,
+      "error": "HTTP 404",
+      "parsed": 0,
+      "added": 0
+    },
+    {
+      "id": "kort0881-ru-sni-vless",
+      "name": "Kort0881 RU SNI VLESS",
+      "tier": "russia_priority",
+      "ok": false,
+      "error": "HTTP 404",
+      "parsed": 0,
+      "added": 0
+    },
+    {
+      "id": "aviamastersgh-ru-verified",
+      "name": "AviaMasters RU Verified",
+      "tier": "russia_priority",
+      "ok": true,
+      "error": null,
+      "raw_vless": 272,
+      "parsed": 235,
+      "added": 201
+    },
+    {
+      "id": "sakha1370-openray-valid",
+      "name": "OpenRay Valid Proxies",
+      "tier": "global_pool",
+      "ok": true,
+      "error": null,
+      "raw_vless": 3920,
+      "parsed": 1815,
+      "added": 1200
+    },
+    {
+      "id": "epodonios-vless-pool",
+      "name": "Epodonios VLESS Pool",
+      "tier": "global_pool",
+      "ok": false,
+      "error": "HTTP 404",
+      "parsed": 0,
+      "added": 0
+    },
+    {
+      "id": "barry-far-sub1",
+      "name": "Barry-Far Sub1",
+      "tier": "global_pool",
+      "ok": true,
+      "error": null,
+      "raw_vless": 19,
+      "parsed": 18,
+      "added": 1
+    },
+    {
+      "id": "matinghanbari-filtered-vless",
+      "name": "MatinGhanbari Filtered VLESS",
+      "tier": "global_pool",
+      "ok": true,
+      "error": null,
+      "raw_vless": 100,
+      "parsed": 77,
+      "added": 48
+    },
+    {
+      "id": "solispirit-vless-sub1",
+      "name": "SoliSpirit VLESS Sub1",
+      "tier": "global_pool",
+      "ok": false,
+      "error": "HTTP 404",
+      "parsed": 0,
+      "added": 0
+    }
+  ],
+  "servers": []
+}

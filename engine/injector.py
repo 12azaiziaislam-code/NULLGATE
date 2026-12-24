@@ -1,0 +1,386 @@
+"""NULLGATE Xray JSON Configuration Injector.
+
+Provides:
+1. build_test_config(node, socks_port) — Minimal Xray config for live proxy testing.
+2. build_production_config(node, remark) — Full Happ-compatible stealth Xray JSON
+   with anti-DPI `finalmask` TCP fragmentation and deduplicated Russian split-tunneling.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from parser import ParsedNode
+
+# Mandatory anti-DPI TCP fragmentation block for bypassing Russian TSPU/DPI
+FINALMASK_TCP_FRAGMENT: dict[str, Any] = {
+    "tcp": [
+        {
+            "type": "fragment",
+            "settings": {
+                "packets": "tlshello",
+                "lengths": ["10-20"],
+                "delays": ["0"],
+                "length": "10-20",
+                "delay": "0",
+            },
+        }
+    ]
+}
+
+# Rule 2: Push notification services routed direct so mobile notifications never stall
+PUSH_NOTIFICATION_DOMAINS: list[str] = [
+    "domain:mtalk.google.com",
+    "domain:push.apple.com",
+    "domain:api.push.apple.com",
+    "domain:push-apple.com.akadns.net",
+    "regexp:^.*-courier\\.push\\.apple\\.com$",
+]
+
+# Rule 4: Complete deduplicated Russian domestic split-tunneling domains & regexps
+# Ensures Russian banks, marketplaces, telecoms, government portals, and RU CDNs
+# stay direct while foreign traffic (including Google Gemini) routes through proxy.
+_RAW_RU_DIRECT_DOMAINS: list[str] = [
+    # Geosite categories
+    "geosite:category-gov-ru",
+    "geosite:vk",
+    "geosite:yandex",
+    "geosite:category-ru",
+    # Russian TLD & punycode RU domains
+    "regexp:^.*\\.ru$",
+    "regexp:^.*\\.su$",
+    "regexp:^.*\\.xn--p1ai$",
+    "regexp:^xn--.*$",
+    # Government, state services, postal & rail
+    "domain:gosuslugi.ru",
+    "domain:nalog.ru",
+    "domain:nalog.gov.ru",
+    "domain:mos.ru",
+    "domain:pochta.ru",
+    "domain:rzd.ru",
+    "domain:rustore.ru",
+    # Major Russian banks & payment rails (NSPK / Mir)
+    "domain:vtb.ru",
+    "domain:alfabank.ru",
+    "domain:tinkoff.ru",
+    "domain:tbank.ru",
+    "domain:tbank-online.com",
+    "domain:sberbank.ru",
+    "domain:sber.ru",
+    "domain:sberdevices.ru",
+    "domain:sbercloud.ru",
+    "domain:sbermarket.ru",
+    "domain:sbermegamarket.ru",
+    "regexp:^.*sber.*\\.(ru|com|net|online)$",
+    "domain:gpb.ru",
+    "domain:gazprombank.ru",
+    "domain:raiffeisen.ru",
+    "domain:sovcombank.ru",
+    "domain:open.ru",
+    "domain:psbank.ru",
+    "domain:rshb.ru",
+    "domain:mirpayonline.ru",
+    "domain:nspk.ru",
+    "domain:mironline.ru",
+    # Marketplaces, classifieds & retail chains
+    "domain:2gis.ru",
+    "domain:2gis.com",
+    "regexp:^.*\\.2gis\\..*$",
+    "domain:avito.ru",
+    "domain:avito.st",
+    "regexp:^.*\\.avito\\..*$",
+    "domain:ozon.ru",
+    "domain:ozon.com",
+    "domain:ozone.ru",
+    "regexp:^.*\\.ozon\\..*$",
+    "domain:wildberries.ru",
+    "domain:wb.ru",
+    "domain:wbbasket.ru",
+    "domain:wbstatic.net",
+    "domain:dns-shop.ru",
+    "domain:magnit.ru",
+    "domain:x5.ru",
+    "domain:lenta.ru",
+    "domain:mvideo.ru",
+    "domain:eldorado.ru",
+    "domain:citilink.ru",
+    "domain:lamoda.ru",
+    "domain:hh.ru",
+    # Telecoms & ISPs
+    "domain:mts.ru",
+    "domain:megafon.ru",
+    "domain:beeline.ru",
+    "domain:rostelecom.ru",
+    "domain:rt.ru",
+    "domain:tele2.ru",
+    "domain:t2.ru",
+    "domain:yota.ru",
+    "domain:dom.ru",
+    "domain:ertelecom.ru",
+    # Russian media, social networks, mail, search & cybersecurity
+    "domain:vk.com",
+    "domain:vk.ru",
+    "domain:vkvideo.ru",
+    "domain:userapi.com",
+    "domain:vk-cdn.net",
+    "domain:ok.ru",
+    "domain:mycdn.me",
+    "domain:mail.ru",
+    "domain:imgsmail.ru",
+    "domain:yandex.ru",
+    "domain:yandex.net",
+    "domain:yandex.com",
+    "domain:ya.ru",
+    "domain:yastatic.net",
+    "regexp:^.*\\.yandex\\..*$",
+    "domain:kinopoisk.ru",
+    "domain:rutube.ru",
+    "domain:dzen.ru",
+    "domain:dzeninfra.ru",
+    "regexp:^.*\\.dzen\\..*$",
+    "domain:kaspersky.ru",
+    "domain:kaspersky.com",
+    "regexp:^.*\\.kaspersky\\..*$",
+    "domain:2ip.ru",
+    "domain:habr.com",
+    "domain:pikabu.ru",
+    "domain:rambler.ru",
+    "domain:rbc.ru",
+    "domain:kp.ru",
+    "domain:ria.ru",
+    "domain:tass.ru",
+]
+
+# Deduplicate while preserving deterministic order
+RU_DIRECT_DOMAINS: list[str] = list(dict.fromkeys(_RAW_RU_DIRECT_DOMAINS))
+
+
+def _build_stream_settings(node: ParsedNode, *, inject_finalmask: bool) -> dict[str, Any]:
+    stream: dict[str, Any] = {
+        "network": node.network,
+        "security": node.security,
+    }
+
+    fp = node.fingerprint or "firefox"
+
+    if node.security == "reality":
+        stream["realitySettings"] = {
+            "serverName": node.sni,
+            "fingerprint": fp,
+            "show": False,
+            "publicKey": node.public_key,
+            "shortId": node.short_id,
+            "spiderX": node.spider_x or "/",
+        }
+    elif node.security == "tls":
+        tls_cfg: dict[str, Any] = {
+            "serverName": node.sni,
+            "fingerprint": fp,
+            "allowInsecure": False,
+        }
+        if node.alpn:
+            tls_cfg["alpn"] = node.alpn
+        stream["tlsSettings"] = tls_cfg
+
+    if node.network == "tcp":
+        if node.header_type and node.header_type != "none":
+            tcp_header: dict[str, Any] = {"type": node.header_type}
+            if node.header_type == "http":
+                req_headers: dict[str, Any] = {}
+                if node.host_header:
+                    req_headers["Host"] = [h.strip() for h in node.host_header.split(",") if h.strip()]
+                tcp_header["request"] = {
+                    "version": "1.1",
+                    "method": "GET",
+                    "path": [node.path or "/"],
+                    "headers": req_headers,
+                }
+            stream["tcpSettings"] = {"header": tcp_header}
+        else:
+            stream["tcpSettings"] = {"header": {"type": "none"}}
+    elif node.network == "ws":
+        ws_cfg: dict[str, Any] = {"path": node.path or "/"}
+        if node.host_header:
+            ws_cfg["headers"] = {"Host": node.host_header}
+        stream["wsSettings"] = ws_cfg
+    elif node.network == "grpc":
+        grpc_cfg: dict[str, Any] = {
+            "serviceName": node.service_name or "",
+            "multiMode": node.grpc_mode == "multi",
+        }
+        stream["grpcSettings"] = grpc_cfg
+    elif node.network == "xhttp":
+        xhttp_cfg: dict[str, Any] = {
+            "path": node.path or "/",
+            "mode": node.xhttp_mode or "auto",
+        }
+        if node.host_header:
+            xhttp_cfg["host"] = node.host_header
+        stream["xhttpSettings"] = xhttp_cfg
+
+    # CRITICAL ANTI-DPI INJECTION for TCP + REALITY/TLS outbounds
+    if inject_finalmask and node.network == "tcp" and node.security in ("reality", "tls"):
+        stream["finalmask"] = FINALMASK_TCP_FRAGMENT
+
+    return stream
+
+
+def _build_proxy_outbound(node: ParsedNode, *, inject_finalmask: bool) -> dict[str, Any]:
+    # Xray 26+ flat VLESS outbound settings format (required by Xray 26.x and modern Happ)
+    settings: dict[str, Any] = {
+        "address": node.address,
+        "port": node.port,
+        "id": node.uuid,
+        "encryption": node.encryption or "none",
+    }
+    if node.flow and node.network == "tcp":
+        settings["flow"] = node.flow
+
+    return {
+        "tag": "proxy",
+        "protocol": "vless",
+        "settings": settings,
+        "streamSettings": _build_stream_settings(node, inject_finalmask=inject_finalmask),
+    }
+
+
+def build_test_config(node: ParsedNode, socks_port: int) -> dict[str, Any]:
+    """Build a lightweight Xray JSON config for live SOCKS5 proxy verification.
+
+    Includes `finalmask` for TCP+REALITY/TLS so we verify that the remote server
+    actually accepts fragmented TLS ClientHello packets (matching production Happ).
+    """
+    return {
+        "log": {"loglevel": "error"},
+        "inbounds": [
+            {
+                "tag": "socks-test",
+                "listen": "127.0.0.1",
+                "port": socks_port,
+                "protocol": "socks",
+                "settings": {
+                    "auth": "noauth",
+                    "udp": True,
+                },
+            }
+        ],
+        "outbounds": [
+            _build_proxy_outbound(node, inject_finalmask=True),
+            {
+                "tag": "direct",
+                "protocol": "freedom",
+            },
+        ],
+    }
+
+
+def build_production_config(node: ParsedNode, remark: str) -> dict[str, Any]:
+    """Build the full Happ-compatible production Xray JSON with finalmask + RU split-tunneling."""
+    return {
+        "remarks": remark,
+        "log": {
+            "loglevel": "error",
+        },
+        "dns": {
+            "tag": "dns-in",
+            "servers": ["8.8.8.8", "1.1.1.1", "8.8.4.4", "1.0.0.1"],
+            "queryStrategy": "UseIPv4",
+        },
+        "inbounds": [
+            {
+                "tag": "socks",
+                "listen": "127.0.0.1",
+                "port": 10808,
+                "protocol": "socks",
+                "settings": {
+                    "auth": "noauth",
+                    "udp": True,
+                },
+                "sniffing": {
+                    "enabled": True,
+                    "destOverride": ["http", "tls", "quic"],
+                    "routeOnly": False,
+                },
+            },
+            {
+                "tag": "http",
+                "listen": "127.0.0.1",
+                "port": 10809,
+                "protocol": "http",
+                "settings": {
+                    "allowTransparent": False,
+                },
+                "sniffing": {
+                    "enabled": True,
+                    "destOverride": ["http", "tls", "quic"],
+                    "routeOnly": False,
+                },
+            },
+        ],
+        "outbounds": [
+            _build_proxy_outbound(node, inject_finalmask=True),
+            {
+                "tag": "direct",
+                "protocol": "freedom",
+                "streamSettings": {
+                    "sockopt": {
+                        "domainStrategy": "ForceIPv4",
+                    }
+                },
+            },
+            {
+                "tag": "block",
+                "protocol": "blackhole",
+                "settings": {
+                    "response": {
+                        "type": "http",
+                    }
+                },
+            },
+            {
+                "tag": "dns-out",
+                "protocol": "dns",
+            },
+        ],
+        "routing": {
+            "domainMatcher": "hybrid",
+            "domainStrategy": "IPIfNonMatch",
+            "rules": [
+                {
+                    "type": "field",
+                    "protocol": ["bittorrent"],
+                    "outboundTag": "direct",
+                },
+                {
+                    "type": "field",
+                    "domain": PUSH_NOTIFICATION_DOMAINS,
+                    "outboundTag": "direct",
+                },
+                {
+                    "type": "field",
+                    "ip": ["17.0.0.0/8"],
+                    "outboundTag": "direct",
+                },
+                {
+                    "type": "field",
+                    "domain": RU_DIRECT_DOMAINS,
+                    "outboundTag": "direct",
+                },
+                {
+                    "type": "field",
+                    "inboundTag": ["dns-in"],
+                    "outboundTag": "proxy",
+                },
+                {
+                    "type": "field",
+                    "port": "53",
+                    "outboundTag": "dns-out",
+                },
+                {
+                    "type": "field",
+                    "ip": ["geoip:private", "geoip:ru"],
+                    "outboundTag": "direct",
+                },
+            ],
+        },
+    }
