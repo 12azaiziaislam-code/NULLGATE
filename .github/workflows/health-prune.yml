@@ -12,13 +12,13 @@ concurrency:
 jobs:
   prune-dead-nodes:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
@@ -27,15 +27,25 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r engine/requirements.txt
 
+      - name: Restore cached Xray-core binary
+        id: cache-xray
+        uses: actions/cache@v6
+        with:
+          path: engine/xray
+          key: xray-core-linux-amd64-v26-2
+
       - name: Download latest Xray-core (Linux amd64)
+        if: steps.cache-xray.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"
           unzip -o /tmp/xray.zip xray -d engine/
           chmod +x engine/xray
 
-      - name: Re-verify active D1 servers and prune dead nodes
+      - name: Re-verify active D1 servers (Batch Xray) and prune dead nodes
         env:
           SYNC_API_URL: ${{ secrets.SYNC_API_URL }}
           INTERNAL_SYNC_SECRET: ${{ secrets.INTERNAL_SYNC_SECRET }}
-        run: python engine/prune.py
+        run: |
+          chmod +x engine/xray
+          python engine/prune.py

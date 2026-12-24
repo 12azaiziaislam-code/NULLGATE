@@ -24,6 +24,21 @@ ROOT_DIR = ENGINE_DIR.parent
 LAST_SCAN_PATH = ROOT_DIR / "data" / "last_scan.json"
 
 
+MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
+
+
+def _record_rank(rec: dict[str, Any]) -> tuple[int, int, int]:
+    """Rank dual-ISP RU verified + mobile-friendly port + lowest RU ping first."""
+    ru_passed = int(rec.get("ru_nodes_passed") or 0)
+    port = int(rec.get("port") or 0)
+    ping = int(rec.get("ping_ms") or 9999)
+    return (
+        0 if ru_passed >= 2 else 1,
+        0 if port in MOBILE_FRIENDLY_PORTS else 1,
+        ping,
+    )
+
+
 async def push_merged_to_edge(
     records: list[dict[str, Any]],
     scan_stats: dict[str, Any],
@@ -130,13 +145,8 @@ async def run_merge(args: argparse.Namespace) -> int:
             failure_totals[k] = failure_totals.get(k, 0) + int(v)
         all_records.extend(s.get("records") or [])
 
-    # Sort all verified records by fastest real Russia ping first
-    all_records.sort(
-        key=lambda r: (
-            int(r.get("ping_ms") or 9999),
-            -int(r.get("ru_nodes_passed") or 0),
-        )
-    )
+    # Sort all verified records: 2/2 Russian consumer ISPs -> mobile-friendly port -> lowest RU ping
+    all_records.sort(key=_record_rank)
 
     # Deduplicate strictly by exit_ip AND fingerprint_hash, with balanced country quota
     seen_exit_ips: set[str] = set()
@@ -167,12 +177,7 @@ async def run_merge(args: argparse.Namespace) -> int:
             break
         merged.append(rec)
 
-    merged.sort(
-        key=lambda r: (
-            int(r.get("ping_ms") or 9999),
-            -int(r.get("ru_nodes_passed") or 0),
-        )
-    )
+    merged.sort(key=_record_rank)
     merged = _renumber_remarks(merged)
 
     countries_count = len({str(r.get("country_code", "")).upper() for r in merged})

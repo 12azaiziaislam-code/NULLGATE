@@ -23,18 +23,18 @@ from urllib.parse import urlencode
 import aiohttp
 from aiohttp_socks import ProxyConnector
 
-from injector import build_test_config
+from injector import build_batch_test_config, build_test_config
 from parser import ParsedNode
 
 ENGINE_DIR = Path(__file__).resolve().parent
 
 # Countries where Google Gemini is geo-blocked or restricted (including HK/MO!)
 BLOCKED_EXIT_COUNTRIES = {"RU", "BY", "CN", "HK", "MO", "IR", "KP", "SY", "CU", "AF", "MM", "VE"}
-MAX_LATENCY_MS = 1600
+MAX_LATENCY_MS = 1800
 GEMINI_URL = "https://gemini.google.com/app"
 STABILITY_204_URL = "https://www.google.com/generate_204"
-GEMINI_TIMEOUT_S = 7.5
-GEOIP_TIMEOUT_S = 6.0
+GEMINI_TIMEOUT_S = 5.8
+GEOIP_TIMEOUT_S = 3.2
 
 # Ports that pass Russian 4G mobile TSPU far more reliably than random high ports
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
@@ -185,7 +185,11 @@ async def _wait_for_port(port: int, proc: asyncio.subprocess.Process, timeout_s:
     return False
 
 
-async def _check_gemini(session: aiohttp.ClientSession) -> tuple[bool, int, str]:
+async def _check_gemini(
+    session: aiohttp.ClientSession,
+    *,
+    run_stability_204: bool = False,
+) -> tuple[bool, int, str]:
     """Strict Google Gemini reachability + latency check through active proxy."""
     headers = {
         "User-Agent": DESKTOP_UA,
@@ -199,6 +203,7 @@ async def _check_gemini(session: aiohttp.ClientSession) -> tuple[bool, int, str]
             GEMINI_URL,
             headers=headers,
             allow_redirects=True,
+            max_redirects=5,
             timeout=aiohttp.ClientTimeout(total=GEMINI_TIMEOUT_S),
         ) as resp:
             ping_ms = int((time.perf_counter() - started) * 1000)
@@ -225,18 +230,18 @@ async def _check_gemini(session: aiohttp.ClientSession) -> tuple[bool, int, str]
             if not any(m in body_lower for m in GEMINI_POSITIVE_MARKERS):
                 return False, ping_ms, "missing_gemini_app_markers"
 
-            # Second stability probe through the same live tunnel to ensure connection holds
-            try:
-                async with session.get(
-                    STABILITY_204_URL,
-                    headers={"User-Agent": DESKTOP_UA},
-                    allow_redirects=False,
-                    timeout=aiohttp.ClientTimeout(total=4.5),
-                ) as r2:
-                    if r2.status not in (200, 204):
-                        return False, ping_ms, f"stability_http_{r2.status}"
-            except Exception:
-                return False, ping_ms, "stability_drop"
+            if run_stability_204:
+                try:
+                    async with session.get(
+                        STABILITY_204_URL,
+                        headers={"User-Agent": DESKTOP_UA},
+                        allow_redirects=False,
+                        timeout=aiohttp.ClientTimeout(total=3.5),
+                    ) as r2:
+                        if r2.status not in (200, 204):
+                            return False, ping_ms, f"stability_http_{r2.status}"
+                except Exception:
+                    return False, ping_ms, "stability_drop"
 
             return True, ping_ms, "ok"
     except asyncio.TimeoutError:
@@ -437,75 +442,199 @@ async def tcp_prefilter(
     return ordered, {"tcp_probed": probed, "tcp_alive": len(ordered)}
 
 
+async def _probe_node_via_port(
+    node: ParsedNode,
+    socks_port: int,
+    sem: asyncio.Semaphore,
+) -> tuple[VerifiedServer | None, str]:
+    """Run Gemini + Exit GeoIP CONCURRENTLY through an already-booted batch Xray SOCKS5 port.
+
+    Running both independent HTTPS requests simultaneously proves the live tunnel handles
+    parallel TLS streams cleanly AND cuts per-node wall-clock latency nearly in half.
+    """
+    async with sem:
+        try:
+            connector = ProxyConnector.from_url(
+                f"socks5://127.0.0.1:{socks_port}",
+                rdns=True,
+            )
+            async with aiohttp.ClientSession(
+                connector=connector,
+                max_line_size=65536,
+                max_field_size=65536,
+            ) as session:
+                gemini_task = asyncio.create_task(
+                    _check_gemini(session, run_stability_204=False)
+                )
+                geo_task = asyncio.create_task(_lookup_exit_geoip(session))
+                try:
+                    ok_gemini, ping_ms, reason = await asyncio.wait_for(
+                        gemini_task, timeout=6.5
+                    )
+                    if not ok_gemini:
+                        geo_task.cancel()
+                        return None, f"gemini_{reason}"
+
+                    geo_res = await asyncio.wait_for(geo_task, timeout=4.5)
+                finally:
+                    for t in (gemini_task, geo_task):
+                        if not t.done():
+                            t.cancel()
+                    await asyncio.gather(gemini_task, geo_task, return_exceptions=True)
+
+                if geo_res is None:
+                    return None, "geoip_failed"
+
+                exit_ip, cc, country_name = geo_res
+                if cc in BLOCKED_EXIT_COUNTRIES:
+                    return None, f"blocked_exit_country:{cc}"
+
+                return (
+                    VerifiedServer(
+                        node=node,
+                        exit_ip=exit_ip,
+                        country_code=cc,
+                        country_name=country_name,
+                        flag=iso_to_flag(cc),
+                        ping_ms=ping_ms,
+                        gemini_verified=1,
+                        ru_verified=0,
+                        checked_at=int(time.time()),
+                    ),
+                    "ok",
+                )
+        except asyncio.TimeoutError:
+            return None, "gemini_hard_timeout"
+        except Exception as exc:
+            return None, f"worker_err:{type(exc).__name__}"
+
+
+async def _run_batch_chunk(
+    xray_bin: str,
+    chunk: list[ParsedNode],
+    base_port: int,
+    tmp_dir: Path,
+    batch_id: int,
+    sem: asyncio.Semaphore,
+) -> list[tuple[VerifiedServer | None, str]]:
+    """Boot ONE single Xray-core process for up to N nodes with automatic bisection fallback."""
+    if not chunk:
+        return []
+
+    cfg_path = tmp_dir / f"batch_{batch_id}_{len(chunk)}.json"
+    cfg_path.write_text(
+        json.dumps(build_batch_test_config(chunk, base_port)),
+        encoding="utf-8",
+    )
+
+    proc: asyncio.subprocess.Process | None = None
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            xray_bin,
+            "run",
+            "-c",
+            str(cfg_path),
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        first_ok = await _wait_for_port(base_port, proc, timeout_s=3.0)
+        last_ok = (
+            await _wait_for_port(base_port + len(chunk) - 1, proc, timeout_s=2.5)
+            if first_ok and len(chunk) > 1
+            else first_ok
+        )
+
+        if not first_ok or not last_ok:
+            if proc.returncode is None:
+                proc.kill()
+                await proc.wait()
+            proc = None
+            if len(chunk) == 1:
+                return [(None, "xray_boot_failed")]
+            mid = len(chunk) // 2
+            left = await _run_batch_chunk(xray_bin, chunk[:mid], base_port, tmp_dir, batch_id * 10 + 1, sem)
+            right = await _run_batch_chunk(xray_bin, chunk[mid:], base_port, tmp_dir, batch_id * 10 + 2, sem)
+            return left + right
+
+        tasks = [
+            _probe_node_via_port(node, base_port + idx, sem)
+            for idx, node in enumerate(chunk)
+        ]
+        return list(await asyncio.gather(*tasks))
+    finally:
+        if proc is not None and proc.returncode is None:
+            try:
+                proc.terminate()
+                await asyncio.wait_for(proc.wait(), timeout=1.0)
+            except Exception:
+                try:
+                    proc.kill()
+                    await proc.wait()
+                except Exception:
+                    pass
+        try:
+            cfg_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
 async def run_gemini_pool(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 28,
+    concurrency: int = 64,
     base_port: int = 20000,
-    target_verified: int = 220,
-    max_per_country: int = 28,
+    target_verified: int = 115,
+    max_per_country: int = 20,
+    batch_size: int = 96,
+    max_duration_s: float = 75.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Run async Xray-core worker pool with per-country diversity balancing."""
+    """Run high-throughput Multi-Port Batch Xray-core verification with time & diversity caps."""
     xray_bin = resolve_xray_binary()
-    worker_count = max(1, min(concurrency, len(candidates) or 1))
-
-    queue: asyncio.Queue[ParsedNode | None] = asyncio.Queue()
-    for node in candidates:
-        queue.put_nowait(node)
-
     seen_exit_ips: dict[str, VerifiedServer] = {}
     country_counts: dict[str, int] = {}
     tested_count = 0
     failure_reasons: dict[str, int] = {}
-    stop_event = asyncio.Event()
-    lock = asyncio.Lock()
+    sem = asyncio.Semaphore(max(8, concurrency))
+    deadline = time.monotonic() + max_duration_s
 
     with tempfile.TemporaryDirectory(prefix="nullgate_xray_") as tmp_str:
         tmp_dir = Path(tmp_str)
+        batch_idx = 0
+        for start in range(0, len(candidates), batch_size):
+            if len(seen_exit_ips) >= target_verified:
+                break
+            if time.monotonic() >= deadline and len(seen_exit_ips) >= 25:
+                break
 
-        async def worker(worker_idx: int) -> None:
-            nonlocal tested_count
-            socks_port = base_port + worker_idx
-            while not stop_event.is_set():
-                try:
-                    node = queue.get_nowait()
-                except asyncio.QueueEmpty:
-                    return
-                if node is None:
-                    return
+            chunk = candidates[start : start + batch_size]
+            results = await _run_batch_chunk(
+                xray_bin, chunk, base_port, tmp_dir, batch_idx, sem
+            )
+            batch_idx += 1
 
-                res, reason = await _test_single_node(xray_bin, node, socks_port, tmp_dir)
-
-                async with lock:
-                    tested_count += 1
-                    if res is not None:
-                        res.gemini_ping_ms = res.ping_ms
-                        existing = seen_exit_ips.get(res.exit_ip)
-                        if existing is not None:
-                            if res.ping_ms < existing.ping_ms:
-                                seen_exit_ips[res.exit_ip] = res
-                        else:
-                            cc = res.country_code
-                            if country_counts.get(cc, 0) < max_per_country:
-                                seen_exit_ips[res.exit_ip] = res
-                                country_counts[cc] = country_counts.get(cc, 0) + 1
-                            else:
-                                # Replace slowest node in this country if the new one is faster
-                                slowest = max(
-                                    (s for s in seen_exit_ips.values() if s.country_code == cc),
-                                    key=lambda s: s.ping_ms,
-                                )
-                                if res.ping_ms < slowest.ping_ms:
-                                    del seen_exit_ips[slowest.exit_ip]
-                                    seen_exit_ips[res.exit_ip] = res
-
-                        if len(seen_exit_ips) >= target_verified:
-                            stop_event.set()
+            for res, reason in results:
+                tested_count += 1
+                if res is not None:
+                    res.gemini_ping_ms = res.ping_ms
+                    existing = seen_exit_ips.get(res.exit_ip)
+                    if existing is not None:
+                        if res.ping_ms < existing.ping_ms:
+                            seen_exit_ips[res.exit_ip] = res
                     else:
-                        failure_reasons[reason] = failure_reasons.get(reason, 0) + 1
-
-        workers = [asyncio.create_task(worker(i)) for i in range(worker_count)]
-        await asyncio.gather(*workers)
+                        cc = res.country_code
+                        if country_counts.get(cc, 0) < max_per_country:
+                            seen_exit_ips[res.exit_ip] = res
+                            country_counts[cc] = country_counts.get(cc, 0) + 1
+                        else:
+                            slowest = max(
+                                (s for s in seen_exit_ips.values() if s.country_code == cc),
+                                key=lambda s: s.ping_ms,
+                            )
+                            if res.ping_ms < slowest.ping_ms:
+                                del seen_exit_ips[slowest.exit_ip]
+                                seen_exit_ips[res.exit_ip] = res
+                else:
+                    failure_reasons[reason] = failure_reasons.get(reason, 0) + 1
 
     verified = sorted(seen_exit_ips.values(), key=lambda s: s.ping_ms)
     stats = {
@@ -622,24 +751,23 @@ async def _verify_via_globalping(
     session: aiohttp.ClientSession,
     candidates: list[VerifiedServer],
     *,
-    concurrency: int = 12,
+    concurrency: int = 24,
 ) -> tuple[list[VerifiedServer], list[VerifiedServer], dict[str, Any]]:
-    """Primary Gate 3 verifier using Globalping's 180+ real Russian ISP probes.
+    """Primary Gate 3 verifier using Globalping's real Russian consumer/mobile ISP probes.
 
-    Automatically budgets against the anonymous 250 probe-credits/hour limit per runner IP.
-    For large batches (>140 servers per shard), uses 1 real Russian ISP probe (2 TCP packets)
-    per server so each shard can verify up to ~245 servers from Russia (~735 across 3 shards).
-    Returns (verified_list, unchecked_overflow_list, meta).
+    When candidate count <= 122 per shard (4-shard architecture), EVERY server is tested
+    across 2 INDEPENDENT Russian consumer ISPs simultaneously (230 <= 250 anonymous credits/hr).
     """
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "User-Agent": "NULLGATE-Engine/2.5",
+        "User-Agent": "NULLGATE-Engine/3.0",
     }
     sem = asyncio.Semaphore(concurrency)
     rate_lock = asyncio.Lock()
     remaining_credits = 246
-    use_single_probe = len(candidates) > 140
+    dual_probe_all = len(candidates) <= 122
+    use_single_probe = len(candidates) > 155
     rate_limited = False
     submitted_count = 0
     error_count = 0
@@ -655,7 +783,9 @@ async def _verify_via_globalping(
             if rate_limited or remaining_credits <= 0:
                 unchecked_out.append(srv)
                 return
-            if use_single_probe:
+            if dual_probe_all and remaining_credits >= 2:
+                probes_wanted = 2
+            elif use_single_probe:
                 probes_wanted = 1
             else:
                 probes_wanted = 2 if (idx < 90 and remaining_credits >= 2) else 1
@@ -727,9 +857,9 @@ async def _verify_via_globalping(
                 unchecked_out.append(srv)
                 return
 
-            # Poll measurement until finished (typically completes in 2-4s)
+            # Poll measurement quickly (TCP pings from Russian ISPs finish in ~1.2-2.5s)
             m_data: dict[str, Any] | None = None
-            for wait_s in (2.5, 2.0, 2.0, 2.5):
+            for wait_s in (1.8, 1.5, 1.8):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
@@ -909,12 +1039,12 @@ async def verify_russia_reachability(
     if not shortlist:
         return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
 
-    connector = aiohttp.TCPConnector(limit=24, force_close=False)
+    connector = aiohttp.TCPConnector(limit=36, force_close=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         ru_verified_list, unchecked, gp_meta = await _verify_via_globalping(
             session,
             shortlist,
-            concurrency=12,
+            concurrency=24,
         )
 
         ch_nodes: list[str] = []
@@ -925,16 +1055,16 @@ async def verify_russia_reachability(
                 unchecked,
                 chunk_size=8,
                 submit_delay_s=submit_delay_s,
-                max_checks=24,
+                max_checks=16,
             )
             ru_verified_list.extend(ch_verified)
 
-    # Sort by mobile-friendly port (443/8443) + real Russian eyeball-ISP ping ascending
+    # Sort by: passed 2/2 Russian consumer ISPs first -> mobile-friendly port (443/8443) -> lowest RU ping
     ru_verified_list.sort(
         key=lambda s: (
+            0 if s.ru_nodes_passed >= 2 else 1,
             0 if s.node.port in MOBILE_FRIENDLY_PORTS else 1,
             s.ping_ms,
-            -s.ru_nodes_passed,
         )
     )
     deduped: list[VerifiedServer] = []

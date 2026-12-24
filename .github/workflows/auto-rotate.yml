@@ -20,17 +20,17 @@ concurrency:
 jobs:
   scan-shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
@@ -39,32 +39,45 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r engine/requirements.txt
 
+      - name: Restore cached Xray-core binary
+        id: cache-xray
+        uses: actions/cache@v6
+        with:
+          path: engine/xray
+          key: xray-core-linux-amd64-v26-2
+
       - name: Download latest Xray-core (Linux amd64)
+        if: steps.cache-xray.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"
           unzip -o /tmp/xray.zip xray -d engine/
           chmod +x engine/xray
+
+      - name: Verify Xray-core version
+        run: |
+          chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/3 verifier & injector
+      - name: Run NULLGATE shard ${{ matrix.shard }}/4 (Batch Xray + Dual RU ISP)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
           python engine/main.py
           --shard-index ${{ matrix.shard }}
-          --shard-total 3
-          --concurrency 32
-          --target-gemini 235
-          --max-per-country-pool 28
-          --ru-candidates 235
-          --max-servers 200
-          --max-per-country 24
+          --shard-total 4
+          --concurrency 64
+          --max-gate2-seconds 75
+          --target-gemini 115
+          --max-per-country-pool 20
+          --ru-candidates 115
+          --max-servers 115
+          --max-per-country 18
           --output-json /tmp/shard_${{ matrix.shard }}.json
           --skip-sync
 
       - name: Upload shard artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nullgate-shard-${{ matrix.shard }}
           path: /tmp/shard_${{ matrix.shard }}.json
@@ -72,15 +85,15 @@ jobs:
 
   merge-and-sync:
     needs: scan-shard
-    if: always()
+    if: ${{ !cancelled() && (needs.scan-shard.result == 'success' || needs.scan-shard.result == 'failure') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
@@ -90,7 +103,7 @@ jobs:
         run: pip install -r engine/requirements.txt
 
       - name: Download all shard artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: nullgate-shard-*
           path: /tmp/shards
@@ -103,8 +116,8 @@ jobs:
         run: >
           python engine/merge_sync.py
           --input-dir /tmp/shards
-          --max-servers 350
-          --max-per-country 35
+          --max-servers 320
+          --max-per-country 30
 
       - name: Commit updated last_scan.json if changed
         run: |

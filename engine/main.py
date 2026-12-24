@@ -248,14 +248,15 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         print(f"      Applying --limit {args.limit}: testing top {len(candidates)} live candidates.")
 
     print(
-        f"{shard_tag}[2/4] Running Xray-core async pool (workers={args.concurrency}, "
-        f"target_gemini={args.target_gemini})..."
+        f"{shard_tag}[2/4] Running Multi-Port Batch Xray-core pool (concurrency={args.concurrency}, "
+        f"target_gemini={args.target_gemini}, budget={args.max_gate2_seconds}s)..."
     )
     gemini_verified, gemini_stats = await run_gemini_pool(
         candidates,
         concurrency=args.concurrency,
         target_verified=args.target_gemini,
         max_per_country=args.max_per_country_pool,
+        max_duration_s=float(args.max_gate2_seconds),
     )
     print(
         f"      Tested: {gemini_stats['tested']} | "
@@ -349,26 +350,32 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--concurrency",
         type=int,
-        default=32,
-        help="Concurrent Xray-core worker instances per shard.",
+        default=64,
+        help="Concurrent async proxy checks inside each Batch Xray-core instance.",
+    )
+    parser.add_argument(
+        "--max-gate2-seconds",
+        type=int,
+        default=75,
+        help="Hard wall-clock time budget (seconds) for Gate 2 so no shard ever stalls.",
     )
     parser.add_argument(
         "--target-gemini",
         type=int,
-        default=235,
+        default=115,
         help="Stop Gate 2 pool early once this many diverse exit-IP Gemini-verified nodes are found.",
     )
     parser.add_argument(
         "--max-per-country-pool",
         type=int,
-        default=28,
+        default=20,
         help="Per-country cap during Gate 2 Gemini testing to guarantee multi-country diversity.",
     )
     parser.add_argument(
         "--ru-candidates",
         type=int,
-        default=235,
-        help="Geo-balanced Gemini-verified nodes to verify from Russia via Globalping + check-host.net.",
+        default=115,
+        help="Geo-balanced Gemini-verified nodes to verify from Russia via dual-ISP Globalping.",
     )
     parser.add_argument(
         "--max-servers",

@@ -274,6 +274,95 @@ def build_test_config(node: ParsedNode, socks_port: int) -> dict[str, Any]:
     }
 
 
+def build_batch_test_config(nodes: list[ParsedNode], base_port: int) -> dict[str, Any]:
+    """Build a single high-throughput Xray JSON mapping N local SOCKS5 ports 1-to-1 to N nodes.
+
+    Eliminates per-node OS process spawn overhead (1 Xray boot for 100 nodes instead of 100 forks)
+    while keeping every single node isolated with exact production `finalmask` fragmentation.
+    """
+    inbounds: list[dict[str, Any]] = []
+    outbounds: list[dict[str, Any]] = []
+    rules: list[dict[str, Any]] = []
+
+    for idx, node in enumerate(nodes):
+        in_tag = f"in_{idx}"
+        out_tag = f"out_{idx}"
+        inbounds.append(
+            {
+                "tag": in_tag,
+                "listen": "127.0.0.1",
+                "port": base_port + idx,
+                "protocol": "socks",
+                "settings": {
+                    "auth": "noauth",
+                    "udp": False,
+                },
+            }
+        )
+        outbound = _build_proxy_outbound(node, inject_finalmask=True)
+        outbound["tag"] = out_tag
+        outbounds.append(outbound)
+        rules.append(
+            {
+                "type": "field",
+                "inboundTag": [in_tag],
+                "outboundTag": out_tag,
+            }
+        )
+
+    outbounds.append({"tag": "direct", "protocol": "freedom"})
+    return {
+        "log": {"loglevel": "none"},
+        "inbounds": inbounds,
+        "outbounds": outbounds,
+        "routing": {
+            "domainStrategy": "AsIs",
+            "rules": rules,
+        },
+    }
+
+
+def build_batch_prune_config(
+    proxy_outbounds: list[dict[str, Any]],
+    base_port: int,
+) -> dict[str, Any]:
+    """Build a single multi-port Xray JSON to re-verify N stored production proxy outbounds."""
+    inbounds: list[dict[str, Any]] = []
+    outbounds: list[dict[str, Any]] = []
+    rules: list[dict[str, Any]] = []
+
+    for idx, raw_out in enumerate(proxy_outbounds):
+        in_tag = f"pin_{idx}"
+        out_tag = f"pout_{idx}"
+        inbounds.append(
+            {
+                "tag": in_tag,
+                "listen": "127.0.0.1",
+                "port": base_port + idx,
+                "protocol": "socks",
+                "settings": {"auth": "noauth", "udp": False},
+            }
+        )
+        cloned = dict(raw_out)
+        cloned["tag"] = out_tag
+        outbounds.append(cloned)
+        rules.append(
+            {
+                "type": "field",
+                "inboundTag": [in_tag],
+                "outboundTag": out_tag,
+            }
+        )
+
+    outbounds.append({"tag": "direct", "protocol": "freedom"})
+    return {
+        "log": {"loglevel": "none"},
+        "inbounds": inbounds,
+        "outbounds": outbounds,
+        "routing": {"domainStrategy": "AsIs", "rules": rules},
+    }
+
+
 def build_production_config(node: ParsedNode, remark: str) -> dict[str, Any]:
     """Build the full Happ-compatible production Xray JSON with finalmask + RU split-tunneling."""
     return {
