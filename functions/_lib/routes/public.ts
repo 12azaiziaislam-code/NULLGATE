@@ -420,7 +420,15 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     const isBanned = user.is_banned === 1;
 
     const origin = new URL(c.req.url).origin;
-    const rawSubUrl = `${origin}/api/sub/${user.sub_token}`;
+    const relayRow = await c.env.DB.prepare(
+      "SELECT value FROM settings WHERE key = 'sub_relay_url'"
+    ).first<{ value: string }>();
+    const relayBase = (relayRow?.value || '').trim().replace(/\/+$/, '');
+    const subBase =
+      relayBase && (relayBase.startsWith('https://') || relayBase.startsWith('http://'))
+        ? relayBase
+        : origin;
+    const rawSubUrl = `${subBase}/api/sub/${user.sub_token}`;
 
     const [serverCountRow, unreadRow, encryptedHappUrl] = await Promise.all([
       c.env.DB.prepare('SELECT COUNT(*) AS count FROM servers WHERE is_active = 1').first<{

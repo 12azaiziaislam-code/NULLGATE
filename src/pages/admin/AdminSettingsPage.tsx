@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  Globe2,
   Loader2,
   Save,
   ShoppingBag,
@@ -19,6 +20,7 @@ export function AdminSettingsPage() {
   const [settings, setSettings] = useState<AdminSettings | null>(null);
   const [url1m, setUrl1m] = useState('');
   const [url3m, setUrl3m] = useState('');
+  const [relayUrl, setRelayUrl] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -32,6 +34,7 @@ export function AdminSettingsPage() {
         setSettings(data);
         setUrl1m(data.ggsel_url_1m);
         setUrl3m(data.ggsel_url_3m);
+        setRelayUrl(data.sub_relay_url || '');
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load settings'))
       .finally(() => setLoading(false));
@@ -47,6 +50,7 @@ export function AdminSettingsPage() {
       await adminApi.saveSettings({
         ggsel_url_1m: url1m.trim(),
         ggsel_url_3m: url3m.trim(),
+        sub_relay_url: relayUrl.trim(),
       });
       setSavedMsg(a.settings.savedOk);
     } catch (err) {
@@ -158,6 +162,44 @@ export function AdminSettingsPage() {
                 >
                   <ExternalLink className="h-3.5 w-3.5 text-slate-300" />
                 </a>
+              </div>
+            </div>
+
+            {/* Russia Anti-TSPU Subscription Relay URL (*.deno.dev / custom domain) */}
+            <div className="rounded-xl border border-[#2DD4BF]/25 bg-[#111216] p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                  <Globe2 className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                  <span>Russia Anti-Block Subscription Relay URL</span>
+                </label>
+                <span className="font-mono-tech rounded border border-[#2DD4BF]/25 bg-[#2DD4BF]/10 px-2 py-0.5 text-[10px] font-semibold text-[#5EEAD4]">
+                  RU NO-VPN REFRESH
+                </span>
+              </div>
+              <p className="mb-2.5 text-[11px] leading-relaxed text-slate-400">
+                Russian ISPs (MTS, MGTS, Dom.ru) block direct TLS handshakes to *.pages.dev. Paste
+                your free Deno Deploy URL (relay/deno-sub-relay.ts) or custom non-Cloudflare domain
+                here so Happ refreshes in ~200ms inside Russia without VPN.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={relayUrl}
+                  onChange={(e) => setRelayUrl(e.target.value)}
+                  placeholder="https://nullgate-sub.deno.dev"
+                  className="font-mono-tech flex-1 rounded-lg border border-white/[0.09] bg-[#1D2028] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[#2DD4BF]/50 focus:outline-none"
+                />
+                {relayUrl.trim() && (
+                  <a
+                    href={`${relayUrl.trim().replace(/\/+$/, '')}/relay-health`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary inline-flex items-center rounded-lg px-3"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 text-slate-300" />
+                  </a>
+                )}
               </div>
             </div>
 

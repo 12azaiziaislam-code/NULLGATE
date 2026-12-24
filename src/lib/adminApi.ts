@@ -101,6 +101,7 @@ export interface AdminServer {
 export interface AdminSettings {
   ggsel_url_1m: string;
   ggsel_url_3m: string;
+  sub_relay_url: string;
   last_scan_at: number;
   last_scan_stats: Record<string, unknown> | null;
 }
@@ -326,7 +327,7 @@ export const adminApi = {
 
   getSettings: () => reqJson<AdminSettings>('/api/admin/settings'),
 
-  saveSettings: (payload: { ggsel_url_1m?: string; ggsel_url_3m?: string }) =>
+  saveSettings: (payload: { ggsel_url_1m?: string; ggsel_url_3m?: string; sub_relay_url?: string }) =>
     reqJson<{ success: boolean }>('/api/admin/settings', {
       method: 'PUT',
       body: JSON.stringify(payload),

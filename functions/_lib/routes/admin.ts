@@ -1301,7 +1301,7 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
   router.get('/settings', async (c) => {
     const rows = await c.env.DB.prepare(
       `SELECT key, value FROM settings
-       WHERE key IN ('ggsel_url_1m', 'ggsel_url_3m', 'last_scan_at', 'last_scan_stats')`
+       WHERE key IN ('ggsel_url_1m', 'ggsel_url_3m', 'sub_relay_url', 'last_scan_at', 'last_scan_stats')`
     ).all<{ key: string; value: string }>();
 
     const map: Record<string, string> = {};
@@ -1319,13 +1319,14 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
     return c.json({
       ggsel_url_1m: map.ggsel_url_1m || 'https://ggsel.net/',
       ggsel_url_3m: map.ggsel_url_3m || 'https://ggsel.net/',
+      sub_relay_url: map.sub_relay_url || '',
       last_scan_at: Number(map.last_scan_at || 0),
       last_scan_stats: lastScanStats,
     });
   });
 
   router.put('/settings', async (c) => {
-    let body: { ggsel_url_1m?: string; ggsel_url_3m?: string };
+    let body: { ggsel_url_1m?: string; ggsel_url_3m?: string; sub_relay_url?: string };
     try {
       body = await c.req.json();
     } catch {
@@ -1342,6 +1343,14 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
         }
         updates.push([key, clean]);
       }
+    }
+
+    if (body.sub_relay_url !== undefined) {
+      const cleanRelay = body.sub_relay_url.trim().replace(/\/+$/, '');
+      if (cleanRelay && !cleanRelay.startsWith('https://') && !cleanRelay.startsWith('http://')) {
+        return c.json({ error: 'sub_relay_url must be a valid http(s) URL or empty.' }, 400);
+      }
+      updates.push(['sub_relay_url', cleanRelay]);
     }
 
     if (updates.length === 0) {
