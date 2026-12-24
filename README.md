@@ -16,7 +16,8 @@ Configure in Cloudflare Pages (`Settings -> Environment variables` or `wrangler 
 - `ADMIN_PASSWORD` — Admin dashboard login password
 - `JWT_SECRET` — HMAC-SHA256 signing secret for admin/user session tokens
 - `INTERNAL_SYNC_SECRET` — Bearer secret authenticating GitHub Actions node sync payloads
-- `GITHUB_PAT` — Fine-grained/classic PAT for triggering `workflow_dispatch` and updating `data/sources.json` from the Admin Panel
+- `GITHUB_TOKEN` — GitHub PAT for triggering `workflow_dispatch` and updating `data/sources.json` from the Admin Panel
+- `GITHUB_REPO` — Target repository slug (`12azaiziaislam-code/NULLGATE`)
 
 ### GitHub Actions Repository Secrets
 Configure in GitHub (`Settings -> Secrets and variables -> Actions`):

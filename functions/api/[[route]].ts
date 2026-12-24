@@ -1,37 +1,25 @@
 import { Hono } from 'hono';
 import { handle } from 'hono/cloudflare-pages';
-
-export interface Env {
-  DB: D1Database;
-  ADMIN_PASSWORD: string;
-  JWT_SECRET: string;
-  INTERNAL_SYNC_SECRET: string;
-  GITHUB_PAT?: string;
-  GITHUB_REPO?: string;
-}
+import { createAdminRoutes } from '../_lib/routes/admin';
+import { createPublicRoutes } from '../_lib/routes/public';
+import type { Env } from '../_lib/types';
 
 const app = new Hono<{ Bindings: Env }>().basePath('/api');
 
-app.get('/health', async (c) => {
-  try {
-    const dbCheck = await c.env.DB.prepare('SELECT 1 AS ok').first<{ ok: number }>();
-    return c.json({
-      status: 'ok',
-      service: 'nullgate-api',
-      database: dbCheck?.ok === 1 ? 'connected' : 'degraded',
-      timestamp: Math.floor(Date.now() / 1000),
-    });
-  } catch (err) {
-    return c.json(
-      {
-        status: 'error',
-        service: 'nullgate-api',
-        database: 'unreachable',
-        error: err instanceof Error ? err.message : 'Unknown error',
-      },
-      500
-    );
-  }
+app.route('/', createPublicRoutes());
+app.route('/admin', createAdminRoutes());
+
+app.notFound((c) => c.json({ error: 'Endpoint not found.' }, 404));
+
+app.onError((err, c) => {
+  console.error('[NULLGATE API Error]', err);
+  return c.json(
+    {
+      error: 'Internal server error.',
+      detail: err instanceof Error ? err.message : undefined,
+    },
+    500
+  );
 });
 
 export const onRequest = handle(app);

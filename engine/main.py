@@ -154,7 +154,7 @@ async def _push_to_edge_api(
     endpoint = f"{base_url}/api/internal/sync-servers"
     payload = {
         "scanned_at": int(time.time()),
-        "stats": scan_stats,
+        "scan_stats": scan_stats,
         "servers": records,
     }
 
