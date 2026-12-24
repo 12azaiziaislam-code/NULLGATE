@@ -2,7 +2,7 @@ name: NULLGATE Auto-Rotate & Verify Nodes
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       reason:
@@ -18,9 +18,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  harvest-and-sync:
+  scan-shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,12 +47,64 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE harvester, verifier & injector
+      - name: Run NULLGATE shard ${{ matrix.shard }}/3 verifier & injector
+        env:
+          TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
+        run: >
+          python engine/main.py
+          --shard-index ${{ matrix.shard }}
+          --shard-total 3
+          --concurrency 32
+          --target-gemini 235
+          --max-per-country-pool 28
+          --ru-candidates 235
+          --max-servers 200
+          --max-per-country 24
+          --output-json /tmp/shard_${{ matrix.shard }}.json
+          --skip-sync
+
+      - name: Upload shard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nullgate-shard-${{ matrix.shard }}
+          path: /tmp/shard_${{ matrix.shard }}.json
+          retention-days: 1
+
+  merge-and-sync:
+    needs: scan-shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "engine/requirements.txt"
+
+      - name: Install Python dependencies
+        run: pip install -r engine/requirements.txt
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: nullgate-shard-*
+          path: /tmp/shards
+
+      - name: Merge shards & sync verified fleet to Cloudflare D1
         env:
           SYNC_API_URL: ${{ secrets.SYNC_API_URL }}
           INTERNAL_SYNC_SECRET: ${{ secrets.INTERNAL_SYNC_SECRET }}
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
-        run: python engine/main.py
+        run: >
+          python engine/merge_sync.py
+          --input-dir /tmp/shards
+          --max-servers 350
+          --max-per-country 35
 
       - name: Commit updated last_scan.json if changed
         run: |

@@ -583,22 +583,24 @@ async def _verify_via_globalping(
     session: aiohttp.ClientSession,
     candidates: list[VerifiedServer],
     *,
-    concurrency: int = 10,
+    concurrency: int = 12,
 ) -> tuple[list[VerifiedServer], list[VerifiedServer], dict[str, Any]]:
     """Primary Gate 3 verifier using Globalping's 180+ real Russian ISP probes.
 
-    Automatically budgets against the anonymous 250 probe-credits/hour limit
-    (2 RU probes for top 100 servers, 1 RU probe for next ~40 servers).
+    Automatically budgets against the anonymous 250 probe-credits/hour limit per runner IP.
+    For large batches (>140 servers per shard), uses 1 real Russian ISP probe (2 TCP packets)
+    per server so each shard can verify up to ~245 servers from Russia (~735 across 3 shards).
     Returns (verified_list, unchecked_overflow_list, meta).
     """
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "User-Agent": "NULLGATE-Engine/2.0",
+        "User-Agent": "NULLGATE-Engine/2.5",
     }
     sem = asyncio.Semaphore(concurrency)
     rate_lock = asyncio.Lock()
-    remaining_credits = 245
+    remaining_credits = 246
+    use_single_probe = len(candidates) > 140
     rate_limited = False
     submitted_count = 0
     error_count = 0
@@ -614,7 +616,10 @@ async def _verify_via_globalping(
             if rate_limited or remaining_credits <= 0:
                 unchecked_out.append(srv)
                 return
-            probes_wanted = 2 if (idx < 100 and remaining_credits >= 2) else 1
+            if use_single_probe:
+                probes_wanted = 1
+            else:
+                probes_wanted = 2 if (idx < 90 and remaining_credits >= 2) else 1
             remaining_credits -= probes_wanted
 
         target = srv.node.address.strip("[]")
@@ -843,9 +848,9 @@ async def _verify_via_check_host_chunked(
 async def verify_russia_reachability(
     candidates: list[VerifiedServer],
     *,
-    top_n: int = 155,
-    max_final: int = 100,
-    max_per_country: int = 16,
+    top_n: int = 230,
+    max_final: int = 200,
+    max_per_country: int = 24,
     submit_delay_s: float = 1.5,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
     """Gate 3: Dual-engine Russia TCP reachability verification.
@@ -857,12 +862,12 @@ async def verify_russia_reachability(
     if not shortlist:
         return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
 
-    connector = aiohttp.TCPConnector(limit=20, force_close=False)
+    connector = aiohttp.TCPConnector(limit=24, force_close=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         ru_verified_list, unchecked, gp_meta = await _verify_via_globalping(
             session,
             shortlist,
-            concurrency=10,
+            concurrency=12,
         )
 
         ch_nodes: list[str] = []

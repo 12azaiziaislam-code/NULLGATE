@@ -496,28 +496,32 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       status: incomingServers.length > 0 ? 'ok' : 'empty',
     };
 
-    const statements: D1PreparedStatement[] = [];
+    const validServers = incomingServers.filter(
+      (srv) => srv && srv.id && srv.fingerprint_hash && srv.address && srv.port
+    );
+
     let replaced = false;
 
-    // Only replace active servers when at least 1 verified server is provided
-    // so a failed or empty scan never wipes out working production nodes.
-    if (incomingServers.length > 0) {
+    // Zero-downtime chunked D1 sync:
+    // 1) Upsert all incoming servers in safe batches of 50 tagged with `checked_at = now`
+    // 2) Atomically prune stale rows (`checked_at != now`) and update telemetry settings
+    if (validServers.length > 0) {
       replaced = true;
-      statements.push(c.env.DB.prepare('DELETE FROM servers'));
+      const CHUNK_SIZE = 50;
 
-      for (const srv of incomingServers) {
-        if (!srv.id || !srv.fingerprint_hash || !srv.address || !srv.port) continue;
-        const rawParams =
-          typeof srv.raw_params_json === 'string'
-            ? srv.raw_params_json
-            : JSON.stringify(srv.raw_params_json ?? {});
-        const injectedJson =
-          typeof srv.injected_xray_json === 'string'
-            ? srv.injected_xray_json
-            : JSON.stringify(srv.injected_xray_json ?? {});
+      for (let i = 0; i < validServers.length; i += CHUNK_SIZE) {
+        const chunk = validServers.slice(i, i + CHUNK_SIZE);
+        const chunkStmts: D1PreparedStatement[] = chunk.map((srv) => {
+          const rawParams =
+            typeof srv.raw_params_json === 'string'
+              ? srv.raw_params_json
+              : JSON.stringify(srv.raw_params_json ?? {});
+          const injectedJson =
+            typeof srv.injected_xray_json === 'string'
+              ? srv.injected_xray_json
+              : JSON.stringify(srv.injected_xray_json ?? {});
 
-        statements.push(
-          c.env.DB.prepare(
+          return c.env.DB.prepare(
             `INSERT OR REPLACE INTO servers (
               id, fingerprint_hash, country_code, country_name, flag, remark, protocol,
               address, port, ping_ms, ru_verified, gemini_verified, source_name,
@@ -540,29 +544,40 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
             rawParams,
             injectedJson,
             srv.is_active === 0 ? 0 : 1,
-            Number(srv.checked_at) || now
-          )
-        );
+            now
+          );
+        });
+        await c.env.DB.batch(chunkStmts);
       }
+
+      await c.env.DB.batch([
+        c.env.DB.prepare('DELETE FROM servers WHERE checked_at != ?').bind(now),
+        c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(
+          'last_scan_at',
+          String(now)
+        ),
+        c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(
+          'last_scan_stats',
+          JSON.stringify(scanStats)
+        ),
+      ]);
+    } else {
+      await c.env.DB.batch([
+        c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(
+          'last_scan_at',
+          String(now)
+        ),
+        c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(
+          'last_scan_stats',
+          JSON.stringify(scanStats)
+        ),
+      ]);
     }
-
-    statements.push(
-      c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(
-        'last_scan_at',
-        String(now)
-      ),
-      c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(
-        'last_scan_stats',
-        JSON.stringify(scanStats)
-      )
-    );
-
-    await c.env.DB.batch(statements);
 
     return c.json({
       success: true,
       replaced,
-      synced_count: replaced ? incomingServers.length : 0,
+      synced_count: replaced ? validServers.length : 0,
       scanned_at: now,
     });
   });

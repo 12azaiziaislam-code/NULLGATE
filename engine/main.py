@@ -1,12 +1,14 @@
 """NULLGATE Automated Node Harvester, Verifier, JSON Injector & Edge Sync Runner.
 
+Supports both standalone single-runner mode (`--shard-total 1`) and
+distributed multi-shard GitHub Actions matrix mode (`--shard-total 3 --shard-index k --output-json ...`).
+
 Orchestrates:
   1. Harvest & filter VLESS REALITY/TLS nodes from /data/sources.json
   2. Live Xray-core SOCKS5 verification (Strict Gemini + Real Exit GeoIP + Latency)
-  3. Russia TCP reachability verification via check-host.net
+  3. Russia TCP reachability verification via Globalping (180+ RU probes) + check-host.net
   4. Full Happ-compatible Xray JSON injection (finalmask + RU split-tunneling)
-  5. Save sanitized scan summary to /data/last_scan.json
-  6. POST verified servers to ${SYNC_API_URL}/api/internal/sync-servers
+  5. Save shard JSON artifact OR sanitized scan summary to /data/last_scan.json & sync to D1
 """
 
 from __future__ import annotations
@@ -22,7 +24,6 @@ from typing import Any
 
 import httpx
 
-# Ensure local engine imports work regardless of current working directory
 ENGINE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = ENGINE_DIR.parent
 if str(ENGINE_DIR) not in sys.path:
@@ -58,6 +59,7 @@ def _build_sync_payload(verified_servers: list[VerifiedServer]) -> list[dict[str
             {
                 "id": f"srv_{node.fingerprint_hash[:12]}",
                 "fingerprint_hash": node.fingerprint_hash,
+                "exit_ip": srv.exit_ip,
                 "country_code": srv.country_code,
                 "country_name": srv.country_name,
                 "flag": srv.flag,
@@ -68,6 +70,8 @@ def _build_sync_payload(verified_servers: list[VerifiedServer]) -> list[dict[str
                 "ping_ms": srv.ping_ms,
                 "ru_verified": srv.ru_verified,
                 "gemini_verified": srv.gemini_verified,
+                "ru_nodes_passed": srv.ru_nodes_passed,
+                "ru_nodes_total": srv.ru_nodes_total,
                 "source_name": node.source_name,
                 "raw_params_json": json.dumps(raw_params, ensure_ascii=False, separators=(",", ":")),
                 "injected_xray_json": json.dumps(xray_cfg, ensure_ascii=False, separators=(",", ":")),
@@ -161,18 +165,21 @@ async def _push_to_edge_api(
     }
 
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=60.0) as client:
             resp = await client.post(
                 endpoint,
                 json=payload,
                 headers={
                     "Authorization": f"Bearer {secret}",
                     "Content-Type": "application/json",
-                    "User-Agent": "NULLGATE-Engine/1.0",
+                    "User-Agent": "NULLGATE-Engine/2.5",
                 },
             )
             if 200 <= resp.status_code < 300:
-                print(f"[SYNC] Pushed {len(records)} verified servers to {endpoint} (HTTP {resp.status_code}).")
+                print(
+                    f"[SYNC] Pushed {len(records)} verified servers to {endpoint} "
+                    f"(HTTP {resp.status_code})."
+                )
                 return f"synced_http_{resp.status_code}"
             print(f"[SYNC] ERROR: {endpoint} returned HTTP {resp.status_code}: {resp.text[:300]}")
             return f"failed_http_{resp.status_code}"
@@ -193,7 +200,7 @@ def _print_summary_table(verified_servers: list[VerifiedServer]) -> None:
     header = f"{'#':<3} {'Country / Remark':<26} {'Ping':>7} {'RU Check':>10} {'Protocol':<30} {'Source'}"
     print(header)
     print("-" * 96)
-    for idx, srv in enumerate(verified_servers, start=1):
+    for idx, srv in enumerate(verified_servers[:50], start=1):
         ru_str = f"{srv.ru_nodes_passed}/{srv.ru_nodes_total}"
         label = f"{srv.country_code} {srv.country_name}"
         if "#" in srv.remark:
@@ -202,12 +209,19 @@ def _print_summary_table(verified_servers: list[VerifiedServer]) -> None:
             f"{idx:<3} {label:<26} {srv.ping_ms:>5}ms {ru_str:>10} "
             f"{srv.node.protocol_label:<30} {srv.node.source_name}"
         )
+    if len(verified_servers) > 50:
+        print(f"... and {len(verified_servers) - 50} more verified servers.")
     print("=" * 96 + "\n")
 
 
 async def run_pipeline(args: argparse.Namespace) -> int:
     started_at = int(time.time())
-    print("[1/4] Harvesting VLESS REALITY/TLS sources from data/sources.json...")
+    shard_tag = (
+        f"[SHARD {args.shard_index + 1}/{args.shard_total}] "
+        if args.shard_total > 1
+        else ""
+    )
+    print(f"{shard_tag}[1/4] Harvesting VLESS REALITY/TLS sources from data/sources.json...")
     candidates, harvest_meta = await harvest_sources(DEFAULT_SOURCES_PATH)
     print(
         f"      Sources OK: {harvest_meta['sources_ok']}/{harvest_meta['sources_total']} | "
@@ -216,7 +230,14 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         f"(REALITY: {harvest_meta['reality_candidates']}, TLS: {harvest_meta['tls_candidates']})"
     )
 
-    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 1500
+    if args.shard_total > 1:
+        candidates = candidates[args.shard_index :: args.shard_total]
+        print(
+            f"      Shard partition {args.shard_index}/{args.shard_total}: "
+            f"assigned {len(candidates)} disjoint candidates."
+        )
+
+    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 2200
     candidates, tcp_stats = await tcp_prefilter(candidates, max_alive=alive_cap)
     print(
         f"      TCP Pre-Filter: {tcp_stats['tcp_alive']} alive / {tcp_stats['tcp_probed']} probed"
@@ -227,17 +248,19 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         print(f"      Applying --limit {args.limit}: testing top {len(candidates)} live candidates.")
 
     print(
-        f"[2/4] Running Xray-core async pool (workers={args.concurrency}, "
+        f"{shard_tag}[2/4] Running Xray-core async pool (workers={args.concurrency}, "
         f"target_gemini={args.target_gemini})..."
     )
     gemini_verified, gemini_stats = await run_gemini_pool(
         candidates,
         concurrency=args.concurrency,
         target_verified=args.target_gemini,
+        max_per_country=args.max_per_country_pool,
     )
     print(
         f"      Tested: {gemini_stats['tested']} | "
-        f"Gemini + GeoIP Verified: {gemini_stats['gemini_verified']}"
+        f"Gemini + GeoIP Verified: {gemini_stats['gemini_verified']} "
+        f"({gemini_stats.get('countries_found', 0)} countries)"
     )
     if gemini_stats.get("failure_breakdown"):
         top_errs = ", ".join(
@@ -246,22 +269,45 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         print(f"      Top rejections: {top_errs}")
 
     print(
-        f"[3/4] Running Russia TCP reachability check via Globalping + check-host.net "
+        f"{shard_tag}[3/4] Running Russia TCP reachability check via Globalping + check-host.net "
         f"(top {args.ru_candidates} geo-balanced candidates)..."
     )
     final_servers, ru_stats = await verify_russia_reachability(
         gemini_verified,
         top_n=args.ru_candidates,
         max_final=args.max_servers,
+        max_per_country=args.max_per_country,
     )
     print(
         f"      RU nodes: {', '.join(ru_stats.get('ru_nodes_used', []))} | "
         f"Checked: {ru_stats['ru_checked']} | RU Verified: {ru_stats['ru_verified']}"
     )
 
-    print("[4/4] Injecting Happ-compatible Xray JSON (finalmask + RU split-tunneling)...")
+    print(f"{shard_tag}[4/4] Injecting Happ-compatible Xray JSON (finalmask + RU split-tunneling)...")
     records = _build_sync_payload(final_servers)
     _print_summary_table(final_servers)
+
+    finished_at = int(time.time())
+
+    if args.output_json:
+        out_path = Path(args.output_json)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        shard_bundle = {
+            "shard_index": args.shard_index,
+            "shard_total": args.shard_total,
+            "started_at": started_at,
+            "finished_at": finished_at,
+            "harvest_meta": harvest_meta,
+            "gemini_stats": gemini_stats,
+            "ru_stats": ru_stats,
+            "records": records,
+        }
+        out_path.write_text(
+            json.dumps(shard_bundle, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        print(f"[SHARD] Wrote {len(records)} verified records to {out_path} ({finished_at - started_at}s).")
+        return 0
 
     if args.skip_sync:
         sync_status = "skipped_flag"
@@ -279,7 +325,6 @@ async def run_pipeline(args: argparse.Namespace) -> int:
             },
         )
 
-    finished_at = int(time.time())
     _write_last_scan_summary(
         started_at=started_at,
         finished_at=finished_at,
@@ -304,26 +349,56 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--concurrency",
         type=int,
-        default=28,
-        help="Concurrent Xray-core worker instances (24-32 recommended).",
+        default=32,
+        help="Concurrent Xray-core worker instances per shard.",
     )
     parser.add_argument(
         "--target-gemini",
         type=int,
-        default=220,
+        default=235,
         help="Stop Gate 2 pool early once this many diverse exit-IP Gemini-verified nodes are found.",
+    )
+    parser.add_argument(
+        "--max-per-country-pool",
+        type=int,
+        default=28,
+        help="Per-country cap during Gate 2 Gemini testing to guarantee multi-country diversity.",
     )
     parser.add_argument(
         "--ru-candidates",
         type=int,
-        default=155,
+        default=235,
         help="Geo-balanced Gemini-verified nodes to verify from Russia via Globalping + check-host.net.",
     )
     parser.add_argument(
         "--max-servers",
         type=int,
-        default=100,
-        help="Maximum verified servers to retain and sync (80-110 recommended).",
+        default=200,
+        help="Maximum verified servers to retain per runner.",
+    )
+    parser.add_argument(
+        "--max-per-country",
+        type=int,
+        default=24,
+        help="Soft per-country cap during Gate 3 selection.",
+    )
+    parser.add_argument(
+        "--shard-index",
+        type=int,
+        default=0,
+        help="0-indexed shard slice for distributed GitHub Actions matrix scans.",
+    )
+    parser.add_argument(
+        "--shard-total",
+        type=int,
+        default=1,
+        help="Total number of parallel shards (1 = standalone mode).",
+    )
+    parser.add_argument(
+        "--output-json",
+        type=str,
+        default="",
+        help="Optional output path to export shard JSON artifact for merge_sync.py.",
     )
     parser.add_argument(
         "--skip-sync",
@@ -334,7 +409,6 @@ def parse_args() -> argparse.Namespace:
 
 
 if __name__ == "__main__":
-    # Ensure UTF-8 stdout on Windows consoles so flag emojis never crash printing
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(encoding="utf-8", errors="replace")
