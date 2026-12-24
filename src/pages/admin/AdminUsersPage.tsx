@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { adminApi, type AdminUser } from '../../lib/adminApi';
 import type { ChatMessage } from '../../lib/api';
+import { useI18n } from '../../lib/i18n';
 
 function formatRemaining(expiresAt: number, nowSec: number): string {
   const diff = expiresAt - nowSec;
@@ -40,6 +41,7 @@ function formatDateTime(ts: number | null): string {
 
 export function AdminUsersPage() {
   const { refreshCounts } = useOutletContext<{ refreshCounts: () => void }>();
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -275,9 +277,9 @@ export function AdminUsersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white">Users & Live Support</h1>
+          <h1 className="font-display text-2xl font-bold text-white">{t.admin.usersTitle}</h1>
           <p className="text-xs text-slate-400">
-            Manage accounts, permanent code bindings, minute-precision expiry, and 1-on-1 user chats.
+            {t.admin.usersSubtitle}
           </p>
         </div>
 
@@ -290,7 +292,7 @@ export function AdminUsersPage() {
           className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#0A0E15] px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-[#00E5FF]/40 hover:text-white"
         >
           <RefreshCw className="h-3.5 w-3.5 text-[#00E5FF]" />
-          <span>Refresh</span>
+          <span>{t.admin.refresh}</span>
         </button>
       </div>
 

@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, Save, ShoppingBag } from 'lucide-react';
 import { adminApi, type AdminSettings } from '../../lib/adminApi';
+import { useI18n } from '../../lib/i18n';
 
 export function AdminSettingsPage() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<AdminSettings | null>(null);
   const [url1m, setUrl1m] = useState('');
   const [url3m, setUrl3m] = useState('');
@@ -45,9 +47,9 @@ export function AdminSettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-white">Store & ggsel Settings</h1>
+        <h1 className="font-display text-2xl font-bold text-white">{t.admin.settingsTitle}</h1>
         <p className="text-xs text-slate-400">
-          Update your live ggsel product checkout URLs instantly without redeploying Cloudflare Pages.
+          {t.admin.settingsSubtitle}
         </p>
       </div>
 

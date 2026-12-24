@@ -20,8 +20,10 @@ import {
   type AdminSourceEntry,
   type WorkflowRunInfo,
 } from '../../lib/adminApi';
+import { useI18n } from '../../lib/i18n';
 
 export function AdminSourcesPage() {
+  const { t } = useI18n();
   const [repo, setRepo] = useState('12azaiziaislam-code/NULLGATE');
   const [sources, setSources] = useState<AdminSourceEntry[]>([]);
   const [runs, setRuns] = useState<WorkflowRunInfo[]>([]);
@@ -165,14 +167,14 @@ export function AdminSourcesPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-display text-2xl font-bold text-white">
-              GitHub Sources Manager
+              {t.admin.sourcesTitle}
             </h1>
-            <span className="font-mono-tech rounded-lg border border-white/10 bg-[#0A0E15] px-2.5 py-1 text-[11px] text-[#00E5FF]">
+            <span dir="ltr" className="font-mono-tech rounded-lg border border-white/10 bg-[#0A0E15] px-2.5 py-1 text-[11px] text-[#00E5FF]">
               {repo}
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Live bidirectional sync with <code className="text-slate-300">data/sources.json</code> and GitHub Actions Auto-Rotation.
+            {t.admin.sourcesSubtitle}
           </p>
         </div>
 

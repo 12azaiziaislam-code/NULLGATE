@@ -184,5 +184,18 @@ export interface Translations {
     signOut: string;
     unreadChat: string;
     verifiedNodes: string;
+    showDetails: string;
+    refresh: string;
+    usersTitle: string;
+    usersSubtitle: string;
+    codesTitle: string;
+    codesSubtitle: string;
+    sourcesTitle: string;
+    sourcesSubtitle: string;
+    serversTitle: string;
+    serversSubtitle: string;
+    serversEmpty: string;
+    settingsTitle: string;
+    settingsSubtitle: string;
   };
 }

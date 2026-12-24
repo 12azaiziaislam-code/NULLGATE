@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { adminApi, type AdminCode } from '../../lib/adminApi';
+import { useI18n } from '../../lib/i18n';
 
 function formatDuration(sec: number): string {
   const d = Math.floor(sec / 86400);
@@ -37,6 +38,7 @@ function formatTs(ts: number | null): string {
 
 export function AdminCodesPage() {
   const { refreshCounts } = useOutletContext<{ refreshCounts: () => void }>();
+  const { t } = useI18n();
 
   const [codes, setCodes] = useState<AdminCode[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({
@@ -167,10 +169,10 @@ export function AdminCodesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-white">
-            Smart Activation Codes
+            {t.admin.codesTitle}
           </h1>
           <p className="text-xs text-slate-400">
-            Generate ggsel batches, export CSV/TXT inventory, and audit permanent user bindings (Admin-only).
+            {t.admin.codesSubtitle}
           </p>
         </div>
 
@@ -180,7 +182,7 @@ export function AdminCodesPage() {
           className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#0A0E15] px-3.5 py-2 text-xs font-medium text-slate-300 hover:border-[#00E5FF]/40 hover:text-white"
         >
           <RefreshCw className="h-3.5 w-3.5 text-[#00E5FF]" />
-          <span>Refresh</span>
+          <span>{t.admin.refresh}</span>
         </button>
       </div>
 
