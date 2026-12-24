@@ -23,6 +23,49 @@ import type {
 
 const USER_SESSION_TTL = 60 * 60 * 24 * 30; // 30 days
 
+// Short-lived per-isolate cache for the pre-assembled Happ JSON subscription payload
+let subPayloadCache: { json: string; expiresAtMs: number } | null = null;
+const SUB_CACHE_TTL_MS = 15_000;
+
+async function getFastHappPayload(db: D1Database): Promise<string> {
+  const nowMs = Date.now();
+  if (subPayloadCache && subPayloadCache.expiresAtMs > nowMs) {
+    return subPayloadCache.json;
+  }
+
+  // Pick the #1 fastest server from EVERY verified country first, then top #2/#3
+  // fastest backups up to 65 nodes (~240 KB raw / ~18 KB gzipped -> instant Happ refresh!)
+  const rows = await db
+    .prepare(
+      `WITH ranked AS (
+         SELECT
+           injected_xray_json,
+           ping_ms,
+           ROW_NUMBER() OVER (PARTITION BY country_code ORDER BY ping_ms ASC) AS rn
+         FROM servers
+         WHERE is_active = 1
+       )
+       SELECT injected_xray_json
+       FROM ranked
+       WHERE rn <= 3
+       ORDER BY rn ASC, ping_ms ASC
+       LIMIT 65`
+    )
+    .all<Pick<ServerRow, 'injected_xray_json'>>();
+
+  const parts: string[] = [];
+  for (const row of rows.results ?? []) {
+    const raw = (row.injected_xray_json || '').trim();
+    if (raw.startsWith('{') && raw.endsWith('}')) {
+      parts.push(raw);
+    }
+  }
+
+  const assembled = `[${parts.join(',')}]`;
+  subPayloadCache = { json: assembled, expiresAtMs: nowMs + SUB_CACHE_TTL_MS };
+  return assembled;
+}
+
 async function getAuthenticatedUser(
   env: Env,
   cookieToken: string | undefined
@@ -406,13 +449,20 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       });
     }
 
-    // Record fetch telemetry
-    await c.env.DB.prepare('UPDATE users SET last_sub_fetch_at = ? WHERE id = ?')
+    // Record fetch telemetry asynchronously so Happ never waits on a D1 write
+    const updatePromise = c.env.DB.prepare(
+      'UPDATE users SET last_sub_fetch_at = ? WHERE id = ?'
+    )
       .bind(now, user.id)
-      .run();
+      .run()
+      .catch(() => {});
+
+    if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
+      c.executionCtx.waitUntil(updatePromise);
+    }
 
     if (user.is_banned === 1 || user.expires_at <= now) {
-      return new Response(JSON.stringify([]), {
+      return new Response('[]', {
         status: 200,
         headers: buildHappHeaders({
           title: 'NULLGATE — EXPIRED',
@@ -421,22 +471,9 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       });
     }
 
-    const rows = await c.env.DB.prepare(
-      `SELECT injected_xray_json FROM servers
-       WHERE is_active = 1
-       ORDER BY ping_ms ASC`
-    ).all<Pick<ServerRow, 'injected_xray_json'>>();
+    const payloadJson = await getFastHappPayload(c.env.DB);
 
-    const configs: unknown[] = [];
-    for (const row of rows.results ?? []) {
-      try {
-        configs.push(JSON.parse(row.injected_xray_json));
-      } catch {
-        // Skip malformed rows safely
-      }
-    }
-
-    return new Response(JSON.stringify(configs), {
+    return new Response(payloadJson, {
       status: 200,
       headers: buildHappHeaders({
         title: 'NULLGATE VPN',
@@ -573,6 +610,9 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         ),
       ]);
     }
+
+    // Invalidate per-isolate subscription cache immediately after sync
+    subPayloadCache = null;
 
     return c.json({
       success: true,
