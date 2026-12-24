@@ -33,6 +33,7 @@ import {
   WindowsGlyph,
 } from '../components/PlatformIcons';
 import { Reveal } from '../components/Reveal';
+import { SiteBackdrop } from '../components/SiteBackdrop';
 import { SpotlightCard } from '../components/SpotlightCard';
 import { StealthTunnelCanvas } from '../components/StealthTunnelCanvas';
 import { fetchProfile, fetchPublicStats, type PublicStatsResponse } from '../lib/api';
@@ -140,6 +141,9 @@ export function LandingPage() {
 
   return (
     <div className="relative min-h-screen bg-[#111216] text-slate-100">
+      {/* Creative Architectural Portal Ring & Coordinate Grid Site Backdrop */}
+      <SiteBackdrop />
+
       {/* 1. Flush Full-Width Studio Header */}
       <header className="studio-header sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -248,7 +252,7 @@ export function LandingPage() {
       </header>
 
       {/* 2. Asymmetric Flagship Hero with Luminous Studio Backdrop & Interactive Topology */}
-      <section className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <section className="relative z-10 overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
         {/* Rich multi-stop Arctic Midnight Aurora (ZERO CSS blur -> 60fps on weak devices) */}
         <div
           aria-hidden="true"
