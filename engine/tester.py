@@ -403,8 +403,8 @@ async def run_gemini_pool(
     *,
     concurrency: int = 28,
     base_port: int = 20000,
-    target_verified: int = 170,
-    max_per_country: int = 32,
+    target_verified: int = 220,
+    max_per_country: int = 28,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
     """Run async Xray-core worker pool with per-country diversity balancing."""
     xray_bin = resolve_xray_binary()
@@ -576,68 +576,229 @@ def _select_diverse_shortlist(
     return shortlist
 
 
-async def verify_russia_reachability(
+GLOBALPING_API_URL = "https://api.globalping.io/v1/measurements"
+
+
+async def _verify_via_globalping(
+    session: aiohttp.ClientSession,
     candidates: list[VerifiedServer],
     *,
-    top_n: int = 130,
-    max_final: int = 85,
-    max_per_country: int = 18,
-    submit_delay_s: float = 1.35,
-) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Gate 3: Verify TCP reachability & real Russia RTT via check-host.net API."""
-    shortlist = _select_diverse_shortlist(candidates, top_n)
-    if not shortlist:
-        return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
+    concurrency: int = 10,
+) -> tuple[list[VerifiedServer], list[VerifiedServer], dict[str, Any]]:
+    """Primary Gate 3 verifier using Globalping's 180+ real Russian ISP probes.
+
+    Automatically budgets against the anonymous 250 probe-credits/hour limit
+    (2 RU probes for top 100 servers, 1 RU probe for next ~40 servers).
+    Returns (verified_list, unchecked_overflow_list, meta).
+    """
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "NULLGATE-Engine/2.0",
+    }
+    sem = asyncio.Semaphore(concurrency)
+    rate_lock = asyncio.Lock()
+    remaining_credits = 245
+    rate_limited = False
+    submitted_count = 0
+    error_count = 0
+    ru_cities_seen: set[str] = set()
+
+    verified_out: list[VerifiedServer] = []
+    unchecked_out: list[VerifiedServer] = []
+
+    async def check_one(idx: int, srv: VerifiedServer) -> None:
+        nonlocal remaining_credits, rate_limited, submitted_count, error_count
+
+        async with rate_lock:
+            if rate_limited or remaining_credits <= 0:
+                unchecked_out.append(srv)
+                return
+            probes_wanted = 2 if (idx < 100 and remaining_credits >= 2) else 1
+            remaining_credits -= probes_wanted
+
+        target = srv.node.address.strip("[]")
+        payload = {
+            "type": "ping",
+            "target": target,
+            "locations": [{"country": "RU", "limit": probes_wanted}],
+            "measurementOptions": {
+                "protocol": "TCP",
+                "port": int(srv.node.port),
+                "packets": 2,
+            },
+        }
+
+        async with sem:
+            mid = ""
+            for attempt in range(2):
+                try:
+                    async with session.post(
+                        GLOBALPING_API_URL,
+                        json=payload,
+                        headers=headers,
+                        timeout=aiohttp.ClientTimeout(total=15.0),
+                    ) as resp:
+                        rem_hdr = resp.headers.get("X-RateLimit-Remaining")
+                        if rem_hdr and rem_hdr.isdigit():
+                            async with rate_lock:
+                                remaining_credits = min(remaining_credits, int(rem_hdr))
+                        if resp.status == 429:
+                            async with rate_lock:
+                                rate_limited = True
+                                remaining_credits = 0
+                            unchecked_out.append(srv)
+                            return
+                        if resp.status in (200, 202):
+                            data = await resp.json(content_type=None)
+                            mid = str(data.get("id") or "")
+                            if mid:
+                                submitted_count += 1
+                                break
+                        elif resp.status >= 500:
+                            await asyncio.sleep(1.5)
+                            continue
+                        else:
+                            # e.g. 400 invalid/private target
+                            error_count += 1
+                            return
+                except Exception:
+                    if attempt == 0:
+                        await asyncio.sleep(1.0)
+                    else:
+                        error_count += 1
+                        unchecked_out.append(srv)
+                        return
+
+            if not mid:
+                error_count += 1
+                unchecked_out.append(srv)
+                return
+
+            # Poll measurement until finished (typically completes in 2-4s)
+            m_data: dict[str, Any] | None = None
+            for wait_s in (2.5, 2.0, 2.0, 2.5):
+                await asyncio.sleep(wait_s)
+                try:
+                    async with session.get(
+                        f"{GLOBALPING_API_URL}/{mid}",
+                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/2.0"},
+                        timeout=aiohttp.ClientTimeout(total=12.0),
+                    ) as resp:
+                        if resp.status != 200:
+                            continue
+                        d = await resp.json(content_type=None)
+                        if isinstance(d, dict):
+                            m_data = d
+                            if d.get("status") == "finished":
+                                break
+                except Exception:
+                    continue
+
+            if not m_data:
+                error_count += 1
+                return
+
+            results = m_data.get("results") or []
+            passed = 0
+            total = len(results) or probes_wanted
+            best_ru_ms = 0
+            for item in results:
+                probe = item.get("probe") or {}
+                city = probe.get("city")
+                if isinstance(city, str) and city:
+                    ru_cities_seen.add(f"RU-{city}")
+                res_obj = item.get("result") or {}
+                stats_obj = res_obj.get("stats") or {}
+                rcv = int(stats_obj.get("rcv") or 0)
+                min_rtt = stats_obj.get("min")
+                if res_obj.get("status") == "finished" and rcv >= 1 and min_rtt is not None:
+                    passed += 1
+                    try:
+                        rtt_int = max(1, int(round(float(min_rtt))))
+                        if best_ru_ms == 0 or rtt_int < best_ru_ms:
+                            best_ru_ms = rtt_int
+                    except (TypeError, ValueError):
+                        pass
+
+            srv.ru_nodes_passed = passed
+            srv.ru_nodes_total = total
+            if passed >= 1:
+                srv.ru_verified = 1
+                srv.ru_ping_ms = best_ru_ms
+                if best_ru_ms > 0:
+                    srv.ping_ms = best_ru_ms
+                srv.checked_at = int(time.time())
+                verified_out.append(srv)
+
+    await asyncio.gather(*(check_one(i, srv) for i, srv in enumerate(candidates)))
+    meta = {
+        "gp_submitted": submitted_count,
+        "gp_verified": len(verified_out),
+        "gp_errors": error_count,
+        "gp_rate_limited": rate_limited,
+        "gp_cities": sorted(ru_cities_seen)[:8],
+    }
+    return verified_out, unchecked_out, meta
+
+
+async def _verify_via_check_host_chunked(
+    session: aiohttp.ClientSession,
+    candidates: list[VerifiedServer],
+    *,
+    chunk_size: int = 8,
+    submit_delay_s: float = 1.5,
+    max_checks: int = 24,
+) -> tuple[list[VerifiedServer], list[str], int]:
+    """Secondary/fallback Gate 3 verifier using check-host.net in fresh immediate-poll chunks."""
+    if not candidates:
+        return [], [], 0
 
     headers = {"Accept": "application/json", "User-Agent": DESKTOP_UA}
-    submitted: list[tuple[VerifiedServer, str, float]] = []
-    submit_errors = 0
+    ru_nodes = await _fetch_ru_check_nodes(session)
+    verified_out: list[VerifiedServer] = []
+    submitted_total = 0
+    rate_limited = False
 
-    async with aiohttp.ClientSession() as session:
-        ru_nodes = await _fetch_ru_check_nodes(session)
+    targets = candidates[:max_checks]
+    for start in range(0, len(targets), chunk_size):
+        if rate_limited:
+            break
+        chunk = targets[start : start + chunk_size]
+        submitted: list[tuple[VerifiedServer, str, float]] = []
 
-        for idx, srv in enumerate(shortlist):
-            if idx > 0:
+        for idx, srv in enumerate(chunk):
+            if idx > 0 or start > 0:
                 await asyncio.sleep(submit_delay_s)
-
             target = _format_check_host_target(srv.node.address, srv.node.port)
             params: list[tuple[str, str]] = [("host", target)]
             for rn in ru_nodes:
                 params.append(("node", rn))
             url = f"https://check-host.net/check-tcp?{urlencode(params)}"
 
-            req_id = ""
-            for attempt in range(4):
-                try:
-                    async with session.get(
-                        url,
-                        headers=headers,
-                        timeout=aiohttp.ClientTimeout(total=12.0),
-                    ) as resp:
-                        if resp.status in (429, 500, 502, 503, 504):
-                            await asyncio.sleep(3.5 * (attempt + 1))
-                            continue
-                        if resp.status != 200:
-                            break
-                        data = await resp.json(content_type=None)
-                        if data.get("ok") == 1 and data.get("request_id"):
-                            req_id = str(data["request_id"])
-                            break
-                except Exception:
-                    await asyncio.sleep(1.0)
+            try:
+                async with session.get(
+                    url,
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=12.0),
+                ) as resp:
+                    if resp.status == 429:
+                        rate_limited = True
+                        break
+                    if resp.status != 200:
+                        continue
+                    data = await resp.json(content_type=None)
+                    if isinstance(data, dict) and data.get("error") == "limit_exceeded":
+                        rate_limited = True
+                        break
+                    if isinstance(data, dict) and data.get("ok") == 1 and data.get("request_id"):
+                        submitted.append((srv, str(data["request_id"]), time.monotonic()))
+                        submitted_total += 1
+            except Exception:
+                continue
 
-            if req_id:
-                submitted.append((srv, req_id, time.monotonic()))
-            else:
-                submit_errors += 1
-
-        poll_sem = asyncio.Semaphore(8)
-
-        async def poll_one(
-            srv: VerifiedServer,
-            req_id: str,
-            submitted_at: float,
-        ) -> VerifiedServer | None:
+        # Poll this chunk immediately while results are hot in check-host.net cache
+        for srv, req_id, submitted_at in submitted:
             elapsed = time.monotonic() - submitted_at
             if elapsed < 3.5:
                 await asyncio.sleep(3.5 - elapsed)
@@ -645,44 +806,76 @@ async def verify_russia_reachability(
             passed = 0
             total = len(ru_nodes)
             best_ru_ms = 0
-            async with poll_sem:
-                for poll_attempt in range(2):
-                    try:
-                        async with session.get(
-                            f"https://check-host.net/check-result/{req_id}",
-                            headers=headers,
-                            timeout=aiohttp.ClientTimeout(total=10.0),
-                        ) as resp:
-                            if resp.status != 200:
+            for poll_attempt in range(2):
+                try:
+                    async with session.get(
+                        f"https://check-host.net/check-result/{req_id}",
+                        headers=headers,
+                        timeout=aiohttp.ClientTimeout(total=10.0),
+                    ) as resp:
+                        if resp.status != 200:
+                            break
+                        data = await resp.json(content_type=None)
+                        if isinstance(data, dict):
+                            passed, total, pending, best_ru_ms = _evaluate_check_tcp_result(
+                                data, ru_nodes
+                            )
+                            if passed > 0 or not pending:
                                 break
-                            data = await resp.json(content_type=None)
-                            if isinstance(data, dict):
-                                passed, total, pending, best_ru_ms = _evaluate_check_tcp_result(
-                                    data, ru_nodes
-                                )
-                                if passed > 0 or not pending:
-                                    break
-                    except Exception:
-                        pass
-                    if poll_attempt == 0:
-                        await asyncio.sleep(2.0)
+                except Exception:
+                    pass
+                if poll_attempt == 0:
+                    await asyncio.sleep(1.5)
 
             srv.ru_nodes_passed = passed
             srv.ru_nodes_total = total
             if passed >= 1:
                 srv.ru_verified = 1
                 srv.ru_ping_ms = best_ru_ms
-                # Use real Russia TCP RTT measured from RU ISP nodes when valid
                 if best_ru_ms > 0:
                     srv.ping_ms = best_ru_ms
                 srv.checked_at = int(time.time())
-                return srv
-            return None
+                verified_out.append(srv)
 
-        polled = await asyncio.gather(
-            *(poll_one(srv, req_id, ts) for srv, req_id, ts in submitted)
+    return verified_out, ru_nodes, submitted_total
+
+
+async def verify_russia_reachability(
+    candidates: list[VerifiedServer],
+    *,
+    top_n: int = 155,
+    max_final: int = 100,
+    max_per_country: int = 16,
+    submit_delay_s: float = 1.5,
+) -> tuple[list[VerifiedServer], dict[str, Any]]:
+    """Gate 3: Dual-engine Russia TCP reachability verification.
+
+    Primary: Globalping (180+ real Russian ISP probes, fast concurrent TCP checks).
+    Fallback: check-host.net Russian nodes (chunked immediate-poll for overflow/resilience).
+    """
+    shortlist = _select_diverse_shortlist(candidates, top_n)
+    if not shortlist:
+        return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
+
+    connector = aiohttp.TCPConnector(limit=20, force_close=False)
+    async with aiohttp.ClientSession(connector=connector) as session:
+        ru_verified_list, unchecked, gp_meta = await _verify_via_globalping(
+            session,
+            shortlist,
+            concurrency=10,
         )
-        ru_verified_list = [s for s in polled if s is not None]
+
+        ch_nodes: list[str] = []
+        ch_submitted = 0
+        if unchecked and len(ru_verified_list) < max_final:
+            ch_verified, ch_nodes, ch_submitted = await _verify_via_check_host_chunked(
+                session,
+                unchecked,
+                chunk_size=8,
+                submit_delay_s=submit_delay_s,
+                max_checks=24,
+            )
+            ru_verified_list.extend(ch_verified)
 
     # Sort by real Russia ping ascending, deduplicate, and balance per country
     ru_verified_list.sort(key=lambda s: (s.ping_ms, -s.ru_nodes_passed))
@@ -705,7 +898,6 @@ async def verify_russia_reachability(
         else:
             overflow.append(srv)
 
-    # If we still have room below max_final, fill remaining slots with fastest overflow nodes
     for srv in overflow:
         if len(deduped) >= max_final:
             break
@@ -723,11 +915,21 @@ async def verify_russia_reachability(
         else:
             srv.remark = f"{srv.flag} {srv.country_name} #{cnt}"
 
+    nodes_used: list[str] = []
+    if gp_meta.get("gp_cities"):
+        nodes_used.extend([f"globalping:{c}" for c in gp_meta["gp_cities"]])
+    if ch_nodes:
+        nodes_used.extend(ch_nodes)
+    if not nodes_used:
+        nodes_used = ["globalping:RU"]
+
     stats = {
-        "ru_nodes_used": ru_nodes,
+        "ru_nodes_used": nodes_used,
         "ru_checked": len(shortlist),
-        "ru_submitted": len(submitted),
-        "ru_submit_errors": submit_errors,
+        "ru_submitted": gp_meta["gp_submitted"] + ch_submitted,
+        "ru_submit_errors": gp_meta["gp_errors"],
         "ru_verified": len(deduped),
+        "gp_verified": gp_meta["gp_verified"],
+        "ch_submitted": ch_submitted,
     }
     return deduped, stats

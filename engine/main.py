@@ -216,7 +216,7 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         f"(REALITY: {harvest_meta['reality_candidates']}, TLS: {harvest_meta['tls_candidates']})"
     )
 
-    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 1400
+    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 1500
     candidates, tcp_stats = await tcp_prefilter(candidates, max_alive=alive_cap)
     print(
         f"      TCP Pre-Filter: {tcp_stats['tcp_alive']} alive / {tcp_stats['tcp_probed']} probed"
@@ -246,8 +246,8 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         print(f"      Top rejections: {top_errs}")
 
     print(
-        f"[3/4] Running Russia TCP reachability check via check-host.net "
-        f"(top {args.ru_candidates} fastest candidates)..."
+        f"[3/4] Running Russia TCP reachability check via Globalping + check-host.net "
+        f"(top {args.ru_candidates} geo-balanced candidates)..."
     )
     final_servers, ru_stats = await verify_russia_reachability(
         gemini_verified,
@@ -310,20 +310,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--target-gemini",
         type=int,
-        default=170,
+        default=220,
         help="Stop Gate 2 pool early once this many diverse exit-IP Gemini-verified nodes are found.",
     )
     parser.add_argument(
         "--ru-candidates",
         type=int,
-        default=130,
-        help="Geo-balanced Gemini-verified nodes to verify from Russia via check-host.net.",
+        default=155,
+        help="Geo-balanced Gemini-verified nodes to verify from Russia via Globalping + check-host.net.",
     )
     parser.add_argument(
         "--max-servers",
         type=int,
-        default=85,
-        help="Maximum verified servers to retain and sync (60-90 recommended).",
+        default=100,
+        help="Maximum verified servers to retain and sync (80-110 recommended).",
     )
     parser.add_argument(
         "--skip-sync",
