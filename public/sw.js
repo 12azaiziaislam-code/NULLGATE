@@ -1,6 +1,5 @@
-const CACHE_NAME = 'nullgate-shell-v2';
-const SHELL_ASSETS = [
-  '/',
+const CACHE_NAME = 'nullgate-shell-v3';
+const OFFLINE_ASSETS = [
   '/manifest.webmanifest',
   '/favicon.ico',
   '/apple-touch-icon.png',
@@ -13,7 +12,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) => cache.addAll(OFFLINE_ASSETS))
       .then(() => self.skipWaiting())
   );
 });
@@ -36,7 +35,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for all API endpoints (never serve stale subscriptions, profile, or chat)
+  // Always network-only for API endpoints
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
       fetch(request).catch(
@@ -50,33 +49,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with cache fallback for HTML navigations
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((resp) => {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', clone)).catch(() => {});
-          return resp;
-        })
-        .catch(() => caches.match('/') || Response.error())
-    );
-    return;
-  }
-
-  // Stale-while-revalidate for static assets (icons, scripts, styles)
+  // Network-first for HTML, JS, CSS, and assets so deployments appear immediately
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(request)
+      .then((resp) => {
+        if (resp && resp.status === 200 && url.pathname.startsWith('/icons/')) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
+        }
+        return resp;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+          const root = await caches.match('/');
+          if (root) return root;
+        }
+        return Response.error();
+      })
   );
 });
