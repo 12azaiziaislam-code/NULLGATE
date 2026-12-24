@@ -78,7 +78,7 @@ export function GgselCheckoutModal({
             <p className="text-xs text-slate-300">
               {t.pricing.modal.subtitle}{' '}
               <span className="font-medium text-zinc-200">
-                {plan.name} — {plan.price}
+                {plan.name} · {plan.price}
               </span>
             </p>
           </div>

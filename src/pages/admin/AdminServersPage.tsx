@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
   ArrowRight,
@@ -293,14 +293,14 @@ export function AdminServersPage() {
           {
             label: a.servers.kpiCountries,
             val: String(metrics.countries),
-            sub: countrySummaries.slice(0, 4).map((c) => c.code).join(' · ') || '—',
+            sub: countrySummaries.slice(0, 4).map((c) => c.code).join(' · ') || '-',
             icon: Globe2,
             dot: 'bg-[#A1A6B3]',
           },
           {
             label: a.servers.kpiAvgPing,
-            val: metrics.avgPing ? `${metrics.avgPing} ms` : '—',
-            sub: metrics.bestPing ? `min ${metrics.bestPing} ms (RU)` : '—',
+            val: metrics.avgPing ? `${metrics.avgPing} ms` : '-',
+            sub: metrics.bestPing ? `min ${metrics.bestPing} ms (RU)` : '-',
             icon: Gauge,
             dot: 'bg-emerald-400',
           },
@@ -542,7 +542,7 @@ export function AdminServersPage() {
                             RU OK
                           </span>
                         ) : (
-                          <span className="text-zinc-600">—</span>
+                          <span className="text-zinc-600">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
@@ -555,12 +555,12 @@ export function AdminServersPage() {
                             200 OK
                           </span>
                         ) : (
-                          <span className="text-zinc-600">—</span>
+                          <span className="text-zinc-600">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3.5 text-slate-300">
                         <span className="block max-w-[165px] truncate">
-                          {srv.source_name || '—'}
+                          {srv.source_name || '-'}
                         </span>
                       </td>
                       <td className="font-mono-tech px-4 py-3.5 text-[11px] text-slate-300">
@@ -670,12 +670,12 @@ export function AdminServersPage() {
                     {[
                       { label: a.servers.specAddress, value: selectedServer.address },
                       { label: a.servers.specPort, value: String(selectedServer.port) },
-                      { label: a.servers.specSni, value: String(parsedRawParams.sni || '—') },
+                      { label: a.servers.specSni, value: String(parsedRawParams.sni || '-') },
                       { label: a.servers.specFp, value: String(parsedRawParams.fingerprint || 'firefox') },
                       { label: a.servers.specFlow, value: String(parsedRawParams.flow || 'none') },
-                      { label: a.servers.specSid, value: String(parsedRawParams.shortId || '—') },
+                      { label: a.servers.specSid, value: String(parsedRawParams.shortId || '-') },
                       { label: a.servers.specExit, value: String(parsedRawParams.exitIp || selectedServer.country_name) },
-                      { label: a.servers.specSource, value: selectedServer.source_name || '—' },
+                      { label: a.servers.specSource, value: selectedServer.source_name || '-' },
                     ].map((row) => (
                       <div key={row.label} className="bg-[#181A20] p-3.5">
                         <div className="font-mono-tech text-[10px] tracking-[0.12em] text-slate-400 uppercase">

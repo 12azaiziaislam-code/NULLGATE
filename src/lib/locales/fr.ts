@@ -31,7 +31,7 @@ export const FR: Translations = {
     eyebrow: 'CAPACITÉS TACTIQUES',
     title: 'Contournement DPI d’ingénierie, bien au-delà d’un VPN classique',
     subtitle:
-      'Chaque connexion se camoufle en trafic TLS légitime et fragmente les paquets ClientHello au niveau TCP — totalement indétectable par le DPI.',
+      'Chaque connexion se camoufle en trafic TLS légitime et fragmente les paquets ClientHello au niveau TCP, restant indétectable par le DPI.',
     cards: {
       reality: {
         tag: 'ANTI-DPI CORE',
@@ -41,7 +41,7 @@ export const FR: Translations = {
       gemini: {
         tag: 'LIVE AI CHECK',
         title: 'Accès garanti à Gemini et à l’IA',
-        desc: 'Chaque serveur est testé en direct via Xray-core directement sur gemini.google.com — aucun CAPTCHA ni restriction régionale.',
+        desc: 'Chaque serveur est testé en direct via Xray-core directement sur gemini.google.com, sans CAPTCHA ni restriction régionale.',
       },
       split: {
         tag: 'RU SPLIT-TUNNEL',
@@ -65,7 +65,7 @@ export const FR: Translations = {
     title: 'Vérification en 3 étapes et routage intelligent',
     subtitle:
       'Aucune liste obsolète ni serveur mort. Seuls les nœuds qui franchissent nos trois contrôles réels rejoignent votre abonnement.',
-    frame1Title: 'nullgate-engine — auto-rotate.yml',
+    frame1Title: 'nullgate-engine / auto-rotate.yml',
     frame1Heading: 'Vérification automatisée toutes les 60 minutes',
     frame1Desc:
       'Notre moteur Python + Xray-core collecte les nœuds VLESS REALITY, valide l’accès réel à Gemini 200 OK, teste l’accessibilité depuis la Russie et génère le JSON Happ.',
@@ -75,7 +75,7 @@ export const FR: Translations = {
       { stage: '03', label: 'Contrôle d’accessibilité depuis la Russie', meta: 'RU TCP Handshake' },
       { stage: '04', label: 'Injection Finalmask + Split-Tunnel JSON', meta: 'Sync → Edge D1' },
     ],
-    frame2Title: 'xray-routing — hybrid / IPIfNonMatch',
+    frame2Title: 'xray-routing / hybrid (IPIfNonMatch)',
     frame2Heading: 'Séparation intelligente du trafic sans latence',
     frame2Desc:
       'Les services bancaires locaux restent sur votre connexion directe avec un ping natif, tandis que Gemini, YouTube et les plateformes mondiales passent par VLESS REALITY.',
@@ -108,7 +108,7 @@ export const FR: Translations = {
     ],
     buyBtn: 'Acheter',
     fairUseFootnote:
-      '* Aucune limite stricte d’appareils — cependant, plus il y a d’appareils connectés simultanément sur le même lien, plus la vitesse par appareil diminue.',
+      '* Aucune limite stricte d’appareils. Cependant, plus il y a d’appareils connectés simultanément sur le même lien, plus la vitesse par appareil diminue.',
     modal: {
       title: 'Paiement sécurisé via ggsel',
       subtitle: 'Offre sélectionnée :',
@@ -116,7 +116,7 @@ export const FR: Translations = {
       instructionTitle: 'Comment activer après le paiement ?',
       instructionBody:
         'Après le paiement sur ggsel, copiez votre court code d’activation chiffré et collez-le dans le champ d’activation ci-dessous sur NULLGATE pour ouvrir instantanément votre profil.',
-      haveCodeBtn: 'J’ai déjà mon code — Activer',
+      haveCodeBtn: 'J’ai déjà mon code : Activer',
       close: 'Fermer',
     },
   },
@@ -136,7 +136,7 @@ export const FR: Translations = {
     eyebrow: 'HAPP MULTIPLATEFORME',
     title: 'Déploiement fluide sur tous vos appareils',
     subtitle:
-      'Installez l’application officielle Happ — support natif des abonnements Xray JSON, de la fragmentation TCP et des mises à jour horaires.',
+      'Installez l’application officielle Happ avec support natif des abonnements Xray JSON, de la fragmentation TCP et des mises à jour horaires.',
     download: 'Télécharger Happ',
     steps: [
       {
@@ -152,7 +152,7 @@ export const FR: Translations = {
       {
         num: '03',
         title: 'Import en 1 clic dans Happ',
-        desc: 'Cliquez sur « Ajouter directement à Happ » — tout se configure automatiquement.',
+        desc: 'Cliquez sur « Ajouter directement à Happ », tout se configure automatiquement.',
       },
     ],
   },
@@ -174,7 +174,7 @@ export const FR: Translations = {
       },
       {
         q: 'Combien d’appareils puis-je connecter sur un seul lien ?',
-        a: 'Il n’existe aucune limite stricte — vous pouvez utiliser votre lien sur téléphone, PC et tablette. Notez simplement que la bande passante est partagée entre les appareils actifs simultanément.',
+        a: 'Il n’existe aucune limite stricte. Vous pouvez utiliser votre lien sur téléphone, PC et tablette. Notez simplement que la bande passante est partagée entre les appareils actifs simultanément.',
       },
       {
         q: 'Comment fonctionne la rotation automatique chaque heure ?',
@@ -215,8 +215,8 @@ export const FR: Translations = {
     activeNodes: 'Nœuds vérifiés actifs',
     expiredNotice:
       'Votre abonnement a expiré. Happ videra automatiquement la liste des serveurs à la prochaine actualisation. Renouvelez via ggsel ou contactez le support ci-dessous.',
-    renew1m: 'Renouveler 1 mois — 170 ₽',
-    renew3m: 'Renouveler 3 mois — 450 ₽',
+    renew1m: 'Renouveler 1 mois · 170 ₽',
+    renew3m: 'Renouveler 3 mois · 450 ₽',
     bannedNotice: 'Votre compte a été suspendu par un administrateur.',
     vaultTitle: 'Coffre de connexion Happ',
     vaultSubtitle:
@@ -229,7 +229,7 @@ export const FR: Translations = {
     qrHint: 'Ouvrez Happ sur mobile → « + » → « Scanner un QR code »',
     fairUseTitle: 'Politique d’utilisation multi-appareils',
     fairUseBody:
-      'Il n’y a aucune limite stricte au nombre d’appareils utilisant votre lien d’abonnement — toutefois, plus le nombre d’appareils connectés simultanément est élevé, plus votre vitesse de connexion diminuera.',
+      'Il n’y a aucune limite stricte au nombre d’appareils utilisant votre lien d’abonnement. Toutefois, plus le nombre d’appareils connectés simultanément est élevé, plus votre vitesse de connexion diminuera.',
     chatTitle: 'Chat support en direct',
     chatSubtitle: 'Ligne directe avec l’équipe NULLGATE • actualisation toutes les 4s',
     chatEmpty: 'Besoin d’aide avec Happ ou la vitesse ? Écrivez-nous ici, nous répondons rapidement.',

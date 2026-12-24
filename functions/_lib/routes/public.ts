@@ -545,12 +545,12 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       return new Response(buildExpiredNoticePayload('expired'), {
         status: 200,
         headers: buildHappHeaders({
-          title: 'NULLGATE — EXPIRED',
+          title: 'NULLGATE | EXPIRED',
           expiresAt: 0,
           exhausted: true,
           supportUrl: renewUrl,
           customAnnounce:
-            'Подписка недействительна или истекла. Продлите доступ на nullgate.pages.dev • Subscription expired — renew at nullgate.pages.dev',
+            'Подписка недействительна или истекла. Продлите доступ на nullgate.pages.dev | Subscription expired. Renew at nullgate.pages.dev',
         }),
       });
     }
@@ -563,12 +563,12 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       return new Response(buildExpiredNoticePayload('expired'), {
         status: 200,
         headers: buildHappHeaders({
-          title: 'NULLGATE — EXPIRED',
+          title: 'NULLGATE | EXPIRED',
           expiresAt: 0,
           exhausted: true,
           supportUrl: renewUrl,
           customAnnounce:
-            'Подписка не найдена или удалена. Оформите доступ на nullgate.pages.dev • Subscription not found — renew at nullgate.pages.dev',
+            'Подписка не найдена или удалена. Оформите доступ на nullgate.pages.dev | Subscription not found. Renew at nullgate.pages.dev',
         }),
       });
     }
@@ -589,12 +589,12 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       return new Response(buildExpiredNoticePayload('banned'), {
         status: 200,
         headers: buildHappHeaders({
-          title: 'NULLGATE — SUSPENDED',
+          title: 'NULLGATE | SUSPENDED',
           expiresAt: user.expires_at,
           exhausted: true,
           supportUrl: renewUrl,
           customAnnounce:
-            'Аккаунт заблокирован. Обратитесь в поддержку в личном кабинете nullgate.pages.dev • Account suspended — contact support.',
+            'Аккаунт заблокирован. Обратитесь в поддержку в личном кабинете nullgate.pages.dev | Account suspended. Contact support.',
         }),
       });
     }
@@ -603,12 +603,12 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       return new Response(buildExpiredNoticePayload('expired'), {
         status: 200,
         headers: buildHappHeaders({
-          title: 'NULLGATE — EXPIRED',
+          title: 'NULLGATE | EXPIRED',
           expiresAt: user.expires_at,
           exhausted: true,
           supportUrl: renewUrl,
           customAnnounce:
-            'Срок действия подписки истёк! Продлите доступ на nullgate.pages.dev • Subscription expired — renew at nullgate.pages.dev',
+            'Срок действия подписки истёк! Продлите доступ на nullgate.pages.dev | Subscription expired. Renew at nullgate.pages.dev',
         }),
       });
     }

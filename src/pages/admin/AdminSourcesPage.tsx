@@ -604,7 +604,7 @@ export function AdminSourcesPage() {
               {a.sources.modalDeleteTitle}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-              <strong className="text-white">{deleteTarget.name}</strong> — {a.sources.modalDeleteDesc}
+              <strong className="text-white">{deleteTarget.name}</strong>: {a.sources.modalDeleteDesc}
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button

@@ -64,7 +64,7 @@ export const ZH: Translations = {
     eyebrow: '引擎核心架构',
     title: '三重实测筛选与智能分流引擎',
     subtitle: '拒绝失效列表与僵尸节点，只有同时通过全部三道真实环境测试的服务器才会进入你的订阅。',
-    frame1Title: 'nullgate-engine — auto-rotate.yml',
+    frame1Title: 'nullgate-engine / auto-rotate.yml',
     frame1Heading: '每 60 分钟自动执行全链路质检',
     frame1Desc:
       '自研 Python + Xray-core 并发检测引擎自动采集 VLESS REALITY 节点，实测 Gemini 200 OK 响应与俄区 TCP 连通性，并注入完整 Happ JSON 配置。',
@@ -74,7 +74,7 @@ export const ZH: Translations = {
       { stage: '03', label: '俄罗斯本地节点 TCP 连通性实测', meta: 'RU TCP Handshake' },
       { stage: '04', label: '注入 Finalmask 分片 + 智能分流 JSON', meta: 'Sync → Edge D1' },
     ],
-    frame2Title: 'xray-routing — hybrid / IPIfNonMatch',
+    frame2Title: 'xray-routing / hybrid (IPIfNonMatch)',
     frame2Heading: '零延迟智能分流策略',
     frame2Desc:
       '本地银行与电商平台直接走本地宽带原生 IP，而 Google Gemini、YouTube 等海外服务全程走高隐蔽加密隧道。',
@@ -107,7 +107,7 @@ export const ZH: Translations = {
     ],
     buyBtn: '立即购买',
     fairUseFootnote:
-      '* 我们不强制限制设备数量——但请注意，同一订阅链接同时在线的设备越多，单台设备分配到的连接速度会相应降低。',
+      '* 我们不强制限制设备数量，但请注意：同一订阅链接同时在线的设备越多，单台设备分配到的连接速度会相应降低。',
     modal: {
       title: '通过 ggsel 安全结算',
       subtitle: '当前选择的套餐：',
@@ -115,7 +115,7 @@ export const ZH: Translations = {
       instructionTitle: '支付完成后如何激活？',
       instructionBody:
         '在 ggsel 支付成功后，复制你获得的短加密激活码，粘贴到 NULLGATE 下方的激活输入框中，即可瞬间开通个人中心并获取 Happ 加密订阅。',
-      haveCodeBtn: '我已获取激活码 — 立即激活',
+      haveCodeBtn: '我已获取激活码：立即激活',
       close: '关闭',
     },
   },
@@ -213,8 +213,8 @@ export const ZH: Translations = {
     activeNodes: '当前可用节点',
     expiredNotice:
       '你的订阅已到期，Happ 刷新后将自动清空节点列表。请通过 ggsel 续费或在下方在线客服联系管理员。',
-    renew1m: '续费 1 个月 — 170 ₽',
-    renew3m: '续费 3 个月 — 450 ₽',
+    renew1m: '续费 1 个月 · 170 ₽',
+    renew3m: '续费 3 个月 · 450 ₽',
     bannedNotice: '你的账号已被管理员暂停使用。',
     vaultTitle: 'Happ 加密订阅保险库',
     vaultSubtitle: '受保护的加密订阅深链，支持每小时自动轮换与配置隐藏锁。',
@@ -226,7 +226,7 @@ export const ZH: Translations = {
     qrHint: '打开手机端 Happ → 点击「+」→「扫描二维码」',
     fairUseTitle: '多设备公平使用说明',
     fairUseBody:
-      '你的订阅链接不设硬性设备数量上限——但请注意，同一链接下同时在线连接的设备越多，你的实际连接速度就会相应降低。',
+      '你的订阅链接不设硬性设备数量上限，但请注意：同一链接下同时在线连接的设备越多，你的实际连接速度就会相应降低。',
     chatTitle: '在线客服实时对话',
     chatSubtitle: '直连 NULLGATE 管理员 • 每 4 秒自动同步新消息',
     chatEmpty: '在配置 Happ 或测速中遇到问题？请直接留言，管理员将在这里回复你。',

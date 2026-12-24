@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
   Check,
@@ -66,7 +66,7 @@ export function AdminCodesPage() {
 
   const formatTs = useCallback(
     (ts: number | null): string => {
-      if (!ts) return '—';
+      if (!ts) return '-';
       return new Intl.DateTimeFormat(localeTag, {
         month: 'short',
         day: '2-digit',
@@ -562,7 +562,7 @@ export function AdminCodesPage() {
                       </span>
                     </td>
                     <td dir="ltr" className="font-mono-tech px-4 py-3.5 text-[11px] text-slate-300">
-                      {c.batch_label || '—'}
+                      {c.batch_label || '-'}
                     </td>
                     <td className="px-4 py-3.5">
                       {c.status === 'available' && (

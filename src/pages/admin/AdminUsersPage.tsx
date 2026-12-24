@@ -132,7 +132,7 @@ export function AdminUsersPage() {
 
   const formatDateTime = useCallback(
     (ts: number | null): string => {
-      if (!ts) return '—';
+      if (!ts) return '-';
       return new Intl.DateTimeFormat(localeTag, {
         month: 'short',
         day: '2-digit',
@@ -862,7 +862,7 @@ export function AdminUsersPage() {
                             </div>
                           </div>
                         ) : (
-                          <span className="text-zinc-600">—</span>
+                          <span className="text-zinc-600">-</span>
                         )}
                       </td>
 
@@ -2030,7 +2030,7 @@ export function AdminUsersPage() {
               <strong dir="ltr" className="font-mono-tech text-white">
                 {deleteUser.id}
               </strong>{' '}
-              — {a.users.deleteDesc}
+              : {a.users.deleteDesc}
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button

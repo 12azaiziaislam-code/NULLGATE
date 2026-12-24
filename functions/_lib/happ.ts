@@ -2,7 +2,7 @@ import { toBase64Utf8 } from './crypto';
 import type { Env } from './types';
 
 const HAPP_ANNOUNCE_TEXT =
-  'Unlimited devices supported — speed decreases as more devices connect simultaneously.';
+  'Unlimited devices supported. Speed decreases as more devices connect simultaneously.';
 
 // Per-isolate memory cache for Happ encrypted deep links
 const happMemoryCache = new Map<string, string>();

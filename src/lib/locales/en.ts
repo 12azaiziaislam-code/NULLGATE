@@ -31,7 +31,7 @@ export const EN: Translations = {
     eyebrow: 'TACTICAL CAPABILITIES',
     title: 'Engineered DPI Bypass, Not a Generic VPN',
     subtitle:
-      'Every tunnel camouflages as legitimate TLS traffic and fragments ClientHello packets at the TCP layer — completely invisible to TSPU.',
+      'Every tunnel camouflages as legitimate TLS traffic and fragments ClientHello packets at the TCP layer, remaining invisible to TSPU.',
     cards: {
       reality: {
         tag: 'ANTI-DPI CORE',
@@ -41,12 +41,12 @@ export const EN: Translations = {
       gemini: {
         tag: 'LIVE AI CHECK',
         title: 'Guaranteed Gemini & AI Access',
-        desc: 'Every node is verified live through a real Xray-core tunnel against gemini.google.com — zero CAPTCHAs, zero unsupported-region blocks.',
+        desc: 'Every node is verified live through a real Xray-core tunnel against gemini.google.com with zero CAPTCHAs and no unsupported-region blocks.',
       },
       split: {
         tag: 'RU SPLIT-TUNNEL',
         title: 'Smart Russian Split-Tunneling',
-        desc: 'Sber, T-Bank, VTB, Gosuslugi, Ozon, Wildberries, VK, Yandex, and *.ru bypass the proxy automatically — keep VPN on 24/7.',
+        desc: 'Sber, T-Bank, VTB, Gosuslugi, Ozon, Wildberries, VK, Yandex, and *.ru bypass the proxy automatically so you can keep VPN on 24/7.',
       },
       rotation: {
         tag: '60M AUTO-HEAL',
@@ -65,7 +65,7 @@ export const EN: Translations = {
     title: '3-Stage Verification Pipeline & Smart Routing',
     subtitle:
       'Zero stale lists or dead endpoints. Only servers that pass all three automated real-world gates ever enter your subscription.',
-    frame1Title: 'nullgate-engine — auto-rotate.yml',
+    frame1Title: 'nullgate-engine / auto-rotate.yml',
     frame1Heading: 'Automated 60-Minute Node Verification',
     frame1Desc:
       'Our Python + Xray-core worker pool harvests VLESS REALITY pools, verifies live Gemini 200 OK reachability, checks TCP accessibility from Russia, and injects production Happ JSON.',
@@ -75,7 +75,7 @@ export const EN: Translations = {
       { stage: '03', label: 'Russia Reachability Check', meta: 'RU TCP Handshake' },
       { stage: '04', label: 'Finalmask + Split-Tunnel JSON Injection', meta: 'Sync → Edge D1' },
     ],
-    frame2Title: 'xray-routing — hybrid / IPIfNonMatch',
+    frame2Title: 'xray-routing / hybrid (IPIfNonMatch)',
     frame2Heading: 'Zero-Friction Smart Split-Tunneling',
     frame2Desc:
       'Domestic Russian banks and marketplaces stay direct on your ISP with native ping, while Google Gemini, YouTube, and global platforms tunnel through stealth VLESS REALITY.',
@@ -108,7 +108,7 @@ export const EN: Translations = {
     ],
     buyBtn: 'Buy Now',
     fairUseFootnote:
-      '* No hard device limit — however, the more devices connected simultaneously on the same link, the lower your per-device speed will be.',
+      '* No hard device limit. However, the more devices connected simultaneously on the same link, the lower your per-device speed will be.',
     modal: {
       title: 'Secure Checkout via ggsel',
       subtitle: 'Selected plan:',
@@ -116,7 +116,7 @@ export const EN: Translations = {
       instructionTitle: 'How to activate after payment',
       instructionBody:
         'After payment on ggsel, copy your short encrypted activation code and paste it below on NULLGATE to activate your account and unlock your Happ link instantly.',
-      haveCodeBtn: 'I already have my code — Activate',
+      haveCodeBtn: 'I already have my code: Activate',
       close: 'Close',
     },
   },
@@ -136,7 +136,7 @@ export const EN: Translations = {
     eyebrow: 'CROSS-PLATFORM HAPP',
     title: 'Seamless Deployment Across Every Device',
     subtitle:
-      'Install the official Happ client — built with native support for Xray JSON subscriptions, TCP fragmentation, and hourly auto-updates.',
+      'Install the official Happ client with native support for Xray JSON subscriptions, TCP fragmentation, and hourly auto-updates.',
     download: 'Get Happ',
     steps: [
       {
@@ -152,7 +152,7 @@ export const EN: Translations = {
       {
         num: '03',
         title: 'One-tap import to Happ',
-        desc: 'Tap "Add Directly to Happ" — servers and split-tunnel routing configure automatically.',
+        desc: 'Tap "Add Directly to Happ" and all servers and split-tunnel rules configure automatically.',
       },
     ],
   },
@@ -174,7 +174,7 @@ export const EN: Translations = {
       },
       {
         q: 'How many devices can I use on one subscription?',
-        a: 'There is no hard device cap — you can install your link on phone, laptop, and tablet. Just keep in mind that connecting more devices simultaneously on the same link shares bandwidth and lowers per-device speed.',
+        a: 'There is no hard device cap. You can install your link on your phone, laptop, and tablet. Just keep in mind that connecting more devices simultaneously on the same link shares bandwidth and lowers per-device speed.',
       },
       {
         q: 'How does hourly Auto-Rotation work inside Happ?',
@@ -215,8 +215,8 @@ export const EN: Translations = {
     activeNodes: 'Active Verified Nodes',
     expiredNotice:
       'Your subscription has expired. Happ will automatically clear servers on refresh. Renew instantly via ggsel or reach out in support chat below.',
-    renew1m: 'Renew 1 Month — 170 ₽',
-    renew3m: 'Renew 3 Months — 450 ₽',
+    renew1m: 'Renew 1 Month · 170 ₽',
+    renew3m: 'Renew 3 Months · 450 ₽',
     bannedNotice: 'Your account has been suspended by an administrator.',
     vaultTitle: 'Happ Connection Vault',
     vaultSubtitle:
@@ -229,7 +229,7 @@ export const EN: Translations = {
     qrHint: 'Open Happ on mobile → "+" → "Scan QR Code"',
     fairUseTitle: 'Fair-Use Device Policy',
     fairUseBody:
-      'There is no hard limit on the number of devices using your subscription link — however, please note that the more devices connected simultaneously on the same link, the lower your connection speed will be.',
+      'There is no hard limit on the number of devices using your subscription link. However, please note that the more devices connected simultaneously on the same link, the lower your connection speed will be.',
     chatTitle: 'Live Support Chat',
     chatSubtitle: 'Direct channel to NULLGATE Admin • auto-refreshes every 4s',
     chatEmpty: 'Need help with Happ setup or speed? Send a message and we will reply right here.',
