@@ -28,11 +28,16 @@ from parser import ParsedNode
 
 ENGINE_DIR = Path(__file__).resolve().parent
 
-BLOCKED_EXIT_COUNTRIES = {"RU", "BY", "CN", "IR", "KP"}
-MAX_LATENCY_MS = 1800
+# Countries where Google Gemini is geo-blocked or restricted (including HK/MO!)
+BLOCKED_EXIT_COUNTRIES = {"RU", "BY", "CN", "HK", "MO", "IR", "KP", "SY", "CU", "AF", "MM", "VE"}
+MAX_LATENCY_MS = 1600
 GEMINI_URL = "https://gemini.google.com/app"
-GEMINI_TIMEOUT_S = 8.0
+STABILITY_204_URL = "https://www.google.com/generate_204"
+GEMINI_TIMEOUT_S = 7.5
 GEOIP_TIMEOUT_S = 6.0
+
+# Ports that pass Russian 4G mobile TSPU far more reliably than random high ports
+MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
 
 DESKTOP_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -50,10 +55,18 @@ GEMINI_BLOCK_BODY_TOKENS = (
     "isn't supported in your country",
     "isn't currently supported in your country",
     "not supported in your country",
+    "not available in your country",
+    "gemini isn't available",
     "g-recaptcha",
     "unusual traffic",
     "detected unusual traffic",
     "sorry/index",
+)
+
+GEMINI_POSITIVE_MARKERS = (
+    "wiz_global_data",
+    "gemini",
+    "gstatic.com",
 )
 
 # Comprehensive ISO 3166-1 alpha-2 country names
@@ -195,16 +208,35 @@ async def _check_gemini(session: aiohttp.ClientSession) -> tuple[bool, int, str]
                 return False, ping_ms, f"http_{resp.status}"
 
             final_url = str(resp.url).lower()
+            if not final_url.startswith("https://gemini.google.com"):
+                return False, ping_ms, "redirected_off_gemini"
             for tok in GEMINI_BLOCK_URL_TOKENS:
                 if tok in final_url:
                     return False, ping_ms, f"blocked_url:{tok}"
 
-            # Read up to 160 KB of HTML body for geo-block / captcha detection
+            # Read up to 160 KB of HTML body for strict geo-block & positive Gemini app detection
             raw_bytes = await resp.content.read(163840)
             body_lower = raw_bytes.decode("utf-8", errors="ignore").lower()
+            if len(body_lower) < 2000:
+                return False, ping_ms, "empty_or_stub_body"
             for tok in GEMINI_BLOCK_BODY_TOKENS:
                 if tok in body_lower:
                     return False, ping_ms, f"blocked_body:{tok}"
+            if not any(m in body_lower for m in GEMINI_POSITIVE_MARKERS):
+                return False, ping_ms, "missing_gemini_app_markers"
+
+            # Second stability probe through the same live tunnel to ensure connection holds
+            try:
+                async with session.get(
+                    STABILITY_204_URL,
+                    headers={"User-Agent": DESKTOP_UA},
+                    allow_redirects=False,
+                    timeout=aiohttp.ClientTimeout(total=4.5),
+                ) as r2:
+                    if r2.status not in (200, 204):
+                        return False, ping_ms, f"stability_http_{r2.status}"
+            except Exception:
+                return False, ping_ms, "stability_drop"
 
             return True, ping_ms, "ok"
     except asyncio.TimeoutError:
@@ -392,8 +424,15 @@ async def tcp_prefilter(
                         stop_event.set()
 
     await asyncio.gather(*(probe(i, n) for i, n in enumerate(candidates)))
-    # Preserve tier & REALITY priority + source-interleaved order (bucketed RTT avoids US-runner bias)
-    alive.sort(key=lambda item: (item[2].priority_score[:2], 0 if item[1] < 320 else 1, item[0]))
+    # Preserve tier & REALITY + mobile-friendly port (443/8443) + source-interleaved order
+    alive.sort(
+        key=lambda item: (
+            item[2].priority_score[:2],
+            0 if item[2].port in MOBILE_FRIENDLY_PORTS else 1,
+            0 if item[1] < 320 else 1,
+            item[0],
+        )
+    )
     ordered = [node for _, _, node in alive]
     return ordered, {"tcp_probed": probed, "tcp_alive": len(ordered)}
 
@@ -623,10 +662,18 @@ async def _verify_via_globalping(
             remaining_credits -= probes_wanted
 
         target = srv.node.address.strip("[]")
+        # CRITICAL: Test from REAL Russian consumer/mobile ISPs (`eyeball-network`: MTS, Rostelecom,
+        # MGTS, Dom.ru, SkyNET, WestCall) behind real TSPU — NOT datacenters!
         payload = {
             "type": "ping",
             "target": target,
-            "locations": [{"country": "RU", "limit": probes_wanted}],
+            "locations": [
+                {
+                    "country": "RU",
+                    "tags": ["eyeball-network"],
+                    "limit": probes_wanted,
+                }
+            ],
             "measurementOptions": {
                 "protocol": "TCP",
                 "port": int(srv.node.port),
@@ -882,8 +929,14 @@ async def verify_russia_reachability(
             )
             ru_verified_list.extend(ch_verified)
 
-    # Sort by real Russia ping ascending, deduplicate, and balance per country
-    ru_verified_list.sort(key=lambda s: (s.ping_ms, -s.ru_nodes_passed))
+    # Sort by mobile-friendly port (443/8443) + real Russian eyeball-ISP ping ascending
+    ru_verified_list.sort(
+        key=lambda s: (
+            0 if s.node.port in MOBILE_FRIENDLY_PORTS else 1,
+            s.ping_ms,
+            -s.ru_nodes_passed,
+        )
+    )
     deduped: list[VerifiedServer] = []
     seen_keys: set[str] = set()
     per_country_kept: dict[str, int] = {}

@@ -22,48 +22,126 @@ import type {
 } from '../types';
 
 const USER_SESSION_TTL = 60 * 60 * 24 * 30; // 30 days
+const SERVERS_PER_SUBSCRIPTION = 30;
+const MOBILE_FRIENDLY_PORTS = new Set([443, 8443, 2053, 2083, 2087, 2096]);
 
-// Short-lived per-isolate cache for the pre-assembled Happ JSON subscription payload
-let subPayloadCache: { json: string; expiresAtMs: number } | null = null;
-const SUB_CACHE_TTL_MS = 15_000;
+interface CachedServerNode {
+  id: string;
+  country_code: string;
+  port: number;
+  protocol: string;
+  ping_ms: number;
+  injected_xray_json: string;
+}
 
-async function getFastHappPayload(db: D1Database): Promise<string> {
+// Short-lived per-isolate cache of the active verified server pool (15s TTL)
+let activePoolCache: { nodes: CachedServerNode[]; expiresAtMs: number } | null = null;
+const POOL_CACHE_TTL_MS = 15_000;
+
+function fnv1aHash(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+async function getActiveServerPool(db: D1Database): Promise<CachedServerNode[]> {
   const nowMs = Date.now();
-  if (subPayloadCache && subPayloadCache.expiresAtMs > nowMs) {
-    return subPayloadCache.json;
+  if (activePoolCache && activePoolCache.expiresAtMs > nowMs) {
+    return activePoolCache.nodes;
   }
 
-  // Pick the #1 fastest server from EVERY verified country first, then top #2/#3
-  // fastest backups up to 65 nodes (~240 KB raw / ~18 KB gzipped -> instant Happ refresh!)
   const rows = await db
     .prepare(
-      `WITH ranked AS (
-         SELECT
-           injected_xray_json,
-           ping_ms,
-           ROW_NUMBER() OVER (PARTITION BY country_code ORDER BY ping_ms ASC) AS rn
-         FROM servers
-         WHERE is_active = 1
-       )
-       SELECT injected_xray_json
-       FROM ranked
-       WHERE rn <= 3
-       ORDER BY rn ASC, ping_ms ASC
-       LIMIT 65`
+      `SELECT id, country_code, port, protocol, ping_ms, injected_xray_json
+       FROM servers
+       WHERE is_active = 1
+       ORDER BY ping_ms ASC`
     )
-    .all<Pick<ServerRow, 'injected_xray_json'>>();
+    .all<CachedServerNode>();
 
-  const parts: string[] = [];
-  for (const row of rows.results ?? []) {
-    const raw = (row.injected_xray_json || '').trim();
-    if (raw.startsWith('{') && raw.endsWith('}')) {
-      parts.push(raw);
+  const nodes = (rows.results ?? []).filter((r) => {
+    const raw = (r.injected_xray_json || '').trim();
+    return raw.startsWith('{') && raw.endsWith('}');
+  });
+
+  // Prioritize mobile-friendly TSPU ports (443/8443) + REALITY + lowest Russia Eyeball ping
+  nodes.sort((a, b) => {
+    const aPort = MOBILE_FRIENDLY_PORTS.has(a.port) ? 0 : 1;
+    const bPort = MOBILE_FRIENDLY_PORTS.has(b.port) ? 0 : 1;
+    if (aPort !== bPort) return aPort - bPort;
+    const aRel = a.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
+    const bRel = b.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
+    if (aRel !== bRel) return aRel - bRel;
+    return a.ping_ms - b.ping_ms;
+  });
+
+  activePoolCache = { nodes, expiresAtMs: nowMs + POOL_CACHE_TTL_MS };
+  return nodes;
+}
+
+/**
+ * Smart Per-User Load-Balanced 30-Server Allocator:
+ * - Every subscription receives EXACTLY 30 elite servers (fast refresh, fast Happ ping).
+ * - Guarantees maximum country diversity (top countries first).
+ * - Deterministically distributes users across distinct server cohorts within each country
+ *   using `user.id` hash so users never crowd onto the same single server!
+ */
+async function buildUserHappPayload(db: D1Database, userId: string): Promise<string> {
+  const pool = await getActiveServerPool(db);
+  if (pool.length === 0) return '[]';
+
+  // Group verified servers by country (each group is already sorted by quality + lowest ping)
+  const byCountry = new Map<string, CachedServerNode[]>();
+  for (const node of pool) {
+    const cc = (node.country_code || 'XX').toUpperCase();
+    const list = byCountry.get(cc);
+    if (list) list.push(node);
+    else byCountry.set(cc, [node]);
+  }
+
+  // Order countries by their fastest available server
+  const countryGroups = Array.from(byCountry.values()).sort(
+    (a, b) => a[0].ping_ms - b[0].ping_ms
+  );
+
+  const userSlot = fnv1aHash(userId);
+  const selected: CachedServerNode[] = [];
+  const pickedIds = new Set<string>();
+
+  // Multi-pass round-robin across countries with per-user cohort offset
+  for (let round = 0; round < 6 && selected.length < SERVERS_PER_SUBSCRIPTION; round++) {
+    let addedInRound = false;
+    for (let cIdx = 0; cIdx < countryGroups.length && selected.length < SERVERS_PER_SUBSCRIPTION; cIdx++) {
+      const grp = countryGroups[cIdx];
+      // Use top-speed slice (up to 10 fastest nodes per country) for load distribution
+      const sliceLen = Math.min(grp.length, 10);
+      if (round >= sliceLen) continue;
+      // Rotate starting server per user AND slightly per country so cohorts stay balanced
+      const pickIdx = (userSlot + cIdx + round) % sliceLen;
+      const candidate = grp[pickIdx];
+      if (!pickedIds.has(candidate.id)) {
+        pickedIds.add(candidate.id);
+        selected.push(candidate);
+        addedInRound = true;
+      }
+    }
+    if (!addedInRound) break;
+  }
+
+  // Fallback fill if total unique countries/slices < 30
+  for (const node of pool) {
+    if (selected.length >= SERVERS_PER_SUBSCRIPTION) break;
+    if (!pickedIds.has(node.id)) {
+      pickedIds.add(node.id);
+      selected.push(node);
     }
   }
 
-  const assembled = `[${parts.join(',')}]`;
-  subPayloadCache = { json: assembled, expiresAtMs: nowMs + SUB_CACHE_TTL_MS };
-  return assembled;
+  selected.sort((a, b) => a.ping_ms - b.ping_ms);
+  return `[${selected.map((s) => s.injected_xray_json.trim()).join(',')}]`;
 }
 
 async function getAuthenticatedUser(
@@ -471,7 +549,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       });
     }
 
-    const payloadJson = await getFastHappPayload(c.env.DB);
+    const payloadJson = await buildUserHappPayload(c.env.DB, user.id);
 
     return new Response(payloadJson, {
       status: 200,
@@ -611,14 +689,71 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       ]);
     }
 
-    // Invalidate per-isolate subscription cache immediately after sync
-    subPayloadCache = null;
+    // Invalidate per-isolate server pool cache immediately after sync
+    activePoolCache = null;
 
     return c.json({
       success: true,
       replaced,
       synced_count: replaced ? validServers.length : 0,
       scanned_at: now,
+    });
+  });
+
+  // 8. Internal Active Servers Feed for 20-Minute Dead-Server Pruner
+  router.get('/internal/active-servers', async (c) => {
+    const authHeader = c.req.header('Authorization') || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
+    if (!token || !c.env.INTERNAL_SYNC_SECRET || !timingSafeEqual(token, c.env.INTERNAL_SYNC_SECRET)) {
+      return c.json({ error: 'Unauthorized' }, 401);
+    }
+
+    const rows = await c.env.DB.prepare(
+      `SELECT id, injected_xray_json FROM servers WHERE is_active = 1 ORDER BY ping_ms ASC`
+    ).all<{ id: string; injected_xray_json: string }>();
+
+    return c.json({
+      count: (rows.results ?? []).length,
+      servers: rows.results ?? [],
+    });
+  });
+
+  // 9. Internal Dead-Server Pruner Endpoint (Deletes failing nodes immediately)
+  router.post('/internal/prune-servers', async (c) => {
+    const authHeader = c.req.header('Authorization') || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
+    if (!token || !c.env.INTERNAL_SYNC_SECRET || !timingSafeEqual(token, c.env.INTERNAL_SYNC_SECRET)) {
+      return c.json({ error: 'Unauthorized' }, 401);
+    }
+
+    let body: { dead_ids?: string[] };
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: 'Invalid JSON payload.' }, 400);
+    }
+
+    const deadIds = Array.isArray(body.dead_ids)
+      ? body.dead_ids.map((id) => String(id).trim()).filter(Boolean)
+      : [];
+
+    if (deadIds.length > 0) {
+      const CHUNK = 50;
+      for (let i = 0; i < deadIds.length; i += CHUNK) {
+        const chunk = deadIds.slice(i, i + CHUNK);
+        const stmts = chunk.map((id) =>
+          c.env.DB.prepare('DELETE FROM servers WHERE id = ?').bind(id)
+        );
+        await c.env.DB.batch(stmts);
+      }
+      activePoolCache = null;
+    }
+
+    return c.json({
+      success: true,
+      pruned_count: deadIds.length,
     });
   });
 
