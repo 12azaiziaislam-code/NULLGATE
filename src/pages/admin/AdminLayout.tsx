@@ -110,10 +110,10 @@ export function AdminLayout() {
 
   if (authorized === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#040609] text-slate-400">
-        <div className="flex items-center gap-2.5 text-sm">
-          <Loader2 className="h-4 w-4 animate-spin text-[#00E5FF]" />
-          <span className="font-mono-tech text-xs tracking-wider">{t.admin.verifying}</span>
+      <div className="flex min-h-screen items-center justify-center bg-[#050608] text-zinc-400">
+        <div className="flex items-center gap-2.5 text-xs">
+          <Loader2 className="h-4 w-4 animate-spin text-zinc-300" />
+          <span className="font-mono-tech tracking-wider">{t.admin.verifying}</span>
         </div>
       </div>
     );
@@ -162,25 +162,28 @@ export function AdminLayout() {
   const renderSidebarContent = (isMobile = false) => {
     const showLabels = isMobile || !collapsed;
     return (
-      <div className="flex h-full flex-col justify-between bg-gradient-to-b from-[#080D16] via-[#060910] to-[#05070C] text-slate-200">
+      <div className="flex h-full flex-col justify-between bg-[#07090E] text-zinc-200">
         <div>
-          {/* Brand Identity Header */}
-          <div className="flex items-center justify-between border-b border-white/8 px-4 py-4">
+          {/* Flush Brand Identity Header (aligned to h-16 topbar) */}
+          <div className="flex h-16 items-center justify-between border-b border-white/[0.07] px-4">
             <Link to="/admin/users" className="flex items-center gap-2.5 overflow-hidden">
-              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#00E5FF]/25 bg-[#00E5FF]/[0.07]">
+              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
                 <img
                   src="/icons/logo.png"
                   alt="NULLGATE"
                   className="h-7 w-7 object-contain"
                 />
-                <span className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full bg-[#10B981] ring-2 ring-[#070B12]" />
+                <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#07090E]" />
               </div>
               {showLabels && (
                 <div className="min-w-0">
-                  <div dir="ltr" className="font-mono-tech truncate text-xs font-bold tracking-[0.14em] text-white">
-                    NULLGATE <span className="text-[#00E5FF]">// CMD</span>
+                  <div
+                    dir="ltr"
+                    className="font-display truncate text-xs font-semibold tracking-[0.16em] text-white"
+                  >
+                    NULLGATE <span className="font-mono-tech font-normal text-zinc-500">// CMD</span>
                   </div>
-                  <div className="font-mono-tech truncate text-[10px] text-slate-500">
+                  <div className="truncate text-[10px] text-zinc-500">
                     {t.admin.vaultSubtitle}
                   </div>
                 </div>
@@ -191,7 +194,7 @@ export function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-zinc-500 hover:bg-white/[0.05] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -200,7 +203,7 @@ export function AdminLayout() {
                 type="button"
                 onClick={() => setCollapsed((v) => !v)}
                 aria-label="Collapse sidebar"
-                className="hidden cursor-pointer rounded-lg p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-white lg:inline-flex"
+                className="hidden cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.05] hover:text-white lg:inline-flex"
               >
                 {collapsed ? (
                   <ChevronRight className={`h-4 w-4 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
@@ -212,27 +215,28 @@ export function AdminLayout() {
           </div>
 
           {/* Primary Tactical Action: Run Scanner */}
-          <div className="border-b border-white/8 p-3.5">
+          <div className="border-b border-white/[0.07] p-3">
             <button
               type="button"
               onClick={handleRunScanner}
               disabled={scanning}
               title={t.admin.runScanner}
-              className="btn-arctic flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
             >
               {scanning ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
               ) : (
-                <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
+                <Play className="h-3 w-3 shrink-0 fill-current" />
               )}
               {showLabels && <span>{scanning ? t.admin.dispatching : t.admin.runScanner}</span>}
             </button>
+
             {scanNotice && showLabels && (
               <div
-                className={`mt-2.5 rounded-xl border px-3 py-2 text-[11px] leading-snug ${
+                className={`mt-2.5 rounded-lg border px-3 py-2 text-[11px] leading-snug ${
                   scanNotice.ok
-                    ? 'border-[#10B981]/35 bg-[#10B981]/12 text-[#6ee7b7]'
-                    : 'border-rose-500/35 bg-rose-500/12 text-rose-200'
+                    ? 'border-[#10B981]/30 bg-[#10B981]/10 text-[#6ee7b7]'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
                 }`}
               >
                 {scanNotice.text}
@@ -240,8 +244,8 @@ export function AdminLayout() {
             )}
           </div>
 
-          {/* Navigation Links with Neon Active Rail */}
-          <nav className="space-y-1 p-3">
+          {/* Crisp Linear-style Navigation Links */}
+          <nav className="space-y-0.5 p-2.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -250,22 +254,22 @@ export function AdminLayout() {
                   to={item.to}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition ${
+                    `group relative flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
                       isActive
-                        ? 'border border-[#00E5FF]/30 bg-gradient-to-r from-[#00E5FF]/15 via-[#00E5FF]/[0.07] to-transparent text-white shadow-[inset_0_1px_0_rgba(0,229,255,0.22)]'
-                        : 'border border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
+                        ? 'bg-white/[0.07] text-white'
+                        : 'text-zinc-400 hover:bg-white/[0.035] hover:text-zinc-100'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
                       {isActive && (
-                        <span className="absolute inset-y-2 start-0 w-1 rounded-full bg-[#00E5FF] shadow-[0_0_10px_#00E5FF]" />
+                        <span className="absolute inset-y-1.5 start-0 w-[2px] rounded-full bg-[#06D6F2]" />
                       )}
                       <span className="flex items-center gap-2.5 overflow-hidden ps-1">
                         <Icon
                           className={`h-4 w-4 shrink-0 transition ${
-                            isActive ? 'text-[#00E5FF]' : 'text-slate-500 group-hover:text-[#00E5FF]'
+                            isActive ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-300'
                           }`}
                         />
                         {showLabels && <span className="truncate">{item.label}</span>}
@@ -273,12 +277,12 @@ export function AdminLayout() {
 
                       {showLabels && item.badge !== null && (
                         <span
-                          className={`font-mono-tech inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`font-mono-tech inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                             item.badgeUrgent
-                              ? 'animate-pulse bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/45'
+                              ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/35'
                               : isActive
-                                ? 'bg-[#00E5FF]/20 text-[#00E5FF]'
-                                : 'bg-white/[0.06] text-slate-400'
+                                ? 'bg-white/[0.1] text-white'
+                                : 'bg-white/[0.04] text-zinc-500'
                           }`}
                         >
                           {item.badgeUrgent && (
@@ -296,22 +300,22 @@ export function AdminLayout() {
         </div>
 
         {/* Footer System Bar */}
-        <div className="space-y-1 border-t border-white/8 p-3">
+        <div className="space-y-0.5 border-t border-white/[0.07] p-2.5">
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-slate-400 transition hover:bg-white/[0.04] hover:text-white"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
           >
-            <ExternalLink className="h-4 w-4 shrink-0 text-slate-500" />
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
             {showLabels && <span>{t.admin.publicSite}</span>}
           </a>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-slate-400 transition hover:bg-rose-500/12 hover:text-rose-300"
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-400 transition hover:bg-rose-500/10 hover:text-rose-300"
           >
-            <LogOut className="h-4 w-4 shrink-0 text-slate-500" />
+            <LogOut className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
             {showLabels && <span>{t.admin.signOut}</span>}
           </button>
         </div>
@@ -320,11 +324,11 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#040609] text-slate-100">
+    <div className="flex min-h-screen bg-[#050608] text-zinc-100">
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-e border-white/8 transition-all duration-200 lg:block ${
-          collapsed ? 'w-[76px]' : 'w-64'
+        className={`hidden shrink-0 border-e border-white/[0.07] transition-all duration-200 lg:block ${
+          collapsed ? 'w-[68px]' : 'w-60'
         }`}
       >
         <div className="sticky top-0 h-screen">{renderSidebarContent(false)}</div>
@@ -337,7 +341,7 @@ export function AdminLayout() {
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="h-full w-72 border-e border-white/10"
+            className="h-full w-64 border-e border-white/[0.08]"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarContent(true)}
@@ -347,37 +351,29 @@ export function AdminLayout() {
 
       {/* Main Operations Viewport */}
       <div className="relative flex min-w-0 flex-1 flex-col">
-        {/* Zero-blur subtle top ambient radial sheen (60fps) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-72"
-          style={{
-            background:
-              'radial-gradient(ellipse 65% 70% at 50% 0%, rgba(0, 229, 255, 0.08) 0%, rgba(5, 7, 10, 0) 75%)',
-          }}
-        />
-
-        {/* Elevated Telemetry Top Bar */}
-        <header className="glass-nav sticky top-0 z-30 flex items-center justify-between border-x-0 border-t-0 px-4 py-3 sm:px-6">
+        {/* Flush Studio Telemetry Top Bar */}
+        <header className="studio-header sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 overflow-hidden">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] p-2 text-slate-300 lg:hidden"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] p-2 text-zinc-300 lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center gap-2 overflow-hidden">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-1 text-[10px] font-semibold text-[#10B981]">
-                <Activity className="h-3.5 w-3.5" />
-                <span className="font-mono-tech hidden sm:inline">{a.common.edgeLive}</span>
+            <div className="flex items-center gap-2.5 overflow-hidden text-xs">
+              <span className="inline-flex items-center gap-1.5 text-zinc-400">
+                <Activity className="h-3.5 w-3.5 text-[#10B981]" />
+                <span className="font-mono-tech hidden text-[11px] sm:inline">
+                  {a.common.edgeLive}
+                </span>
               </span>
               {activeNav && (
                 <>
-                  <span className="text-slate-600">/</span>
-                  <span className="font-display truncate text-xs font-semibold text-white sm:text-sm">
+                  <span className="text-zinc-700">/</span>
+                  <span className="font-display truncate text-xs font-medium text-white sm:text-sm">
                     {activeNav.label}
                   </span>
                 </>
@@ -389,23 +385,27 @@ export function AdminLayout() {
             {counts.unreadChats > 0 && (
               <Link
                 to="/admin/users"
-                className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-[11px] font-bold text-rose-300"
+                className="font-mono-tech inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/12 px-2.5 py-1 text-[11px] font-semibold text-rose-300"
               >
-                <span className="h-2 w-2 animate-ping rounded-full bg-rose-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
                 <span>
                   {counts.unreadChats} {t.admin.unreadChat}
                 </span>
               </Link>
             )}
-            <span className="font-mono-tech hidden items-center gap-1.5 rounded-full border border-[#00E5FF]/25 bg-[#00E5FF]/10 px-3 py-1 text-[11px] font-semibold text-[#00E5FF] md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#00E5FF]" />
-              {counts.activeServers} {t.admin.verifiedNodes}
+
+            <span className="font-mono-tech hidden items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-2.5 py-1 text-[11px] text-zinc-300 md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+              <span>
+                {counts.activeServers} {t.admin.verifiedNodes}
+              </span>
             </span>
+
             <LanguageSwitcher />
           </div>
         </header>
 
-        <main className="relative flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="relative flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="mx-auto max-w-7xl">
             <Outlet context={{ refreshCounts }} />
           </div>

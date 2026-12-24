@@ -6,8 +6,8 @@ interface BrandLogoProps {
 
 const SIZE_MAP = {
   sm: 'h-7 w-7',
-  md: 'h-9 w-9',
-  lg: 'h-12 w-12',
+  md: 'h-8 w-8',
+  lg: 'h-11 w-11',
 };
 
 export function BrandLogo({
@@ -20,13 +20,13 @@ export function BrandLogo({
       <img
         src="/icons/logo.png"
         alt="NULLGATE"
-        className={`${SIZE_MAP[size]} shrink-0 object-contain drop-shadow-[0_0_14px_rgba(0,229,255,0.35)]`}
+        className={`${SIZE_MAP[size]} shrink-0 object-contain`}
         loading="eager"
         decoding="async"
       />
       {showWordmark && (
-        <span className="font-display text-lg font-bold tracking-[0.16em] text-white">
-          NULL<span className="text-[#00E5FF]">GATE</span>
+        <span className="font-display text-[15px] font-semibold tracking-[0.16em] text-white">
+          NULLGATE
         </span>
       )}
     </span>

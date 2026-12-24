@@ -61,48 +61,52 @@ export function AdminSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-metallic text-2xl font-bold sm:text-3xl">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
           {a.settings.title}
         </h1>
-        <p className="mt-1 text-xs text-slate-400 sm:text-sm">{a.settings.subtitle}</p>
+        <p className="mt-1 text-xs text-zinc-400 sm:text-sm">{a.settings.subtitle}</p>
       </div>
 
       {loading ? (
-        <div className="glass-card rounded-2xl py-16 text-center">
-          <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#00E5FF]" />
+        <div className="rounded-xl border border-white/[0.08] bg-[#080A0F] py-16 text-center">
+          <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />
         </div>
       ) : (
-        /* Full-width balanced 12-col layout: 7 cols Store Form + 5 cols Visual Telemetry */
         <div className="grid items-start gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSubmit}
-            className="card-featured space-y-5 rounded-3xl p-6 sm:p-7 lg:col-span-7"
+            className="relative space-y-5 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#080A0F] p-6 sm:p-7 lg:col-span-7"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-white/8 pb-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+            />
+
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 text-[#10B981]">
-                  <ShoppingBag className="h-5 w-5" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-[#10B981]">
+                  <ShoppingBag className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-bold text-white">
+                  <h2 className="font-display text-base font-semibold text-white">
                     {a.settings.storeTitle}
                   </h2>
-                  <p className="text-xs text-slate-400">{a.settings.storeSubtitle}</p>
+                  <p className="text-xs text-zinc-400">{a.settings.storeSubtitle}</p>
                 </div>
               </div>
               <img
                 src="/assets/ggsel-logo.png"
                 alt="ggsel"
-                className="hidden h-6 rounded bg-white/95 px-2 py-0.5 object-contain sm:block"
+                className="hidden h-5 rounded bg-white/95 px-2 py-0.5 object-contain sm:block"
               />
             </div>
 
-            <div className="rounded-2xl border border-white/8 bg-[#05070A]/80 p-4">
+            <div className="rounded-xl border border-white/[0.07] bg-[#050608] p-4">
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-200">
+                <label className="text-xs font-medium text-zinc-200">
                   {a.settings.url1mLabel}
                 </label>
-                <span dir="ltr" className="font-mono-tech rounded bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold text-white">
+                <span dir="ltr" className="font-mono-tech rounded border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] font-semibold text-white">
                   170 ₽
                 </span>
               </div>
@@ -114,25 +118,25 @@ export function AdminSettingsPage() {
                   value={url1m}
                   onChange={(e) => setUrl1m(e.target.value)}
                   placeholder="https://ggsel.net/catalog/product/..."
-                  className="font-mono-tech flex-1 rounded-xl border border-white/10 bg-[#0B1018] px-3.5 py-2.5 text-xs text-white focus:border-[#00E5FF]/55 focus:outline-none"
+                  className="font-mono-tech flex-1 rounded-lg border border-white/[0.09] bg-[#0B0E14] px-3.5 py-2.5 text-xs text-white focus:border-white/25 focus:outline-none"
                 />
                 <a
                   href={url1m}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-xl border border-white/10 bg-[#0B1018] px-3 text-slate-400 transition hover:border-[#00E5FF]/45 hover:text-[#00E5FF]"
+                  className="btn-secondary inline-flex items-center rounded-lg px-3"
                 >
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-3.5 w-3.5 text-zinc-400" />
                 </a>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/[0.03] p-4">
+            <div className="rounded-xl border border-white/[0.09] bg-[#050608] p-4">
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-200">
+                <label className="text-xs font-medium text-zinc-200">
                   {a.settings.url3mLabel}
                 </label>
-                <span dir="ltr" className="font-mono-tech rounded bg-[#00E5FF]/15 px-2 py-0.5 text-[11px] font-bold text-[#00E5FF]">
+                <span dir="ltr" className="font-mono-tech rounded border border-[#06D6F2]/25 bg-[#06D6F2]/10 px-2 py-0.5 text-[11px] font-semibold text-[#06D6F2]">
                   450 ₽
                 </span>
               </div>
@@ -144,27 +148,27 @@ export function AdminSettingsPage() {
                   value={url3m}
                   onChange={(e) => setUrl3m(e.target.value)}
                   placeholder="https://ggsel.net/catalog/product/..."
-                  className="font-mono-tech flex-1 rounded-xl border border-white/10 bg-[#0B1018] px-3.5 py-2.5 text-xs text-white focus:border-[#00E5FF]/55 focus:outline-none"
+                  className="font-mono-tech flex-1 rounded-lg border border-white/[0.09] bg-[#0B0E14] px-3.5 py-2.5 text-xs text-white focus:border-white/25 focus:outline-none"
                 />
                 <a
                   href={url3m}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-xl border border-white/10 bg-[#0B1018] px-3 text-slate-400 transition hover:border-[#00E5FF]/45 hover:text-[#00E5FF]"
+                  className="btn-secondary inline-flex items-center rounded-lg px-3"
                 >
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-3.5 w-3.5 text-zinc-400" />
                 </a>
               </div>
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-500/35 bg-rose-500/12 px-4 py-2.5 text-xs text-rose-200">
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
                 {error}
               </div>
             )}
 
             {savedMsg && (
-              <div className="flex items-center gap-2 rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 px-4 py-2.5 text-xs font-medium text-[#6ee7b7]">
+              <div className="flex items-center gap-2 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-4 py-2.5 text-xs font-medium text-[#6ee7b7]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{savedMsg}</span>
               </div>
@@ -174,32 +178,32 @@ export function AdminSettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="btn-arctic inline-flex cursor-pointer items-center gap-2 rounded-xl px-6 py-3 text-xs font-bold disabled:opacity-50"
+                className="btn-primary inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-semibold disabled:opacity-45"
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                 <span>{a.settings.saveBtn}</span>
               </button>
             </div>
           </form>
 
-          {/* Visual Engine Telemetry Dashboard Card */}
+          {/* Engine Telemetry Card */}
           {settings && (
-            <div className="glass-card rounded-3xl p-6 lg:col-span-5">
-              <div className="flex items-center gap-3 border-b border-white/8 pb-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/12 text-[#00E5FF]">
-                  <Activity className="h-5 w-5" />
+            <div className="rounded-2xl border border-white/[0.08] bg-[#080A0F] p-6 lg:col-span-5">
+              <div className="flex items-center gap-3 border-b border-white/[0.07] pb-4">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-[#06D6F2]">
+                  <Activity className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-bold text-white">
+                  <h2 className="font-display text-sm font-semibold text-white">
                     {a.settings.telemetryTitle}
                   </h2>
-                  <p className="text-xs text-slate-400">{a.settings.telemetrySubtitle}</p>
+                  <p className="text-xs text-zinc-400">{a.settings.telemetrySubtitle}</p>
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-white/8 bg-[#05070A] px-4 py-3 text-xs">
-                <span className="text-slate-400">{a.settings.lastScan}: </span>
-                <span className="font-mono-tech font-semibold text-[#00E5FF]">
+              <div className="mt-4 rounded-lg border border-white/[0.07] bg-[#050608] px-4 py-3 text-xs">
+                <span className="text-zinc-500">{a.settings.lastScan}: </span>
+                <span className="font-mono-tech font-medium text-white">
                   {settings.last_scan_at > 0
                     ? new Intl.DateTimeFormat(localeTag, {
                         dateStyle: 'medium',
@@ -209,22 +213,19 @@ export function AdminSettingsPage() {
                 </span>
               </div>
 
-              {/* Clean Metric Grid instead of Raw JSON Dump */}
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              {/* Unified Hairline Telemetry Grid */}
+              <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.07]">
                 {[
                   { label: a.settings.statScanned, val: String(stats.scanned ?? 0), accent: 'text-white' },
-                  { label: a.settings.statVerified, val: String(stats.verified ?? 0), accent: 'text-[#00E5FF]' },
+                  { label: a.settings.statVerified, val: String(stats.verified ?? 0), accent: 'text-[#06D6F2]' },
                   { label: a.settings.statRu, val: String(stats.ru_verified ?? 0), accent: 'text-[#10B981]' },
                   { label: a.settings.statGemini, val: String(stats.gemini_verified ?? 0), accent: 'text-[#10B981]' },
-                  { label: a.settings.statActive, val: String(stats.active ?? 0), accent: 'text-[#00E5FF]' },
+                  { label: a.settings.statActive, val: String(stats.active ?? 0), accent: 'text-[#06D6F2]' },
                   { label: a.settings.statStatus, val: String(stats.status ?? 'pending').toUpperCase(), accent: 'text-amber-300' },
                 ].map((m) => (
-                  <div
-                    key={m.label}
-                    className="rounded-xl border border-white/8 bg-[#05070A]/85 p-3.5"
-                  >
-                    <div className="text-[10px] font-medium text-slate-500">{m.label}</div>
-                    <div dir="ltr" className={`font-mono-tech mt-1 text-lg font-bold ${m.accent}`}>
+                  <div key={m.label} className="bg-[#050608] p-3.5">
+                    <div className="text-[10px] font-medium text-zinc-500">{m.label}</div>
+                    <div dir="ltr" className={`font-mono-tech mt-1 text-lg font-semibold ${m.accent}`}>
                       {m.val}
                     </div>
                   </div>
@@ -236,7 +237,7 @@ export function AdminSettingsPage() {
                   <button
                     type="button"
                     onClick={() => setShowRaw((v) => !v)}
-                    className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-white/8 bg-[#05070A] px-3.5 py-2 text-[11px] font-medium text-slate-400 hover:text-white"
+                    className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-white/[0.08] bg-[#050608] px-3.5 py-2 text-[11px] font-medium text-zinc-400 transition hover:text-white"
                   >
                     <span>{a.settings.rawJsonToggle}</span>
                     <ChevronDown
@@ -246,7 +247,7 @@ export function AdminSettingsPage() {
                   {showRaw && (
                     <pre
                       dir="ltr"
-                      className="font-mono-tech mt-2 overflow-x-auto rounded-xl border border-white/8 bg-[#040609] p-3 text-[11px] text-slate-400"
+                      className="font-mono-tech mt-2 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#050608] p-3 text-[11px] text-zinc-400"
                     >
                       {JSON.stringify(settings.last_scan_stats, null, 2)}
                     </pre>

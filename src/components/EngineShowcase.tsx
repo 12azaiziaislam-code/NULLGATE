@@ -1,245 +1,328 @@
-import { CheckCircle2, Globe2, Shield, Split, Terminal } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, CheckCircle2, Shield, Split } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
+import { Reveal } from './Reveal';
 
 interface EngineShowcaseProps {
   activeServers: number;
   avgPing: number | null;
 }
 
-const DIRECT_TARGETS = [
-  { domain: 'sberbank.ru / online.sberbank.ru', tag: 'BANK' },
-  { domain: 'tbank.ru / vtb.ru / alfabank.ru', tag: 'BANK' },
-  { domain: 'gosuslugi.ru / nalog.gov.ru', tag: 'GOV' },
-  { domain: 'ozon.ru / wildberries.ru / avito.ru', tag: 'SHOP' },
-  { domain: 'vk.com / yandex.ru / kinopoisk.ru', tag: 'RU' },
-];
+interface RouteSample {
+  domain: string;
+  category: string;
+  mode: 'proxy' | 'direct';
+  rule: string;
+  exit: string;
+  ping: string;
+  status: string;
+}
 
-const PROXY_TARGETS = [
-  { domain: 'gemini.google.com', tag: 'AI • 200 OK' },
-  { domain: 'chatgpt.com / claude.ai', tag: 'AI' },
-  { domain: 'youtube.com / googlevideo.com', tag: '4K STREAM' },
-  { domain: 'instagram.com / x.com / discord.com', tag: 'SOCIAL' },
-  { domain: 'github.com / cloudflare / global', tag: 'GLOBAL' },
+const ROUTE_SAMPLES: RouteSample[] = [
+  {
+    domain: 'gemini.google.com',
+    category: 'AI',
+    mode: 'proxy',
+    rule: 'default → proxy (finalmask: tlshello 10-20B)',
+    exit: '🇸🇪 Stockholm • VLESS REALITY',
+    ping: '138 ms',
+    status: '200 OK',
+  },
+  {
+    domain: 'sberbank.ru',
+    category: 'BANK',
+    mode: 'direct',
+    rule: 'geosite:category-ru + domain:sberbank.ru',
+    exit: 'Local RU ISP (Direct)',
+    ping: '8 ms',
+    status: 'DIRECT',
+  },
+  {
+    domain: 'youtube.com',
+    category: '4K',
+    mode: 'proxy',
+    rule: 'default → proxy (xtls-rprx-vision)',
+    exit: '🇪🇪 Tallinn • VLESS REALITY',
+    ping: '116 ms',
+    status: '200 OK',
+  },
+  {
+    domain: 'ozon.ru',
+    category: 'SHOP',
+    mode: 'direct',
+    rule: 'domain:ozon.ru + geoip:ru',
+    exit: 'Local RU ISP (Direct)',
+    ping: '11 ms',
+    status: 'DIRECT',
+  },
+  {
+    domain: 'chatgpt.com',
+    category: 'AI',
+    mode: 'proxy',
+    rule: 'default → proxy (finalmask: tlshello 10-20B)',
+    exit: '🇳🇱 Amsterdam • VLESS REALITY',
+    ping: '162 ms',
+    status: '200 OK',
+  },
+  {
+    domain: 'gosuslugi.ru',
+    category: 'GOV',
+    mode: 'direct',
+    rule: 'geosite:category-gov-ru',
+    exit: 'Local RU ISP (Direct)',
+    ping: '9 ms',
+    status: 'DIRECT',
+  },
+  {
+    domain: 'tbank.ru',
+    category: 'BANK',
+    mode: 'direct',
+    rule: 'domain:tbank.ru + geoip:ru',
+    exit: 'Local RU ISP (Direct)',
+    ping: '7 ms',
+    status: 'DIRECT',
+  },
+  {
+    domain: 'instagram.com',
+    category: 'SOCIAL',
+    mode: 'proxy',
+    rule: 'default → proxy (finalmask: tlshello 10-20B)',
+    exit: '🇩🇪 Frankfurt • VLESS REALITY',
+    ping: '149 ms',
+    status: '200 OK',
+  },
 ];
 
 export function EngineShowcase({ activeServers, avgPing }: EngineShowcaseProps) {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [activeStage, setActiveStage] = useState(1);
+
+  const selected = ROUTE_SAMPLES[selectedIdx];
+  const isProxy = selected.mode === 'proxy';
 
   return (
-    <section id="engine" className="cv-auto relative py-20 sm:py-28">
+    <section
+      id="engine"
+      className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="font-mono-tech mb-3 inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#00E5FF]">
-            <Terminal className="h-3.5 w-3.5" />
-            <span>{t.engine.eyebrow}</span>
-          </div>
-          <h2 className="font-display text-metallic text-3xl font-bold tracking-tight sm:text-4xl">
-            {t.engine.title}
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-slate-400 sm:text-base">
-            {t.engine.subtitle}
-          </p>
-        </div>
-
-        <div className="mt-14 space-y-14">
-          {/* Frame 1: 3-Stage Verification Pipeline */}
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#00E5FF]/30 bg-[#00E5FF]/10 text-[#00E5FF]">
-                <Shield className="h-5 w-5" />
+        {/* Swiss Editorial Header — Left/Start Aligned, NO AI Pill Badge! */}
+        <Reveal>
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                <span className="text-[#06D6F2]">02</span>
+                <span className="h-px w-8 bg-white/15" />
+                <span>{t.engine.eyebrow}</span>
               </div>
-              <h3 className="font-display text-2xl font-bold text-white">
-                {t.engine.frame1Heading}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                {t.engine.frame1Desc}
+              <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl sm:leading-[1.06]">
+                {t.engine.title}
+              </h2>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+                {t.engine.subtitle}
               </p>
+            </div>
+          </div>
+        </Reveal>
 
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                <div className="glass-card rounded-2xl p-4">
-                  <div className="font-mono-tech text-[10px] tracking-wider text-slate-500">
-                    ACTIVE POOL
+        {/* Interactive 2-Part Engineering Showcase */}
+        <div className="mt-14 grid gap-6 lg:grid-cols-12">
+          {/* LEFT (7 cols): Interactive Live Split-Tunnel Routing Simulator */}
+          <Reveal className="lg:col-span-7">
+            <div className="hairline-frame flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <Split className="h-4 w-4 text-[#06D6F2]" />
+                    <h3 className="font-display text-lg font-bold text-white">
+                      {t.engine.frame2Heading}
+                    </h3>
                   </div>
-                  <div dir="ltr" className="font-mono-tech mt-1 text-xl font-bold text-[#00E5FF]">
+                  <span
+                    dir="ltr"
+                    className="font-mono-tech text-[10px] tracking-wider text-zinc-500 uppercase"
+                  >
+                    INTERACTIVE LAB
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  {t.engine.frame2Desc}
+                </p>
+
+                {/* Clickable Domain Selector */}
+                <div dir="ltr" className="mt-6 flex flex-wrap gap-2">
+                  {ROUTE_SAMPLES.map((item, idx) => {
+                    const active = idx === selectedIdx;
+                    return (
+                      <button
+                        key={item.domain}
+                        type="button"
+                        onClick={() => setSelectedIdx(idx)}
+                        className={`font-mono-tech inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] transition ${
+                          active
+                            ? item.mode === 'proxy'
+                              ? 'border-[#06D6F2]/50 bg-[#06D6F2]/12 text-white'
+                              : 'border-[#10B981]/50 bg-[#10B981]/12 text-white'
+                            : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            item.mode === 'proxy' ? 'bg-[#06D6F2]' : 'bg-[#10B981]'
+                          }`}
+                        />
+                        <span>{item.domain}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Live Packet Route Trace Box */}
+                <div
+                  dir="ltr"
+                  className="mt-5 overflow-hidden rounded-xl border border-white/[0.08] bg-[#050608] p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3.5">
+                    <div className="flex items-center gap-2 font-mono-tech text-xs">
+                      <span className="text-zinc-500">REQ</span>
+                      <span className="font-semibold text-white">https://{selected.domain}</span>
+                    </div>
+                    <span
+                      className={`font-mono-tech rounded px-2 py-0.5 text-[10px] font-bold ${
+                        isProxy
+                          ? 'bg-[#06D6F2]/15 text-[#06D6F2]'
+                          : 'bg-[#10B981]/15 text-[#10B981]'
+                      }`}
+                    >
+                      {isProxy ? t.engine.proxyLabel : t.engine.directLabel}
+                    </span>
+                  </div>
+
+                  {/* Animated Signal Flow Rail */}
+                  <div className="my-5 flex items-center gap-3">
+                    <span className="font-mono-tech shrink-0 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] text-zinc-300">
+                      CLIENT
+                    </span>
+                    <div className="relative h-px flex-1 overflow-hidden bg-white/10">
+                      <div
+                        className={`animate-packet absolute inset-y-0 w-1/3 ${
+                          isProxy
+                            ? 'bg-gradient-to-r from-transparent via-[#06D6F2] to-transparent'
+                            : 'bg-gradient-to-r from-transparent via-[#10B981] to-transparent'
+                        }`}
+                      />
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
+                    <span
+                      className={`font-mono-tech shrink-0 rounded-md border px-2.5 py-1 text-[10px] font-semibold ${
+                        isProxy
+                          ? 'border-[#06D6F2]/35 bg-[#06D6F2]/10 text-[#06D6F2]'
+                          : 'border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]'
+                      }`}
+                    >
+                      {selected.exit}
+                    </span>
+                  </div>
+
+                  <div className="grid gap-3 font-mono-tech text-[11px] sm:grid-cols-3">
+                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2.5">
+                      <div className="text-[9px] text-zinc-500">MATCHED RULE</div>
+                      <div className="mt-0.5 truncate text-zinc-200">{selected.rule}</div>
+                    </div>
+                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2.5">
+                      <div className="text-[9px] text-zinc-500">LATENCY</div>
+                      <div className="mt-0.5 font-bold text-[#10B981]">{selected.ping}</div>
+                    </div>
+                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2.5">
+                      <div className="text-[9px] text-zinc-500">RESULT</div>
+                      <div className="mt-0.5 font-bold text-white">{selected.status}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* RIGHT (5 cols): 4-Stage Automated Pipeline */}
+          <Reveal delayMs={90} className="lg:col-span-5">
+            <div className="hairline-frame flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <Shield className="h-4 w-4 text-[#10B981]" />
+                    <h3 className="font-display text-lg font-bold text-white">
+                      {t.engine.frame1Heading}
+                    </h3>
+                  </div>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  {t.engine.frame1Desc}
+                </p>
+
+                <div className="mt-6 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                  {t.engine.frame1Steps.map((step, idx) => {
+                    const selectedStep = activeStage === idx;
+                    return (
+                      <button
+                        key={step.stage}
+                        type="button"
+                        onClick={() => setActiveStage(idx)}
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 text-start transition ${
+                          selectedStep ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`font-mono-tech text-xs font-bold ${
+                              selectedStep ? 'text-[#06D6F2]' : 'text-zinc-600'
+                            }`}
+                          >
+                            {step.stage}
+                          </span>
+                          <div>
+                            <div className="text-xs font-semibold sm:text-sm">{step.label}</div>
+                            <div dir="ltr" className="font-mono-tech mt-0.5 text-[10px] text-zinc-500">
+                              {step.meta}
+                            </div>
+                          </div>
+                        </div>
+                        <CheckCircle2
+                          className={`h-4 w-4 shrink-0 transition ${
+                            selectedStep ? 'text-[#10B981]' : 'text-zinc-700'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div
+                dir="ltr"
+                className="mt-5 grid grid-cols-2 divide-x divide-white/[0.07] rounded-xl border border-white/[0.07] bg-[#050608] font-mono-tech text-xs"
+              >
+                <div className="p-3.5">
+                  <div className="text-[9px] text-zinc-500">ACTIVE POOL</div>
+                  <div className="mt-1 font-bold text-white">
                     {activeServers > 0 ? `${activeServers} nodes` : '20–25 nodes'}
                   </div>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
-                  <div className="font-mono-tech text-[10px] tracking-wider text-slate-500">
-                    MEDIAN TTFB
-                  </div>
-                  <div dir="ltr" className="font-mono-tech mt-1 text-xl font-bold text-[#10B981]">
+                <div className="p-3.5">
+                  <div className="text-[9px] text-zinc-500">MEDIAN TTFB</div>
+                  <div className="mt-1 font-bold text-[#10B981]">
                     {avgPing ? `${avgPing} ms` : '< 380 ms'}
                   </div>
                 </div>
               </div>
             </div>
-
-            <div className="lg:col-span-7">
-              <div className="glass-card overflow-hidden rounded-2xl border border-white/10">
-                <div className="flex items-center justify-between border-b border-white/8 bg-[#060910] px-4 py-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/75" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
-                  </div>
-                  <span dir="ltr" className="font-mono-tech truncate text-[11px] text-slate-400">
-                    {t.engine.frame1Title}
-                  </span>
-                  <span
-                    dir="ltr"
-                    className="font-mono-tech shrink-0 rounded bg-[#10B981]/15 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]"
-                  >
-                    CRON 0 * * * *
-                  </span>
-                </div>
-
-                <div className="space-y-2.5 p-4 sm:p-6">
-                  {t.engine.frame1Steps.map((step, idx) => (
-                    <div
-                      key={step.stage}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#05070A]/90 px-4 py-3 transition hover:border-[#00E5FF]/30"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono-tech flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#00E5FF]/35 bg-[#00E5FF]/12 text-xs font-bold text-[#00E5FF]">
-                          {step.stage}
-                        </span>
-                        <span className="text-xs font-medium text-slate-100 sm:text-sm">
-                          {step.label}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          dir="ltr"
-                          className="font-mono-tech rounded-md bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300"
-                        >
-                          {step.meta}
-                        </span>
-                        <CheckCircle2
-                          className={`h-4 w-4 shrink-0 ${
-                            idx === 3 ? 'text-[#00E5FF]' : 'text-[#10B981]'
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  ))}
-
-                  <div
-                    dir="ltr"
-                    className="font-mono-tech mt-3 rounded-xl border border-[#00E5FF]/20 bg-[#00E5FF]/[0.05] px-4 py-2.5 text-[11px] text-slate-300"
-                  >
-                    <span className="text-[#00E5FF]">finalmask.tcp</span> → fragment(packets=
-                    <span className="text-[#10B981]">&quot;tlshello&quot;</span>, length=
-                    <span className="text-[#10B981]">&quot;10-20&quot;</span>, delay=
-                    <span className="text-[#10B981]">&quot;0&quot;</span>)
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Frame 2: Smart Split-Tunneling Visualizer */}
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="order-2 lg:order-1 lg:col-span-7">
-              <div className="glass-card overflow-hidden rounded-2xl border border-white/10">
-                <div className="flex items-center justify-between border-b border-white/8 bg-[#060910] px-4 py-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/75" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
-                  </div>
-                  <span dir="ltr" className="font-mono-tech truncate text-[11px] text-slate-400">
-                    {t.engine.frame2Title}
-                  </span>
-                  <span
-                    dir="ltr"
-                    className="font-mono-tech shrink-0 rounded bg-[#00E5FF]/15 px-2 py-0.5 text-[10px] font-semibold text-[#00E5FF]"
-                  >
-                    SPLIT-TUNNEL
-                  </span>
-                </div>
-
-                <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-6">
-                  <div className="rounded-xl border border-[#10B981]/25 bg-[#10B981]/[0.04] p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="font-mono-tech text-[11px] font-bold tracking-wider text-[#10B981]">
-                        {t.engine.directLabel}
-                      </span>
-                      <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                    </div>
-                    <div className="space-y-2">
-                      {DIRECT_TARGETS.map((item) => (
-                        <div
-                          key={item.domain}
-                          dir="ltr"
-                          className="flex items-center justify-between gap-2 rounded-lg bg-[#05070A]/85 px-2.5 py-2"
-                        >
-                          <span className="font-mono-tech truncate text-[11px] text-slate-300">
-                            {item.domain}
-                          </span>
-                          <span className="font-mono-tech shrink-0 rounded bg-[#10B981]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#10B981]">
-                            {item.tag}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/[0.05] p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="font-mono-tech text-[11px] font-bold tracking-wider text-[#00E5FF]">
-                        {t.engine.proxyLabel}
-                      </span>
-                      <span className="h-2 w-2 rounded-full bg-[#00E5FF]" />
-                    </div>
-                    <div className="space-y-2">
-                      {PROXY_TARGETS.map((item) => (
-                        <div
-                          key={item.domain}
-                          dir="ltr"
-                          className="flex items-center justify-between gap-2 rounded-lg bg-[#05070A]/85 px-2.5 py-2"
-                        >
-                          <span className="font-mono-tech truncate text-[11px] text-slate-200">
-                            {item.domain}
-                          </span>
-                          <span className="font-mono-tech shrink-0 rounded bg-[#00E5FF]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#00E5FF]">
-                            {item.tag}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="order-1 lg:order-2 lg:col-span-5">
-              <div className="mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]">
-                <Split className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-white">
-                {t.engine.frame2Heading}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                {t.engine.frame2Desc}
-              </p>
-
-              <div dir="ltr" className="mt-6 flex flex-wrap gap-2">
-                {['geoip:ru', 'geosite:category-gov-ru', 'geosite:vk', 'geosite:yandex', 'xn--*'].map(
-                  (rule) => (
-                    <span
-                      key={rule}
-                      className="font-mono-tech inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0B1018] px-3 py-1.5 text-[11px] text-slate-300"
-                    >
-                      <Globe2 className="h-3 w-3 text-[#10B981]" />
-                      {rule}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-          </div>
+          </Reveal>
         </div>
+
+        {/* Hidden direction helper safeguard */}
+        <span className="sr-only">{dir}</span>
       </div>
     </section>
   );

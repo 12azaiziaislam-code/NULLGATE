@@ -19,6 +19,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { SpotlightCard } from '../../components/SpotlightCard';
 import {
   adminApi,
   type AdminSourceEntry,
@@ -175,26 +176,26 @@ export function AdminSourcesPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-metallic text-2xl font-bold sm:text-3xl">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               {a.sources.title}
             </h1>
             <span
               dir="ltr"
-              className="font-mono-tech rounded-lg border border-[#00E5FF]/25 bg-[#00E5FF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#00E5FF]"
+              className="font-mono-tech rounded-md border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300"
             >
               {repo}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-400 sm:text-sm">{a.sources.subtitle}</p>
+          <p className="mt-1 text-xs text-zinc-400 sm:text-sm">{a.sources.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="glass-card glass-card-hover inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white"
+            className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium"
           >
-            <Plus className="h-3.5 w-3.5 text-[#00E5FF]" />
+            <Plus className="h-3.5 w-3.5 text-zinc-300" />
             <span>{a.sources.addSource}</span>
           </button>
 
@@ -202,10 +203,10 @@ export function AdminSourcesPage() {
             type="button"
             disabled={!dirty || saving}
             onClick={handleSaveToGithub}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
               dirty
-                ? 'bg-gradient-to-r from-[#10B981] to-[#22C55E] text-[#05070A] shadow-[0_8px_24px_-6px_rgba(16,185,129,0.65)]'
-                : 'border border-white/10 bg-white/[0.03] text-slate-500'
+                ? 'bg-[#10B981] text-[#050608] hover:bg-[#19c78c]'
+                : 'border border-white/[0.08] bg-white/[0.03] text-zinc-500'
             } disabled:cursor-not-allowed`}
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
@@ -215,73 +216,39 @@ export function AdminSourcesPage() {
           <button
             type="button"
             onClick={loadSources}
-            className="glass-card inline-flex cursor-pointer items-center rounded-xl p-2 text-slate-300 hover:border-[#00E5FF]/40"
+            className="btn-secondary inline-flex cursor-pointer items-center rounded-lg p-2"
             title={a.common.refresh}
           >
-            <RefreshCw className="h-4 w-4 text-[#00E5FF]" />
+            <RefreshCw className="h-3.5 w-3.5 text-zinc-400" />
           </button>
         </div>
       </div>
 
-      {/* Top 4 Telemetry Cards */}
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      {/* Unified Architectural Telemetry KPI Bar */}
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.07] lg:grid-cols-4">
         {[
-          {
-            label: a.sources.kpiTotal,
-            val: sources.length,
-            icon: Layers,
-            accent: 'text-white',
-            iconBg: 'border-white/12 bg-white/[0.05] text-slate-200',
-            topBar: 'from-white/30 to-transparent',
-          },
-          {
-            label: a.sources.kpiEnabled,
-            val: enabledCount,
-            icon: Radio,
-            accent: 'text-[#10B981]',
-            iconBg: 'border-[#10B981]/30 bg-[#10B981]/12 text-[#10B981]',
-            topBar: 'from-[#10B981]/65 to-transparent',
-          },
-          {
-            label: a.sources.kpiRuPriority,
-            val: ruPriorityCount,
-            icon: Shield,
-            accent: 'text-[#00E5FF]',
-            iconBg: 'border-[#00E5FF]/30 bg-[#00E5FF]/12 text-[#00E5FF]',
-            topBar: 'from-[#00E5FF]/70 to-transparent',
-          },
-          {
-            label: a.sources.kpiGlobal,
-            val: globalCount,
-            icon: Globe2,
-            accent: 'text-slate-200',
-            iconBg: 'border-white/12 bg-white/[0.05] text-slate-300',
-            topBar: 'from-slate-400/50 to-transparent',
-          },
+          { label: a.sources.kpiTotal, val: sources.length, icon: Layers, accent: 'text-white' },
+          { label: a.sources.kpiEnabled, val: enabledCount, icon: Radio, accent: 'text-[#10B981]' },
+          { label: a.sources.kpiRuPriority, val: ruPriorityCount, icon: Shield, accent: 'text-[#06D6F2]' },
+          { label: a.sources.kpiGlobal, val: globalCount, icon: Globe2, accent: 'text-zinc-200' },
         ].map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="glass-card relative overflow-hidden rounded-2xl p-4 sm:p-5">
-              <div
-                aria-hidden="true"
-                className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${card.topBar}`}
-              />
+            <SpotlightCard key={card.label} className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-[11px] font-medium text-slate-400">{card.label}</span>
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${card.iconBg}`}>
-                  <Icon className="h-4 w-4" />
-                </span>
+                <span className="truncate text-[11px] font-medium text-zinc-400">{card.label}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
               </div>
-              <div dir="ltr" className={`font-mono-tech mt-3 text-3xl font-bold ${card.accent}`}>
+              <div dir="ltr" className={`font-mono-tech mt-3 text-3xl font-semibold ${card.accent}`}>
                 {card.val}
               </div>
-            </div>
+            </SpotlightCard>
           );
         })}
       </div>
 
       {toast && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 px-4 py-2.5 text-xs text-[#6ee7b7]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-4 py-2.5 text-xs text-[#6ee7b7]">
           <span>{toast}</span>
           {commitInfo?.url && (
             <a
@@ -297,21 +264,20 @@ export function AdminSourcesPage() {
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
           {error}
         </div>
       )}
 
-      {/* Balanced 12-Col Split Mission Layout: 8 cols Sources + 4 cols Sticky GH Actions */}
+      {/* 12-Col Split Layout: Sources Registry + Sticky GitHub Actions Card */}
       <div className="grid items-start gap-6 xl:grid-cols-12">
-        {/* Sources List */}
-        <div className="glass-card overflow-hidden rounded-2xl xl:col-span-8">
-          <div className="flex items-center justify-between border-b border-white/8 bg-[#060910] px-5 py-3.5">
-            <span dir="ltr" className="font-mono-tech text-[11px] font-semibold text-slate-300">
+        <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#080A0F] xl:col-span-8">
+          <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0B0E14] px-5 py-3">
+            <span dir="ltr" className="font-mono-tech text-[11px] font-medium text-zinc-300">
               data/sources.json ({enabledCount}/{sources.length})
             </span>
             {dirty && (
-              <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/12 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
+              <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                 {a.sources.unsaved}
               </span>
@@ -320,34 +286,34 @@ export function AdminSourcesPage() {
 
           {loading ? (
             <div className="py-16 text-center">
-              <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#00E5FF]" />
+              <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />
             </div>
           ) : (
-            <div className="divide-y divide-white/6">
+            <div className="divide-y divide-white/[0.06]">
               {sources.map((src, idx) => (
                 <div
                   key={src.id}
                   className={`flex flex-col gap-3 px-5 py-4 transition hover:bg-white/[0.025] sm:flex-row sm:items-center sm:justify-between ${
-                    src.enabled ? '' : 'opacity-55'
+                    src.enabled ? '' : 'opacity-50'
                   }`}
                 >
-                  <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-3.5">
                     <span
                       dir="ltr"
-                      className="font-mono-tech mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#05070A] text-xs font-bold text-[#00E5FF]"
+                      className="font-mono-tech mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.08] bg-[#050608] text-[11px] font-semibold text-zinc-400"
                     >
                       {String(src.priority).padStart(2, '0')}
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-sm font-bold text-white">
+                        <span className="font-display text-sm font-medium text-white">
                           {src.name}
                         </span>
                         <span
-                          className={`font-mono-tech rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          className={`font-mono-tech rounded px-2 py-0.5 text-[10px] font-medium ${
                             src.tier === 'russia_priority'
-                              ? 'border border-[#00E5FF]/35 bg-[#00E5FF]/12 text-[#00E5FF]'
-                              : 'border border-white/12 bg-white/[0.05] text-slate-300'
+                              ? 'border border-[#06D6F2]/25 bg-[#06D6F2]/10 text-[#06D6F2]'
+                              : 'border border-white/[0.08] bg-white/[0.04] text-zinc-400'
                           }`}
                         >
                           {src.tier === 'russia_priority'
@@ -355,21 +321,21 @@ export function AdminSourcesPage() {
                             : a.sources.tierGlobal}
                         </span>
                       </div>
-                      <div dir="ltr" className="font-mono-tech mt-1 truncate text-[11px] text-slate-400">
+                      <div dir="ltr" className="font-mono-tech mt-1 truncate text-[11px] text-zinc-400">
                         {src.url}
                       </div>
                       {src.notes && (
-                        <div className="mt-1 text-[11px] text-slate-500">{src.notes}</div>
+                        <div className="mt-1 text-[11px] text-zinc-500">{src.notes}</div>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       disabled={idx === 0}
                       onClick={() => moveItem(idx, -1)}
-                      className="cursor-pointer rounded-lg border border-white/10 bg-[#05070A] p-1.5 text-slate-300 hover:border-[#00E5FF]/45 disabled:opacity-25"
+                      className="cursor-pointer rounded-lg border border-white/[0.08] bg-[#050608] p-1.5 text-zinc-400 transition hover:border-white/20 hover:text-white disabled:opacity-25"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
@@ -377,29 +343,29 @@ export function AdminSourcesPage() {
                       type="button"
                       disabled={idx === sources.length - 1}
                       onClick={() => moveItem(idx, 1)}
-                      className="cursor-pointer rounded-lg border border-white/10 bg-[#05070A] p-1.5 text-slate-300 hover:border-[#00E5FF]/45 disabled:opacity-25"
+                      className="cursor-pointer rounded-lg border border-white/[0.08] bg-[#050608] p-1.5 text-zinc-400 transition hover:border-white/20 hover:text-white disabled:opacity-25"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
 
-                    {/* Tactile Pill Toggle Switch */}
+                    {/* Clean Hardware-style Switch */}
                     <button
                       type="button"
                       role="switch"
                       aria-checked={src.enabled}
                       onClick={() => toggleEnabled(src.id)}
                       title={src.enabled ? a.sources.enabled : a.sources.disabled}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition ${
+                      className={`relative mx-1 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition ${
                         src.enabled
                           ? 'border-[#10B981]/50 bg-[#10B981]/25'
-                          : 'border-white/12 bg-[#05070A]'
+                          : 'border-white/[0.1] bg-[#050608]'
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 rounded-full transition-transform ${
+                        className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
                           src.enabled
-                            ? 'translate-x-5 bg-[#10B981] shadow-[0_0_8px_#10B981]'
-                            : 'translate-x-1 bg-slate-500'
+                            ? 'translate-x-4 bg-[#10B981]'
+                            : 'translate-x-0.5 bg-zinc-500'
                         }`}
                       />
                     </button>
@@ -408,7 +374,7 @@ export function AdminSourcesPage() {
                       type="button"
                       onClick={() => setDeleteTarget(src)}
                       title={a.common.delete}
-                      className="cursor-pointer rounded-lg border border-white/10 bg-[#05070A] p-1.5 text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/15"
+                      className="cursor-pointer rounded-lg border border-white/[0.08] bg-[#050608] p-1.5 text-rose-400 transition hover:border-rose-500/40 hover:bg-rose-500/10"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -419,17 +385,22 @@ export function AdminSourcesPage() {
           )}
         </div>
 
-        {/* Sticky GitHub Actions Engine Control Card */}
-        <div className="card-featured rounded-3xl p-6 xl:sticky xl:top-20 xl:col-span-4">
+        {/* Sticky GitHub Actions Card */}
+        <div className="relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#080A0F] p-6 xl:sticky xl:top-24 xl:col-span-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+          />
+
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00E5FF]/35 bg-[#00E5FF]/12 text-[#00E5FF]">
-              <GitBranch className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-200">
+              <GitBranch className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-display truncate text-base font-bold text-white">
+              <h2 className="font-display truncate text-sm font-semibold text-white">
                 {a.sources.actionsTitle}
               </h2>
-              <p dir="ltr" className="font-mono-tech truncate text-[10px] text-slate-400">
+              <p dir="ltr" className="font-mono-tech truncate text-[10px] text-zinc-500">
                 {a.sources.actionsSubtitle}
               </p>
             </div>
@@ -439,39 +410,39 @@ export function AdminSourcesPage() {
             type="button"
             disabled={triggering}
             onClick={handleTriggerScan}
-            className="btn-arctic mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold disabled:opacity-50"
+            className="btn-primary mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold disabled:opacity-45"
           >
             {triggering ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Play className="h-4 w-4 fill-current" />
+              <Play className="h-3.5 w-3.5 fill-current" />
             )}
             <span>{a.sources.triggerScan}</span>
           </button>
 
-          <div className="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-[#05070A]">
+          <div className="mt-5 overflow-hidden rounded-xl border border-white/[0.08] bg-[#050608]">
             {!workflowAvailable ? (
               <div className="p-4 text-xs leading-relaxed text-amber-200/90">
                 {a.sources.workflowMissing}
               </div>
             ) : runs.length === 0 ? (
-              <div className="p-4 text-xs leading-relaxed text-slate-400">
+              <div className="p-4 text-xs leading-relaxed text-zinc-500">
                 {a.sources.noRuns}
               </div>
             ) : (
-              <div className="divide-y divide-white/6">
+              <div className="divide-y divide-white/[0.06]">
                 {runs.map((run) => (
                   <div key={run.id} className="space-y-1.5 px-4 py-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         {run.conclusion === 'success' ? (
-                          <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
                         ) : run.conclusion === 'failure' ? (
-                          <XCircle className="h-4 w-4 text-rose-400" />
+                          <XCircle className="h-3.5 w-3.5 text-rose-400" />
                         ) : (
-                          <Clock className="h-4 w-4 animate-pulse text-[#00E5FF]" />
+                          <Clock className="h-3.5 w-3.5 animate-pulse text-[#06D6F2]" />
                         )}
-                        <span dir="ltr" className="font-mono-tech font-bold text-white">
+                        <span dir="ltr" className="font-mono-tech font-semibold text-white">
                           #{run.id}
                         </span>
                       </div>
@@ -479,12 +450,12 @@ export function AdminSourcesPage() {
                         href={run.html_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00E5FF] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-300 transition hover:text-white"
                       >
                         {a.sources.viewLogs} <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
-                    <div className="flex items-center justify-between text-[10px] text-slate-500">
+                    <div className="flex items-center justify-between text-[10px] text-zinc-500">
                       <span className="font-mono-tech uppercase">
                         {run.status}
                         {run.conclusion ? ` • ${run.conclusion}` : ''}
@@ -515,23 +486,23 @@ export function AdminSourcesPage() {
           <form
             onSubmit={handleAddSource}
             onClick={(e) => e.stopPropagation()}
-            className="card-featured w-full max-w-md space-y-4 rounded-2xl p-6 shadow-2xl"
+            className="w-full max-w-md space-y-4 rounded-2xl border border-white/[0.12] bg-[#090B10] p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-base font-bold text-white">
+              <h3 className="font-display text-base font-semibold text-white">
                 {a.sources.modalAddTitle}
               </h3>
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
-                className="cursor-pointer text-slate-400 hover:text-white"
+                className="cursor-pointer text-zinc-500 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div>
-              <label className="font-mono-tech mb-1 block text-[10px] text-slate-400 uppercase">
+              <label className="font-mono-tech mb-1.5 block text-[10px] text-zinc-500 uppercase">
                 {a.sources.fieldName}
               </label>
               <input
@@ -539,12 +510,12 @@ export function AdminSourcesPage() {
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#05070A] px-3.5 py-2.5 text-xs text-white focus:border-[#00E5FF]/55 focus:outline-none"
+                className="w-full rounded-lg border border-white/[0.09] bg-[#050608] px-3.5 py-2.5 text-xs text-white focus:border-white/25 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="font-mono-tech mb-1 block text-[10px] text-slate-400 uppercase">
+              <label className="font-mono-tech mb-1.5 block text-[10px] text-zinc-500 uppercase">
                 {a.sources.fieldUrl}
               </label>
               <input
@@ -554,12 +525,12 @@ export function AdminSourcesPage() {
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
                 placeholder="https://raw.githubusercontent.com/..."
-                className="font-mono-tech w-full rounded-xl border border-white/10 bg-[#05070A] px-3.5 py-2.5 text-xs text-white focus:border-[#00E5FF]/55 focus:outline-none"
+                className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#050608] px-3.5 py-2.5 text-xs text-white focus:border-white/25 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="font-mono-tech mb-1 block text-[10px] text-slate-400 uppercase">
+              <label className="font-mono-tech mb-1.5 block text-[10px] text-zinc-500 uppercase">
                 {a.sources.fieldTier}
               </label>
               <select
@@ -567,7 +538,7 @@ export function AdminSourcesPage() {
                 onChange={(e) =>
                   setNewTier(e.target.value as 'russia_priority' | 'global_pool')
                 }
-                className="w-full rounded-xl border border-white/10 bg-[#05070A] px-3.5 py-2.5 text-xs text-white"
+                className="w-full rounded-lg border border-white/[0.09] bg-[#050608] px-3.5 py-2.5 text-xs text-white"
               >
                 <option value="russia_priority">{a.sources.tierRu}</option>
                 <option value="global_pool">{a.sources.tierGlobal}</option>
@@ -575,14 +546,14 @@ export function AdminSourcesPage() {
             </div>
 
             <div>
-              <label className="font-mono-tech mb-1 block text-[10px] text-slate-400 uppercase">
+              <label className="font-mono-tech mb-1.5 block text-[10px] text-zinc-500 uppercase">
                 {a.sources.fieldNotes}
               </label>
               <input
                 type="text"
                 value={newNotes}
                 onChange={(e) => setNewNotes(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#05070A] px-3.5 py-2.5 text-xs text-white focus:border-[#00E5FF]/55 focus:outline-none"
+                className="w-full rounded-lg border border-white/[0.09] bg-[#050608] px-3.5 py-2.5 text-xs text-white focus:border-white/25 focus:outline-none"
               />
             </div>
 
@@ -590,13 +561,13 @@ export function AdminSourcesPage() {
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
-                className="cursor-pointer rounded-xl border border-white/10 px-4 py-2 text-xs text-slate-300"
+                className="btn-secondary cursor-pointer rounded-lg px-4 py-2 text-xs font-medium"
               >
                 {a.common.cancel}
               </button>
               <button
                 type="submit"
-                className="btn-arctic cursor-pointer rounded-xl px-4 py-2 text-xs font-bold"
+                className="btn-primary cursor-pointer rounded-lg px-4 py-2 text-xs font-semibold"
               >
                 {a.sources.addToList}
               </button>
@@ -613,26 +584,26 @@ export function AdminSourcesPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-card w-full max-w-sm rounded-2xl border border-rose-500/35 p-6"
+            className="w-full max-w-sm rounded-2xl border border-rose-500/30 bg-[#090B10] p-6"
           >
-            <h3 className="font-display text-base font-bold text-rose-200">
+            <h3 className="font-display text-base font-semibold text-rose-200">
               {a.sources.modalDeleteTitle}
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
               <strong className="text-white">{deleteTarget.name}</strong> — {a.sources.modalDeleteDesc}
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="cursor-pointer rounded-xl border border-white/10 px-4 py-2 text-xs text-slate-300"
+                className="btn-secondary cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium"
               >
                 {a.common.cancel}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white"
+                className="cursor-pointer rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500"
               >
                 {a.sources.remove}
               </button>

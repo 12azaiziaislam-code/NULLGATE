@@ -2,26 +2,22 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
-  ChevronDown,
-  Cpu,
   Download,
-  ExternalLink,
   KeyRound,
-  Laptop,
   Lock,
   Menu,
+  Plus,
   RefreshCw,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   Split,
   User,
   X,
 } from 'lucide-react';
 import { ActivationForm, ActivationModal } from '../components/ActivationForm';
-import { AuroraBackground } from '../components/AuroraBackground';
 import { BrandLogo } from '../components/BrandLogo';
 import { EngineShowcase } from '../components/EngineShowcase';
 import {
@@ -29,6 +25,15 @@ import {
   type SelectedCheckoutPlan,
 } from '../components/GgselCheckoutModal';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import {
+  AndroidGlyph,
+  AppleGlyph,
+  MacDesktopGlyph,
+  WindowsGlyph,
+} from '../components/PlatformIcons';
+import { Reveal } from '../components/Reveal';
+import { SpotlightCard } from '../components/SpotlightCard';
+import { StealthTunnelCanvas } from '../components/StealthTunnelCanvas';
 import { fetchProfile, fetchPublicStats, type PublicStatsResponse } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { usePwaInstall } from '../lib/pwa';
@@ -42,34 +47,35 @@ const VERIFIED_PLATFORMS = [
   'Telegram',
 ];
 
+// All 4 download links live-verified HTTP 200 OK
 const HAPP_APPS = [
   {
     name: 'Android',
-    subtitle: 'Google Play / APK',
-    href: 'https://play.google.com/store/apps/details?id=com.happproxy',
-    icon: Smartphone,
-    badge: 'v2.x • Xray Core',
+    subtitle: 'Official GitHub APK',
+    href: 'https://github.com/Happ-proxy/happ-android/releases/latest',
+    glyph: AndroidGlyph,
+    badge: 'v4.x • Direct APK',
   },
   {
     name: 'iOS / iPadOS',
-    subtitle: 'App Store',
+    subtitle: 'Apple App Store',
     href: 'https://apps.apple.com/app/happ-proxy-utility/id6504287215',
-    icon: Smartphone,
+    glyph: AppleGlyph,
     badge: 'iOS 15+ • Native',
   },
   {
     name: 'Windows',
-    subtitle: 'Desktop x64',
+    subtitle: 'Desktop x64 / ARM64',
     href: 'https://github.com/Happ-proxy/happ-desktop/releases/latest',
-    icon: Laptop,
-    badge: 'Win 10 / 11 • TUN',
+    glyph: WindowsGlyph,
+    badge: 'Win 10/11 • TUN',
   },
   {
     name: 'macOS',
     subtitle: 'Apple Silicon & Intel',
-    href: 'https://apps.apple.com/app/happ-proxy-utility/id6504287215',
-    icon: Laptop,
-    badge: 'macOS 12+ • Universal',
+    href: 'https://github.com/Happ-proxy/happ-desktop/releases/latest',
+    glyph: MacDesktopGlyph,
+    badge: 'macOS 12+ • DMG',
   },
 ];
 
@@ -132,20 +138,20 @@ export function LandingPage() {
   const arrowFlip = dir === 'rtl' ? 'rotate-180' : '';
 
   return (
-    <div className="relative min-h-screen bg-[#05070A] text-slate-100">
-      {/* 1. Floating Translucent Navbar */}
-      <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
-        <div className="glass-nav mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 sm:px-5">
+    <div className="relative min-h-screen bg-[#050608] text-zinc-100">
+      {/* 1. Flush Full-Width Studio Header (Apple / Linear / Vercel style) */}
+      <header className="studio-header sticky top-0 z-40">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="#" className="shrink-0">
             <BrandLogo size="sm" />
           </a>
 
-          <nav className="hidden items-center gap-6 lg:flex">
+          <nav className="hidden items-center gap-7 lg:flex">
             {navLinks.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="text-xs font-medium tracking-wide text-slate-300 transition hover:text-[#00E5FF]"
+                className="text-[13px] font-medium text-zinc-400 transition hover:text-white"
               >
                 {item.label}
               </a>
@@ -153,15 +159,14 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {/* 6-Language Switcher */}
             <LanguageSwitcher compact />
 
             {hasProfileSession && (
               <Link
                 to="/profile"
-                className="hidden items-center gap-1.5 rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 px-3.5 py-2 text-xs font-semibold text-[#10B981] transition hover:bg-[#10B981]/20 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.08] sm:inline-flex"
               >
-                <User className="h-3.5 w-3.5" />
+                <User className="h-3.5 w-3.5 text-[#10B981]" />
                 <span>{t.nav.profile}</span>
               </Link>
             )}
@@ -169,7 +174,7 @@ export function LandingPage() {
             <button
               type="button"
               onClick={() => setActivateModalOpen(true)}
-              className="btn-arctic hidden cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold sm:inline-flex"
+              className="btn-primary hidden cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold sm:inline-flex"
             >
               <KeyRound className="h-3.5 w-3.5" />
               <span>{t.nav.activate}</span>
@@ -179,36 +184,36 @@ export function LandingPage() {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Menu"
-              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] p-2 text-slate-200 transition hover:border-[#00E5FF]/40 lg:hidden"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] p-2 text-zinc-300 transition hover:text-white lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Clean Flush Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="glass-nav mx-auto mt-2 max-w-6xl rounded-2xl p-4 lg:hidden">
+          <div className="border-t border-white/[0.07] bg-[#07090D] px-4 py-4 lg:hidden">
             <div className="flex flex-col space-y-1">
               {navLinks.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/5 hover:text-[#00E5FF]"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.04] hover:text-white"
                 >
                   {item.label}
                 </a>
               ))}
             </div>
-            <div className="mt-3 grid gap-2 border-t border-white/8 pt-3">
+            <div className="mt-3 grid gap-2 border-t border-white/[0.07] pt-3">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setActivateModalOpen(true);
                 }}
-                className="btn-arctic flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold"
+                className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold"
               >
                 <KeyRound className="h-4 w-4" />
                 <span>{t.nav.activate}</span>
@@ -217,9 +222,9 @@ export function LandingPage() {
                 <Link
                   to="/profile"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#10B981]/35 bg-[#10B981]/12 px-4 py-2.5 text-xs font-semibold text-[#10B981]"
+                  className="btn-secondary flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold"
                 >
-                  <User className="h-4 w-4" />
+                  <User className="h-4 w-4 text-[#10B981]" />
                   <span>{t.nav.profile}</span>
                 </Link>
               )}
@@ -230,9 +235,9 @@ export function LandingPage() {
                     promptInstall();
                     setMobileMenuOpen(false);
                   }}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-slate-200"
+                  className="btn-secondary flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-medium"
                 >
-                  <Download className="h-4 w-4 text-[#00E5FF]" />
+                  <Download className="h-4 w-4 text-[#06D6F2]" />
                   <span>{t.nav.installApp}</span>
                 </button>
               )}
@@ -241,118 +246,129 @@ export function LandingPage() {
         )}
       </header>
 
-      {/* 2. Hero Section */}
-      <section className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28">
-        <AuroraBackground />
+      {/* 2. Asymmetric Flagship Hero with Live Interactive Network Topology */}
+      <section className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
+        {/* Ultra-subtle atmospheric top radial spotlight (zero blur filter) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 55% at 50% -10%, rgba(6, 214, 242, 0.11) 0%, rgba(16, 185, 129, 0.04) 38%, rgba(5, 6, 8, 0) 75%)',
+          }}
+        />
 
-        <div className="relative mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
-          {/* Subtle Portal Ring Emblem Accent */}
-          <div className="mx-auto mb-5 flex items-center justify-center">
-            <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#00E5FF]/30 bg-[#0B121D]/90 px-4 py-1.5 shadow-[0_8px_28px_-12px_rgba(0,229,255,0.5)]">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
-              </span>
-              <span className="font-mono-tech truncate text-[10px] font-semibold tracking-[0.12em] text-slate-100 sm:text-xs">
-                {activeServers > 0
-                  ? t.hero.badgeActive(activeServers)
-                  : t.hero.badgeFallback}
-              </span>
-            </div>
-          </div>
-
-          {/* Massive Metallic Headline */}
-          <h1 className="font-display text-metallic mx-auto max-w-4xl text-4xl font-bold tracking-tight sm:text-6xl lg:text-[4.4rem] lg:leading-[1.08]">
-            {t.hero.headlineLine1}
-            <br />
-            <span className="bg-gradient-to-r from-white via-[#a5f3fc] to-[#00E5FF] bg-clip-text text-transparent">
-              {t.hero.headlineLine2}
-            </span>
-          </h1>
-
-          {/* Subheadline */}
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-lg">
-            {t.hero.subheadline}
-          </p>
-
-          {/* Dual CTAs */}
-          <div className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
-            <a
-              href="#pricing"
-              className="btn-arctic inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold sm:w-auto"
-            >
-              <span>{t.hero.ctaPrimary}</span>
-              <ArrowRight className={`h-4 w-4 ${arrowFlip}`} />
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setActivateModalOpen(true)}
-              className="glass-card glass-card-hover inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-semibold text-white sm:w-auto"
-            >
-              <KeyRound className="h-4 w-4 text-[#00E5FF]" />
-              <span>{t.hero.ctaSecondary}</span>
-            </button>
-          </div>
-
-          {/* Live Country Chips */}
-          {stats && stats.countries.length > 0 && (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-              {stats.countries.slice(0, 8).map((c) => (
-                <span
-                  key={c.country_code}
-                  dir="ltr"
-                  className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0B1018] px-3 py-1 text-[11px] text-slate-200"
-                >
-                  <span>{c.flag}</span>
-                  <span>{c.country_name}</span>
-                  <span className="text-[#10B981]">{c.min_ping_ms}ms</span>
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            {/* Editorial Copy Column */}
+            <div className="lg:col-span-6">
+              {/* Restrained Technical Telemetry Line (NO AI glowing capsule!) */}
+              <div className="mb-6 inline-flex max-w-full items-center gap-2.5 text-xs">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-70" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
                 </span>
-              ))}
-            </div>
-          )}
+                <span className="font-mono-tech truncate text-[11px] font-medium tracking-[0.08em] text-zinc-400">
+                  {activeServers > 0
+                    ? t.hero.badgeActive(activeServers)
+                    : t.hero.badgeFallback}
+                </span>
+              </div>
 
-          {/* Live Telemetry Strip */}
-          <div className="glass-card mx-auto mt-12 grid max-w-4xl grid-cols-2 divide-y divide-white/8 rounded-2xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            <div className="p-4 sm:p-5">
-              <div dir="ltr" className="font-mono-tech text-xl font-bold text-white sm:text-2xl">
-                {activeServers > 0 ? activeServers : '20+'}
+              {/* Commanding Swiss Two-Tone Editorial Headline */}
+              <h1 className="font-display text-4xl font-bold tracking-[-0.04em] text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.03]">
+                {t.hero.headlineLine1}
+                <span className="mt-1 block text-zinc-500">
+                  {t.hero.headlineLine2}
+                </span>
+              </h1>
+
+              <p className="mt-6 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base sm:leading-7">
+                {t.hero.subheadline}
+              </p>
+
+              {/* High-Contrast Flagship Actions */}
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a
+                  href="#pricing"
+                  className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold"
+                >
+                  <span>{t.hero.ctaPrimary}</span>
+                  <ArrowRight className={`h-4 w-4 ${arrowFlip}`} />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setActivateModalOpen(true)}
+                  className="btn-secondary inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-medium"
+                >
+                  <KeyRound className="h-4 w-4 text-zinc-400" />
+                  <span>{t.hero.ctaSecondary}</span>
+                </button>
               </div>
-              <div className="mt-1 text-xs text-slate-400">{t.hero.metricNodes}</div>
+
+              {/* Clean Hairline Inline Metrics (No detached box!) */}
+              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-6">
+                <div>
+                  <div dir="ltr" className="font-mono-tech text-lg font-bold text-white sm:text-xl">
+                    {activeServers > 0 ? activeServers : '20+'}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-zinc-500">{t.hero.metricNodes}</div>
+                </div>
+                <div>
+                  <div dir="ltr" className="font-mono-tech text-lg font-bold text-[#10B981] sm:text-xl">
+                    {avgPing ? `${avgPing} ms` : '~140 ms'}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-zinc-500">{t.hero.metricPing}</div>
+                </div>
+                <div>
+                  <div className="font-mono-tech text-lg font-bold text-[#06D6F2] sm:text-xl">
+                    {t.hero.metricRotationVal}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-zinc-500">{t.hero.metricRotation}</div>
+                </div>
+              </div>
             </div>
-            <div className="p-4 sm:p-5">
-              <div dir="ltr" className="font-mono-tech text-xl font-bold text-[#10B981] sm:text-2xl">
-                {avgPing ? `${avgPing} ms` : '~190 ms'}
-              </div>
-              <div className="mt-1 text-xs text-slate-400">{t.hero.metricPing}</div>
-            </div>
-            <div className="p-4 sm:p-5">
-              <div className="font-mono-tech text-xl font-bold text-[#00E5FF] sm:text-2xl">
-                {t.hero.metricRotationVal}
-              </div>
-              <div className="mt-1 text-xs text-slate-400">{t.hero.metricRotation}</div>
-            </div>
-            <div className="p-4 sm:p-5">
-              <div className="font-mono-tech text-xl font-bold text-white sm:text-2xl">
-                {t.hero.metricVerifyVal}
-              </div>
-              <div className="mt-1 text-xs text-slate-400">{t.hero.metricVerify}</div>
+
+            {/* Interactive Live Network Canvas Centerpiece */}
+            <div className="lg:col-span-6">
+              <StealthTunnelCanvas
+                countries={stats?.countries}
+                activeServers={activeServers}
+                avgPing={avgPing}
+              />
+
+              {stats && stats.countries.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {stats.countries.slice(0, 6).map((c) => (
+                    <span
+                      key={c.country_code}
+                      dir="ltr"
+                      className="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-[#080A0F] px-2.5 py-1 text-[10px] text-zinc-300"
+                    >
+                      <span>{c.flag}</span>
+                      <span>{c.country_name}</span>
+                      <span className="text-[#10B981]">{c.min_ping_ms}ms</span>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Verified Platforms Strip */}
-      <div className="border-y border-white/8 bg-[#080C12] py-5">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <span className="font-mono-tech shrink-0 text-[10px] font-semibold tracking-[0.18em] text-slate-400">
+      {/* Architectural Platform Verification Rail */}
+      <div className="border-y border-white/[0.07] bg-[#07090D]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-4 sm:flex-row sm:px-6 lg:px-8">
+          <span className="font-mono-tech shrink-0 text-[10px] font-medium tracking-[0.18em] text-zinc-500 uppercase">
             {t.platformsStrip.label}
           </span>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
             {VERIFIED_PLATFORMS.map((platform) => (
               <span
                 key={platform}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300"
               >
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
                 <span>{platform}</span>
@@ -362,423 +378,511 @@ export function LandingPage() {
         </div>
       </div>
 
-      {/* 3. Bento Grid — TACTICAL CAPABILITIES */}
-      <section id="capabilities" className="cv-auto relative py-20 sm:py-28">
+      {/* 3. 01 / CAPABILITIES — Unified Architectural Hairline Bento */}
+      <section id="capabilities" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="font-mono-tech mb-3 inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#00E5FF]">
-              <Cpu className="h-3.5 w-3.5" />
-              <span>{t.capabilities.eyebrow}</span>
-            </div>
-            <h2 className="font-display text-metallic text-3xl font-bold tracking-tight sm:text-4xl">
-              {t.capabilities.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400 sm:text-base">
-              {t.capabilities.subtitle}
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-4 md:grid-cols-6">
-            {/* Card 1: Wide (span 4) — VLESS REALITY + Finalmask */}
-            <div className="glass-card glass-card-hover relative overflow-hidden rounded-2xl p-6 md:col-span-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono-tech rounded-md border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#00E5FF]">
-                  {t.capabilities.cards.reality.tag}
-                </span>
-                <ShieldCheck className="h-5 w-5 text-[#00E5FF]" />
+          <Reveal>
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#06D6F2]">01</span>
+                  <span className="h-px w-8 bg-white/15" />
+                  <span>{t.capabilities.eyebrow}</span>
+                </div>
+                <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl sm:leading-[1.06]">
+                  {t.capabilities.title}
+                </h2>
               </div>
-              <h3 className="font-display mt-4 text-xl font-bold text-white">
-                {t.capabilities.cards.reality.title}
-              </h3>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
-                {t.capabilities.cards.reality.desc}
-              </p>
+              <div className="lg:col-span-5">
+                <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  {t.capabilities.subtitle}
+                </p>
+              </div>
+            </div>
+          </Reveal>
 
-              {/* Packet Fragmentation Schematic */}
-              <div dir="ltr" className="mt-6 rounded-xl border border-white/8 bg-[#05070A] p-3.5">
-                <svg viewBox="0 0 520 68" className="h-14 w-full" aria-hidden="true">
-                  <line x1="12" y1="34" x2="508" y2="34" stroke="rgba(148,163,184,0.18)" strokeDasharray="4 4" />
-                  <rect x="14" y="18" width="96" height="32" rx="6" fill="rgba(0,229,255,0.12)" stroke="#00E5FF" strokeWidth="1" />
-                  <text x="62" y="38" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontFamily="JetBrains Mono">ClientHello</text>
-                  <path d="M116 34 L146 34" stroke="#00E5FF" strokeWidth="1.5" />
-                  {[152, 198, 244, 290].map((x, idx) => (
-                    <g key={x}>
-                      <rect x={x} y="21" width="38" height="26" rx="5" fill="rgba(16,185,129,0.14)" stroke="#10B981" strokeWidth="1" />
-                      <text x={x + 19} y="38" textAnchor="middle" fill="#6ee7b7" fontSize="9" fontFamily="JetBrains Mono">{12 + idx * 2}B</text>
-                    </g>
+          {/* Unified Hairline Architectural Grid (Linear / Vercel style — shared 1px dividers!) */}
+          <Reveal delayMs={80}>
+            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-6">
+              {/* Tile 1 (Span 4): VLESS REALITY + Finalmask */}
+              <SpotlightCard className="p-7 sm:p-8 md:col-span-4">
+                <div className="flex items-center justify-between">
+                  <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#06D6F2]">
+                    {t.capabilities.cards.reality.tag}
+                  </span>
+                  <ShieldCheck className="h-4 w-4 text-zinc-500" />
+                </div>
+                <h3 className="font-display mt-4 text-xl font-bold tracking-[-0.02em] text-white sm:text-2xl">
+                  {t.capabilities.cards.reality.title}
+                </h3>
+                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-zinc-400">
+                  {t.capabilities.cards.reality.desc}
+                </p>
+
+                {/* Crisp Micro Packet Fragmentation Visualizer */}
+                <div dir="ltr" className="mt-7 rounded-xl border border-white/[0.07] bg-[#050608] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px]">
+                    <span className="rounded border border-white/12 bg-white/[0.03] px-2.5 py-1 text-zinc-200">
+                      TLS ClientHello
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {['12B', '14B', '16B', '18B'].map((sz) => (
+                        <span
+                          key={sz}
+                          className="rounded border border-[#06D6F2]/30 bg-[#06D6F2]/[0.08] px-2 py-0.5 text-[10px] text-[#06D6F2]"
+                        >
+                          {sz}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="rounded border border-[#10B981]/30 bg-[#10B981]/[0.08] px-2.5 py-1 text-[10px] font-semibold text-[#10B981]">
+                      TSPU BYPASSED
+                    </span>
+                  </div>
+                  <div className="relative mt-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="animate-packet absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#06D6F2] to-transparent" />
+                  </div>
+                </div>
+              </SpotlightCard>
+
+              {/* Tile 2 (Span 2): Live Gemini AI Check */}
+              <SpotlightCard className="flex flex-col justify-between p-7 sm:p-8 md:col-span-2">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#10B981]">
+                      {t.capabilities.cards.gemini.tag}
+                    </span>
+                    <Sparkles className="h-4 w-4 text-zinc-500" />
+                  </div>
+                  <h3 className="font-display mt-4 text-xl font-bold tracking-[-0.02em] text-white">
+                    {t.capabilities.cards.gemini.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                    {t.capabilities.cards.gemini.desc}
+                  </p>
+                </div>
+
+                <div
+                  dir="ltr"
+                  className="font-mono-tech mt-6 space-y-1.5 rounded-xl border border-white/[0.07] bg-[#050608] p-3 text-[11px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-zinc-400">GET /app</span>
+                    <span className="font-semibold text-[#10B981]">200 OK</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] text-zinc-500">
+                    <span>captcha / geo-block</span>
+                    <span className="text-zinc-300">0 detected</span>
+                  </div>
+                </div>
+              </SpotlightCard>
+
+              {/* Tile 3 (Span 2): Smart RU Split-Tunneling */}
+              <SpotlightCard className="flex flex-col justify-between p-7 sm:p-8 md:col-span-2">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-zinc-400">
+                      {t.capabilities.cards.split.tag}
+                    </span>
+                    <Split className="h-4 w-4 text-zinc-500" />
+                  </div>
+                  <h3 className="font-display mt-4 text-lg font-bold tracking-[-0.02em] text-white">
+                    {t.capabilities.cards.split.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                    {t.capabilities.cards.split.desc}
+                  </p>
+                </div>
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {['Sber', 'T-Bank', 'VTB', 'Ozon', 'WB', 'Gosuslugi'].map((b) => (
+                    <span
+                      key={b}
+                      className="font-mono-tech rounded border border-white/[0.08] bg-[#050608] px-2 py-0.5 text-[10px] text-zinc-300"
+                    >
+                      {b}
+                    </span>
                   ))}
-                  <path d="M334 34 L368 34" stroke="#10B981" strokeWidth="1.5" />
-                  <rect x="374" y="16" width="132" height="36" rx="6" fill="rgba(0,229,255,0.09)" stroke="rgba(0,229,255,0.5)" strokeWidth="1" />
-                  <text x="440" y="32" textAnchor="middle" fill="#00E5FF" fontSize="9.5" fontFamily="JetBrains Mono">TSPU BYPASSED</text>
-                  <text x="440" y="45" textAnchor="middle" fill="#94a3b8" fontSize="8.5" fontFamily="JetBrains Mono">REALITY TLS 1.3</text>
-                </svg>
-              </div>
-            </div>
-
-            {/* Card 2: Narrow (span 2) — Guaranteed Gemini */}
-            <div className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-6 md:col-span-2">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-tech rounded-md border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#10B981]">
-                    {t.capabilities.cards.gemini.tag}
-                  </span>
-                  <Sparkles className="h-5 w-5 text-[#10B981]" />
                 </div>
-                <h3 className="font-display mt-4 text-xl font-bold text-white">
-                  {t.capabilities.cards.gemini.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  {t.capabilities.cards.gemini.desc}
-                </p>
-              </div>
-              <div
-                dir="ltr"
-                className="font-mono-tech mt-5 flex items-center justify-between rounded-xl border border-[#10B981]/25 bg-[#10B981]/[0.07] px-3.5 py-2.5 text-[11px]"
-              >
-                <span className="text-slate-200">gemini.google.com</span>
-                <span className="font-bold text-[#10B981]">200 OK</span>
-              </div>
-            </div>
+              </SpotlightCard>
 
-            {/* Card 3: Smart Russian Split-Tunneling */}
-            <div className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-6 md:col-span-2">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-tech rounded-md border border-white/12 bg-white/5 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-slate-300">
-                    {t.capabilities.cards.split.tag}
-                  </span>
-                  <Split className="h-5 w-5 text-[#00E5FF]" />
+              {/* Tile 4 (Span 2): Hourly Auto-Rotation */}
+              <SpotlightCard className="flex flex-col justify-between p-7 sm:p-8 md:col-span-2">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#06D6F2]">
+                      {t.capabilities.cards.rotation.tag}
+                    </span>
+                    <RefreshCw className="animate-slow-spin h-4 w-4 text-zinc-500" />
+                  </div>
+                  <h3 className="font-display mt-4 text-lg font-bold tracking-[-0.02em] text-white">
+                    {t.capabilities.cards.rotation.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                    {t.capabilities.cards.rotation.desc}
+                  </p>
                 </div>
-                <h3 className="font-display mt-4 text-lg font-bold text-white">
-                  {t.capabilities.cards.split.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  {t.capabilities.cards.split.desc}
-                </p>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {['Sber', 'T-Bank', 'VTB', 'Ozon', 'WB', 'Gosuslugi'].map((b) => (
-                  <span
-                    key={b}
-                    className="rounded-md border border-white/10 bg-[#05070A] px-2 py-0.5 text-[11px] text-slate-300"
-                  >
-                    {b}
-                  </span>
-                ))}
-              </div>
-            </div>
+                <div dir="ltr" className="font-mono-tech mt-5 flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#050608] px-3 py-2 text-[11px]">
+                  <span className="text-zinc-500">interval</span>
+                  <span className="font-semibold text-[#06D6F2]">every 60m</span>
+                </div>
+              </SpotlightCard>
 
-            {/* Card 4: Hourly Auto-Rotation */}
-            <div className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-6 md:col-span-2">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-tech rounded-md border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#00E5FF]">
-                    {t.capabilities.cards.rotation.tag}
-                  </span>
-                  <RefreshCw className="h-5 w-5 text-[#00E5FF]" />
+              {/* Tile 5 (Span 2): Encrypted Happ Integration */}
+              <SpotlightCard className="flex flex-col justify-between p-7 sm:p-8 md:col-span-2">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span dir="ltr" className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] text-[#10B981]">
+                      {t.capabilities.cards.happ.tag}
+                    </span>
+                    <Lock className="h-4 w-4 text-zinc-500" />
+                  </div>
+                  <h3 className="font-display mt-4 text-lg font-bold tracking-[-0.02em] text-white">
+                    {t.capabilities.cards.happ.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                    {t.capabilities.cards.happ.desc}
+                  </p>
                 </div>
-                <h3 className="font-display mt-4 text-lg font-bold text-white">
-                  {t.capabilities.cards.rotation.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  {t.capabilities.cards.rotation.desc}
-                </p>
-              </div>
-              <div dir="ltr" className="font-mono-tech mt-4 flex items-center gap-2 text-[11px] text-[#00E5FF]">
-                <span className="h-2 w-2 rounded-full bg-[#00E5FF]" />
-                <span>profile-update-interval: 1h</span>
-              </div>
-            </div>
-
-            {/* Card 5: Encrypted Happ Integration */}
-            <div className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-6 md:col-span-2">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-tech rounded-md border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#10B981]">
-                    {t.capabilities.cards.happ.tag}
-                  </span>
-                  <Lock className="h-5 w-5 text-[#10B981]" />
+                <div
+                  dir="ltr"
+                  className="font-mono-tech mt-5 truncate rounded-lg border border-white/[0.07] bg-[#050608] px-3 py-2 text-[11px] text-zinc-400"
+                >
+                  happ://crypt5/•••••••••
                 </div>
-                <h3 className="font-display mt-4 text-lg font-bold text-white">
-                  {t.capabilities.cards.happ.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  {t.capabilities.cards.happ.desc}
-                </p>
-              </div>
-              <div
-                dir="ltr"
-                className="font-mono-tech mt-4 truncate rounded-lg border border-white/10 bg-[#05070A] px-2.5 py-1.5 text-[11px] text-slate-400"
-              >
-                happ://crypt5/•••••••
-              </div>
+              </SpotlightCard>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 4. INSIDE THE ENGINE */}
+      {/* 4. 02 / ENGINE — Interactive Routing Lab & 4-Stage Pipeline */}
       <EngineShowcase activeServers={activeServers} avgPing={avgPing} />
 
-      {/* 5. PRICING — TRANSPARENT ACCESS */}
-      <section id="pricing" className="cv-auto relative py-20 sm:py-28">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="font-mono-tech mb-3 inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#00E5FF]">
-              {t.pricing.eyebrow}
+      {/* 5. 03 / PRICING — Architectural Two-Column Comparison */}
+      <section
+        id="pricing"
+        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#06D6F2]">03</span>
+                  <span className="h-px w-8 bg-white/15" />
+                  <span>{t.pricing.eyebrow}</span>
+                </div>
+                <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl sm:leading-[1.06]">
+                  {t.pricing.title}
+                </h2>
+              </div>
+              <div className="lg:col-span-5">
+                <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  {t.pricing.subtitle}
+                </p>
+              </div>
             </div>
-            <h2 className="font-display text-metallic text-3xl font-bold tracking-tight sm:text-4xl">
-              {t.pricing.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400 sm:text-base">
-              {t.pricing.subtitle}
-            </p>
-          </div>
+          </Reveal>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {/* 1 Month Plan */}
-            <div className="glass-card glass-card-hover flex flex-col justify-between rounded-3xl p-7 sm:p-8">
-              <div>
-                <div className="font-display text-lg font-bold text-white">
-                  {t.pricing.plan1m.name}
-                </div>
-                <div className="mt-4 flex items-baseline gap-2">
-                  <span dir="ltr" className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                    {t.pricing.plan1m.price}
-                  </span>
-                  <span className="font-mono-tech text-xs text-slate-400">
-                    {t.pricing.plan1m.period}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm text-slate-400">{t.pricing.plan1m.desc}</p>
+          {/* Unified Architectural Split Pricing Frame */}
+          <Reveal delayMs={80}>
+            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.09] md:grid-cols-2">
+              {/* 1 Month Plan */}
+              <div className="flex flex-col justify-between bg-[#080A0F] p-8 sm:p-10">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-xl font-bold text-white">
+                      {t.pricing.plan1m.name}
+                    </span>
+                    <span dir="ltr" className="font-mono-tech text-xs text-zinc-500">
+                      30 DAYS
+                    </span>
+                  </div>
 
-                <ul className="mt-7 space-y-3 border-t border-white/8 pt-6">
-                  {t.pricing.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-sm text-slate-200">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+                  <div className="mt-6 flex items-baseline gap-2.5">
+                    <span dir="ltr" className="font-display text-5xl font-bold tracking-[-0.04em] text-white">
+                      {t.pricing.plan1m.price}
+                    </span>
+                    <span className="font-mono-tech text-xs text-zinc-500">
+                      {t.pricing.plan1m.period}
+                    </span>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+                    {t.pricing.plan1m.desc}
+                  </p>
+
+                  <ul className="mt-8 space-y-3.5 border-t border-white/[0.07] pt-7">
+                    {t.pricing.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-3 text-sm text-zinc-300">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => openCheckout('1m')}
+                  className="btn-secondary mt-9 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold"
+                >
+                  <span>{t.pricing.buyBtn}</span>
+                  <ArrowRight className={`h-4 w-4 ${arrowFlip}`} />
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => openCheckout('1m')}
-                className="mt-8 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3.5 text-sm font-semibold text-white transition hover:border-[#00E5FF]/55 hover:bg-[#00E5FF]/15"
-              >
-                <span>{t.pricing.buyBtn}</span>
-                <ArrowRight className={`h-4 w-4 ${arrowFlip}`} />
-              </button>
-            </div>
+              {/* 3 Months Plan (Featured — subtle specular top light, crisp white primary button) */}
+              <div className="relative flex flex-col justify-between bg-gradient-to-b from-[#0E131C] to-[#080A0F] p-8 sm:p-10">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, transparent 0%, #06D6F2 50%, transparent 100%)',
+                  }}
+                />
 
-            {/* 3 Months Plan (Highlighted) */}
-            <div className="card-featured relative flex flex-col justify-between rounded-3xl p-7 sm:p-8">
-              <div className="font-mono-tech absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full border border-[#00E5FF]/55 bg-[#05070A] px-4 py-1 text-[10px] font-bold tracking-[0.14em] whitespace-nowrap text-[#00E5FF] shadow-[0_0_24px_-4px_rgba(0,229,255,0.65)]">
-                {t.pricing.bestValue}
-              </div>
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display text-xl font-bold text-white">
+                      {t.pricing.plan3m.name}
+                    </span>
+                    <span className="font-mono-tech rounded border border-[#06D6F2]/35 bg-[#06D6F2]/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#06D6F2]">
+                      {t.pricing.bestValue}
+                    </span>
+                  </div>
 
-              <div>
-                <div className="font-display text-lg font-bold text-white">
-                  {t.pricing.plan3m.name}
+                  <div className="mt-6 flex items-baseline gap-2.5">
+                    <span dir="ltr" className="font-display text-5xl font-bold tracking-[-0.04em] text-white">
+                      {t.pricing.plan3m.price}
+                    </span>
+                    <span className="font-mono-tech text-xs text-zinc-400">
+                      {t.pricing.plan3m.period}
+                    </span>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-300">
+                    {t.pricing.plan3m.desc}
+                  </p>
+
+                  <ul className="mt-8 space-y-3.5 border-t border-white/[0.09] pt-7">
+                    {t.pricing.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-3 text-sm text-zinc-100">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="mt-4 flex items-baseline gap-2">
-                  <span dir="ltr" className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                    {t.pricing.plan3m.price}
-                  </span>
-                  <span className="font-mono-tech text-xs text-slate-400">
-                    {t.pricing.plan3m.period}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm text-slate-300">{t.pricing.plan3m.desc}</p>
 
-                <ul className="mt-7 space-y-3 border-t border-white/10 pt-6">
-                  {t.pricing.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-sm text-slate-100">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#00E5FF]" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+                <button
+                  type="button"
+                  onClick={() => openCheckout('3m')}
+                  className="btn-primary mt-9 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold"
+                >
+                  <span>{t.pricing.buyBtn}</span>
+                  <ArrowRight className={`h-4 w-4 ${arrowFlip}`} />
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => openCheckout('3m')}
-                className="btn-arctic mt-8 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold"
-              >
-                <span>{t.pricing.buyBtn}</span>
-                <ArrowRight className={`h-4 w-4 ${arrowFlip}`} />
-              </button>
             </div>
-          </div>
+          </Reveal>
 
-          <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-slate-500">
+          <p className="mt-5 text-xs leading-relaxed text-zinc-500">
             {t.pricing.fairUseFootnote}
           </p>
-        </div>
-      </section>
 
-      {/* 6. INSTANT ACTIVATION PORTAL */}
-      <section id="activate" className="cv-auto relative py-16 sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="card-featured relative overflow-hidden rounded-3xl p-6 sm:p-10">
-            <div className="relative">
-              <div className="font-mono-tech mb-2.5 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-[#00E5FF]">
-                <KeyRound className="h-3.5 w-3.5" />
-                <span>{t.activation.eyebrow}</span>
+          {/* Integrated Architectural Activation Strip */}
+          <Reveal delayMs={100}>
+            <div
+              id="activate"
+              className="scroll-mt-24 mt-14 grid items-center gap-8 rounded-2xl border border-white/[0.09] bg-[#080A0F] p-7 sm:p-9 lg:grid-cols-12"
+            >
+              <div className="lg:col-span-5">
+                <div className="font-mono-tech flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-[#06D6F2] uppercase">
+                  <KeyRound className="h-3.5 w-3.5" />
+                  <span>{t.activation.eyebrow}</span>
+                </div>
+                <h3 className="font-display mt-2.5 text-2xl font-bold tracking-[-0.02em] text-white">
+                  {t.activation.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  {t.activation.subtitle}
+                </p>
               </div>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
-                {t.activation.title}
-              </h2>
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400">
-                {t.activation.subtitle}
-              </p>
-
-              <div className="mt-6">
+              <div className="lg:col-span-7">
                 <ActivationForm />
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 7. CROSS-PLATFORM HAPP DEPLOYMENT */}
-      <section id="apps" className="cv-auto relative py-20 sm:py-28">
+      {/* 6. 04 / APPS — Verified Cross-Platform Happ Deployment */}
+      <section
+        id="apps"
+        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="font-mono-tech mb-3 inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#00E5FF]">
-              {t.apps.eyebrow}
-            </div>
-            <h2 className="font-display text-metallic text-3xl font-bold tracking-tight sm:text-4xl">
-              {t.apps.title}
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400 sm:text-base">
-              {t.apps.subtitle}
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {HAPP_APPS.map((app) => {
-              const Icon = app.icon;
-              return (
-                <a
-                  key={app.name}
-                  href={app.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="glass-card glass-card-hover group flex flex-col justify-between rounded-2xl p-5"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#00E5FF] transition group-hover:border-[#00E5FF]/45 group-hover:bg-[#00E5FF]/12">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <ExternalLink className="h-4 w-4 text-slate-500 transition group-hover:text-[#00E5FF]" />
-                    </div>
-                    <h3 className="font-display mt-4 text-lg font-bold text-white">
-                      {app.name}
-                    </h3>
-                    <p className="text-xs text-slate-400">{app.subtitle}</p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-3">
-                    <span dir="ltr" className="font-mono-tech text-[10px] text-slate-500">
-                      {app.badge}
-                    </span>
-                    <span className="text-xs font-semibold text-[#00E5FF]">
-                      {t.apps.download}
-                    </span>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-
-          {/* 3-Step Visual Deployment Guide */}
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {t.apps.steps.map((step) => (
-              <div key={step.num} className="glass-card rounded-2xl p-5">
-                <span className="font-mono-tech inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#00E5FF]/35 bg-[#00E5FF]/12 text-xs font-bold text-[#00E5FF]">
-                  {step.num}
-                </span>
-                <h4 className="font-display mt-3.5 text-base font-bold text-white">
-                  {step.title}
-                </h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. FAQ ACCORDION */}
-      <section id="faq" className="cv-auto relative py-20 sm:py-24">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <div className="font-mono-tech mb-3 inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#00E5FF]">
-              {t.faq.eyebrow}
-            </div>
-            <h2 className="font-display text-metallic text-3xl font-bold tracking-tight sm:text-4xl">
-              {t.faq.title}
-            </h2>
-          </div>
-
-          <div className="mt-10 space-y-3">
-            {t.faq.items.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={item.q} className="glass-card overflow-hidden rounded-2xl">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-start"
-                  >
-                    <span className="font-display text-sm font-semibold text-white sm:text-base">
-                      {item.q}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#00E5FF] transition-transform duration-150 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-
-                  {isOpen && (
-                    <div className="border-t border-white/6 px-5 pt-3 pb-4 text-sm leading-relaxed text-slate-400">
-                      {item.a}
-                    </div>
-                  )}
+          <Reveal>
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#06D6F2]">04</span>
+                  <span className="h-px w-8 bg-white/15" />
+                  <span>{t.apps.eyebrow}</span>
                 </div>
-              );
-            })}
+                <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl sm:leading-[1.06]">
+                  {t.apps.title}
+                </h2>
+              </div>
+              <div className="lg:col-span-5">
+                <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  {t.apps.subtitle}
+                </p>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Unified 4-Column Hairline App Grid with Authentic Brand Glyphs */}
+          <Reveal delayMs={80}>
+            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
+              {HAPP_APPS.map((app) => {
+                const Glyph = app.glyph;
+                return (
+                  <a
+                    key={app.name}
+                    href={app.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="spotlight-cell group flex flex-col justify-between p-6 transition hover:bg-[#0D1017]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-200 transition group-hover:border-white/25 group-hover:text-white">
+                          <Glyph className="h-5 w-5" />
+                        </div>
+                        <ArrowUpRight className="h-4 w-4 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                      </div>
+                      <h3 className="font-display mt-5 text-lg font-bold text-white">
+                        {app.name}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-zinc-500">{app.subtitle}</p>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between border-t border-white/[0.07] pt-3.5">
+                      <span dir="ltr" className="font-mono-tech text-[10px] text-zinc-500">
+                        {app.badge}
+                      </span>
+                      <span className="text-xs font-semibold text-zinc-200 transition group-hover:text-[#06D6F2]">
+                        {t.apps.download}
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </Reveal>
+
+          {/* Connected 3-Step Editorial Timeline */}
+          <Reveal delayMs={120}>
+            <div className="mt-12 grid gap-8 border-t border-white/[0.07] pt-10 md:grid-cols-3">
+              {t.apps.steps.map((step) => (
+                <div key={step.num} className="relative">
+                  <div className="font-mono-tech text-xs font-bold text-[#06D6F2]">
+                    {step.num}
+                  </div>
+                  <h4 className="font-display mt-2 text-base font-bold text-white">
+                    {step.title}
+                  </h4>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{step.desc}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 7. 05 / FAQ — Two-Column Editorial Split (Stripe / Linear Style) */}
+      <section
+        id="faq"
+        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <Reveal className="lg:col-span-4">
+              <div className="lg:sticky lg:top-28">
+                <div className="font-mono-tech mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+                  <span className="text-[#06D6F2]">05</span>
+                  <span className="h-px w-8 bg-white/15" />
+                  <span>{t.faq.eyebrow}</span>
+                </div>
+                <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+                  {t.faq.title}
+                </h2>
+              </div>
+            </Reveal>
+
+            <Reveal delayMs={70} className="lg:col-span-8">
+              <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                {t.faq.items.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div key={item.q}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-start transition hover:text-white"
+                      >
+                        <span className="font-display text-sm font-semibold text-zinc-100 sm:text-base">
+                          {item.q}
+                        </span>
+                        <Plus
+                          className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ${
+                            isOpen ? 'rotate-45 text-[#06D6F2]' : ''
+                          }`}
+                        />
+                      </button>
+
+                      <div className="accordion-body" data-open={isOpen}>
+                        <div>
+                          <p className="pb-5 text-sm leading-relaxed text-zinc-400">
+                            {item.a}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-white/8 bg-[#05070A] py-12">
+      {/* Architectural Minimal Footer */}
+      <footer className="border-t border-white/[0.07] bg-[#050608] py-12">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <BrandLogo size="sm" />
-            <p className="text-xs text-slate-500">{t.footer.tagline}</p>
+            <p className="text-xs text-zinc-500">{t.footer.tagline}</p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-400">
             <button
               type="button"
               onClick={() => setActivateModalOpen(true)}
-              className="cursor-pointer transition hover:text-[#00E5FF]"
+              className="cursor-pointer transition hover:text-white"
             >
               {t.footer.activateLink}
             </button>
-            <Link to="/profile" className="transition hover:text-[#00E5FF]">
+            <Link to="/profile" className="transition hover:text-white">
               {t.footer.profileLink}
             </Link>
-            <a href="#pricing" className="transition hover:text-[#00E5FF]">
+            <a href="#pricing" className="transition hover:text-white">
               {t.nav.pricing}
             </a>
-            <span className="text-slate-600">{t.footer.rights}</span>
+            <span className="text-zinc-600">{t.footer.rights}</span>
           </div>
         </div>
       </footer>

@@ -51,45 +51,50 @@ export function GgselCheckoutModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-card relative w-full max-w-md rounded-2xl border border-[#10B981]/35 p-6 shadow-2xl shadow-black/80 sm:p-7"
+        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#090B10] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#10B981]/50 to-transparent"
+        />
+
         <button
           type="button"
           onClick={onClose}
           aria-label={t.pricing.modal.close}
-          className="absolute top-4 end-4 cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
+          className="absolute top-4 end-4 cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.06] hover:text-white"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
 
         <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#10B981]/35 bg-[#10B981]/12">
-            <GgselHexIcon className="h-7 w-7" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#10B981]/25 bg-[#10B981]/10">
+            <GgselHexIcon className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold text-white">
+            <h3 className="font-display text-base font-semibold text-white">
               {t.pricing.modal.title}
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               {t.pricing.modal.subtitle}{' '}
-              <span className="font-semibold text-white">
+              <span className="font-medium text-zinc-200">
                 {plan.name} — {plan.price}
               </span>
             </p>
           </div>
         </div>
 
-        <div className="mb-5 flex items-center justify-between rounded-xl border border-white/10 bg-[#05070A]/90 px-4 py-3.5">
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#050608] px-4 py-3.5">
           <div>
-            <div className="font-mono-tech text-[10px] tracking-wider text-slate-500 uppercase">
-              NULLGATE VPN
+            <div className="font-mono-tech text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
+              NULLGATE SUBSCRIPTION
             </div>
-            <div className="font-display text-base font-bold text-white">
+            <div className="font-display mt-0.5 text-sm font-semibold text-white">
               {plan.name}{' '}
-              <span className="text-xs font-normal text-slate-400">{plan.period}</span>
+              <span className="text-xs font-normal text-zinc-400">{plan.period}</span>
             </div>
           </div>
-          <div dir="ltr" className="font-mono-tech text-xl font-bold text-[#00E5FF]">
+          <div dir="ltr" className="font-mono-tech text-xl font-semibold text-white">
             {plan.price}
           </div>
         </div>
@@ -98,30 +103,30 @@ export function GgselCheckoutModal({
           href={plan.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#22C55E] px-5 py-3.5 text-sm font-bold text-[#05070A] shadow-[0_10px_30px_-8px_rgba(16,185,129,0.65)] transition hover:brightness-110"
+          className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-5 py-3 text-sm font-semibold text-[#050608] transition hover:bg-[#19c78c]"
         >
-          <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#05070A]" />
+          <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#050608]" />
           <span>{t.pricing.modal.payBtn}</span>
           <ExternalLink className="h-4 w-4" />
         </a>
 
-        <div className="mt-4 flex items-center justify-center gap-2.5 opacity-85">
+        <div className="mt-4 flex items-center justify-center gap-2.5">
           <img
             src="/assets/ggsel-logo.png"
             alt="ggsel"
             className="h-5 rounded bg-white/95 px-2 py-0.5 object-contain"
           />
-          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
             <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
             SBP • Mir • Visa/MC • Crypto
           </span>
         </div>
 
-        <div className="mt-5 rounded-xl border border-[#00E5FF]/20 bg-[#00E5FF]/[0.05] p-4">
-          <div className="mb-1 text-xs font-semibold text-[#00E5FF]">
+        <div className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+          <div className="mb-1 text-xs font-medium text-white">
             {t.pricing.modal.instructionTitle}
           </div>
-          <p className="text-xs leading-relaxed text-slate-300">
+          <p className="text-xs leading-relaxed text-zinc-400">
             {t.pricing.modal.instructionBody}
           </p>
         </div>
@@ -132,9 +137,9 @@ export function GgselCheckoutModal({
             onClose();
             onOpenActivate();
           }}
-          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-[#00E5FF]/45 hover:bg-white/[0.08]"
+          className="btn-secondary mt-3.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-medium"
         >
-          <KeyRound className="h-3.5 w-3.5 text-[#00E5FF]" />
+          <KeyRound className="h-3.5 w-3.5 text-zinc-400" />
           <span>{t.pricing.modal.haveCodeBtn}</span>
         </button>
       </div>
