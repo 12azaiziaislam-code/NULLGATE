@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -253,20 +253,6 @@ export function LandingPage() {
 
       {/* 2. Asymmetric Flagship Hero with Luminous Studio Backdrop & Interactive Topology */}
       <section className="relative z-10 overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
-        {/* Rich multi-stop Arctic Midnight Aurora (ZERO CSS blur -> 60fps on weak devices) */}
-        <div
-          aria-hidden="true"
-          className="ambient-hero-aurora pointer-events-none absolute inset-0"
-        />
-        <div
-          aria-hidden="true"
-          className="dot-matrix pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-45"
-          style={{
-            maskImage: 'radial-gradient(ellipse 80% 65% at 50% 25%, black 10%, transparent 80%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 80% 65% at 50% 25%, black 10%, transparent 80%)',
-          }}
-        />
-
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
             {/* Editorial Copy Column */}
@@ -357,8 +343,8 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Architectural Platform Verification Rail + Live 24-Country SVG Network */}
-      <div className="border-y border-white/[0.08] bg-[#14161B]/90">
+      {/* Architectural Platform Verification Rail + Live Country SVG Network */}
+      <div className="relative z-10 border-y border-white/[0.08] bg-[#121620]/85">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-4 sm:flex-row sm:px-6 lg:px-8">
           <span className="font-mono-tech shrink-0 text-[10px] font-semibold tracking-[0.18em] text-slate-400 uppercase">
             {t.platformsStrip.label}
@@ -387,7 +373,9 @@ export function LandingPage() {
                 >
                   <CountryFlag code={c.country_code} name={c.country_name} size="xs" />
                   <span>{c.country_name}</span>
-                  <span className="font-semibold text-[#34D399]">{c.min_ping_ms}ms</span>
+                  <span className="font-semibold text-[#34D399]">
+                    {c.min_ping_ms >= 10 ? `${c.min_ping_ms}ms` : `${c.count}×`}
+                  </span>
                 </span>
               ))}
             </div>
@@ -396,7 +384,7 @@ export function LandingPage() {
       </div>
 
       {/* 3. 01 / CAPABILITIES — Unified Architectural Hairline Bento */}
-      <section id="capabilities" className="scroll-mt-24 py-24 sm:py-32">
+      <section id="capabilities" className="relative z-10 scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -573,12 +561,14 @@ export function LandingPage() {
       </section>
 
       {/* 4. 02 / ENGINE — Interactive Routing Lab & 4-Stage Pipeline */}
-      <EngineShowcase activeServers={activeServers} avgPing={avgPing} />
+      <div className="relative z-10">
+        <EngineShowcase activeServers={activeServers} avgPing={avgPing} />
+      </div>
 
       {/* 5. 03 / PRICING — Architectural Two-Column Comparison */}
       <section
         id="pricing"
-        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
+        className="relative z-10 scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -738,7 +728,7 @@ export function LandingPage() {
       {/* 6. 04 / APPS — Verified Cross-Platform Happ Deployment */}
       <section
         id="apps"
-        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
+        className="relative z-10 scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -823,7 +813,7 @@ export function LandingPage() {
       {/* 7. 05 / FAQ — Two-Column Editorial Split (Stripe / Linear Style) */}
       <section
         id="faq"
-        className="scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
+        className="relative z-10 scroll-mt-24 border-t border-white/[0.07] py-24 sm:py-32"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12">
@@ -878,7 +868,7 @@ export function LandingPage() {
       </section>
 
       {/* Architectural Minimal Footer */}
-      <footer className="border-t border-white/[0.07] bg-[#06080D] py-12">
+      <footer className="relative z-10 border-t border-white/[0.07] bg-[#0B0F17]/92 py-12">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <BrandLogo size="sm" />

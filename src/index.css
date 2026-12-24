@@ -73,13 +73,13 @@ html[dir="rtl"] .font-display {
   color: transparent;
 }
 
-/* Crisp Architectural Graphite Frame */
+/* Crisp Architectural Graphite Frame with subtle translucent depth */
 .hairline-frame {
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  background: #181A20;
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  background: rgba(21, 25, 34, 0.88);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.055),
-    0 20px 50px -28px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    0 24px 60px -28px rgba(0, 0, 0, 0.8);
 }
 
 /* 100% solid opaque flush studio header — zero text bleed-through & zero GPU blur lag */
@@ -91,11 +91,11 @@ html[dir="rtl"] .font-display {
 
 /* Elevated Graphite Panel */
 .glass-card {
-  background: #181A20;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(22, 26, 35, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.085);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 12px 30px -20px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 14px 36px -22px rgba(0, 0, 0, 0.72);
   transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
 }
 
@@ -205,6 +205,43 @@ html[dir="rtl"] .font-display {
 .dot-matrix {
   background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Ultra-smooth GPU-composited slow studio aurora breathe */
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(-1.5%, 1%, 0) scale(1.03);
+    opacity: 1;
+  }
+}
+
+.site-aurora-drift {
+  animation: auroraDrift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes oscilloscopePulse {
+  0%, 100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.oscilloscope-pulse {
+  animation: oscilloscopePulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-aurora-drift,
+  .oscilloscope-pulse {
+    animation: none;
+  }
 }
 
 /* Smooth CSS-only scroll reveal */

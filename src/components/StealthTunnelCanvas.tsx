@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ShieldAlert, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { Activity, ShieldAlert, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import type { PublicCountryStat } from '../lib/api';
 import { CountryFlag } from './CountryFlag';
 
@@ -15,9 +15,9 @@ type TargetId = 'gemini' | 'youtube' | 'chatgpt' | 'ru_bank';
 interface Packet {
   t: number;
   speed: number;
-  lane: 'stealth' | 'direct';
+  lane: 'stealth' | 'return' | 'direct';
+  strand: -1 | 0 | 1;
   burst?: boolean;
-  dead?: boolean;
 }
 
 interface Ripple {
@@ -35,6 +35,15 @@ interface Spark {
   vx: number;
   vy: number;
   life: number;
+}
+
+interface FloatingTag {
+  x: number;
+  y: number;
+  vy: number;
+  text: string;
+  life: number;
+  color: string;
 }
 
 const DEFAULT_EGRESS = [
@@ -57,6 +66,8 @@ const TARGETS: {
   { id: 'chatgpt', label: 'ChatGPT', host: 'chatgpt.com', lane: 'stealth' },
   { id: 'ru_bank', label: 'Sber / Ozon', host: 'sberbank.ru', lane: 'direct' },
 ];
+
+const SNI_MASKS = ['yahoo.com', 'microsoft.com', 'apple.com', 'cloudflare.com', 'dl.google.com'];
 
 export function StealthTunnelCanvas({
   countries,
@@ -87,13 +98,14 @@ export function StealthTunnelCanvas({
   const activeIndex = egressIdx % nodes.length;
   const currentNode = nodes[activeIndex];
   const currentTarget = TARGETS.find((t) => t.id === targetId) ?? TARGETS[0];
+  const currentSni = SNI_MASKS[activeIndex % SNI_MASKS.length];
 
-  // Live refs for 60fps canvas loop without re-mounting
   const stateRef = useRef({
     cc: currentNode.cc,
     name: currentNode.name,
     ping: currentNode.ping,
     count: currentNode.count,
+    sni: currentSni,
     simMode,
     target: currentTarget,
     hoveredZone,
@@ -103,23 +115,24 @@ export function StealthTunnelCanvas({
     name: currentNode.name,
     ping: currentNode.ping,
     count: currentNode.count,
+    sni: currentSni,
     simMode,
     target: currentTarget,
     hoveredZone,
   };
 
-  // Trigger burst packets on interactive actions
   const burstQueueRef = useRef<('stealth' | 'direct')[]>([]);
   const pulseRippleRef = useRef<{ zone: 'edge' | 'dpi' | 'target' | 'direct' } | null>(null);
 
   const triggerBurst = (lane: 'stealth' | 'direct') => {
-    burstQueueRef.current.push(lane, lane);
+    burstQueueRef.current.push(lane, lane, lane);
   };
 
   useEffect(() => {
     if (userPinned) return;
     const id = window.setInterval(() => {
       setEgressIdx((i) => (i + 1) % Math.max(1, nodes.length));
+      pulseRippleRef.current = { zone: 'edge' };
     }, 4500);
     return () => window.clearInterval(id);
   }, [nodes.length, userPinned]);
@@ -138,12 +151,12 @@ export function StealthTunnelCanvas({
     let rafId = 0;
     let isVisible = true;
     let width = 540;
-    let height = 295;
+    let height = 290;
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
       width = Math.max(280, Math.floor(rect.width));
-      height = Math.max(240, Math.floor(rect.height));
+      height = Math.max(245, Math.floor(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -165,17 +178,23 @@ export function StealthTunnelCanvas({
     io.observe(wrap);
 
     const packets: Packet[] = [
-      { t: 0.0, speed: 0.0044, lane: 'stealth' },
-      { t: 0.24, speed: 0.0044, lane: 'stealth' },
-      { t: 0.48, speed: 0.0044, lane: 'stealth' },
-      { t: 0.72, speed: 0.0044, lane: 'stealth' },
-      { t: 0.14, speed: 0.0036, lane: 'direct' },
-      { t: 0.62, speed: 0.0036, lane: 'direct' },
+      { t: 0.0, speed: 0.0046, lane: 'stealth', strand: 0 },
+      { t: 0.25, speed: 0.0044, lane: 'stealth', strand: -1 },
+      { t: 0.5, speed: 0.0046, lane: 'stealth', strand: 1 },
+      { t: 0.75, speed: 0.0044, lane: 'stealth', strand: 0 },
+      // Bidirectional return ACK stream (Target -> Client)
+      { t: 0.15, speed: 0.0038, lane: 'return', strand: 1 },
+      { t: 0.65, speed: 0.0038, lane: 'return', strand: -1 },
+      // Russian local direct split-tunnel packets
+      { t: 0.12, speed: 0.0037, lane: 'direct', strand: 0 },
+      { t: 0.58, speed: 0.0037, lane: 'direct', strand: 0 },
     ];
 
     const ripples: Ripple[] = [];
     const sparks: Spark[] = [];
+    const tags: FloatingTag[] = [];
     let phase = 0;
+    let wallImpactFlash = 0;
 
     const getCoords = () => {
       const padX = Math.max(48, width * 0.105);
@@ -183,8 +202,8 @@ export function StealthTunnelCanvas({
       const dpiX = width * 0.36;
       const edgeX = width * 0.65;
       const targetX = width - padX;
-      const topY = height * 0.36;
-      const botY = height * 0.78;
+      const topY = height * 0.34;
+      const botY = height * 0.76;
       return { clientX, dpiX, edgeX, targetX, topY, botY };
     };
 
@@ -195,12 +214,12 @@ export function StealthTunnelCanvas({
       const { clientX, dpiX, edgeX, targetX, topY, botY } = getCoords();
 
       const dist = (x: number, y: number) => Math.hypot(mx - x, my - y);
-      if (dist(clientX, topY) < 30) setHoveredZone('client');
-      else if (Math.abs(mx - dpiX) < 26 && my > topY - 60 && my < topY + 60)
+      if (dist(clientX, topY) < 32) setHoveredZone('client');
+      else if (Math.abs(mx - dpiX) < 28 && my > topY - 62 && my < topY + 62)
         setHoveredZone('dpi');
-      else if (dist(edgeX, topY) < 32) setHoveredZone('edge');
-      else if (dist(targetX, topY) < 30) setHoveredZone('target');
-      else if (dist(targetX, botY) < 30) setHoveredZone('direct');
+      else if (dist(edgeX, topY) < 34) setHoveredZone('edge');
+      else if (dist(targetX, topY) < 32) setHoveredZone('target');
+      else if (dist(targetX, botY) < 32) setHoveredZone('direct');
       else setHoveredZone(null);
     };
 
@@ -212,32 +231,31 @@ export function StealthTunnelCanvas({
       const my = e.clientY - rect.top;
       const { dpiX, edgeX, targetX, topY, botY } = getCoords();
 
-      // Clicking DPI toggles stealth vs blocked demo!
       if (Math.abs(mx - dpiX) < 30 && my > topY - 62 && my < topY + 62) {
         setSimMode((m) => (m === 'stealth' ? 'blocked' : 'stealth'));
         return;
       }
-      // Clicking RU Direct node sends direct burst
       if (Math.hypot(mx - targetX, my - botY) < 34) {
         setTargetId('ru_bank');
+        pulseRippleRef.current = { zone: 'direct' };
         triggerBurst('direct');
         return;
       }
-      // Clicking Edge rotates to next country
-      if (Math.hypot(mx - edgeX, my - topY) < 34) {
+      if (Math.hypot(mx - edgeX, my - topY) < 36) {
         setEgressIdx((i) => (i + 1) % Math.max(1, nodes.length));
         setUserPinned(true);
+        pulseRippleRef.current = { zone: 'edge' };
         triggerBurst('stealth');
         return;
       }
-      // Any other click fires a live trace burst + ripple
+
       triggerBurst(stateRef.current.target.lane);
       ripples.push({
         x: mx,
         y: my,
         r: 4,
-        maxR: 38,
-        alpha: 0.55,
+        maxR: 42,
+        alpha: 0.65,
         color: stateRef.current.simMode === 'stealth' ? '45, 212, 191' : '244, 63, 94',
       });
     };
@@ -246,13 +264,7 @@ export function StealthTunnelCanvas({
     canvas.addEventListener('pointerleave', handlePointerLeave);
     canvas.addEventListener('click', handleClick);
 
-    const roundRectPath = (
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      r: number
-    ) => {
+    const roundRectPath = (x: number, y: number, w: number, h: number, r: number) => {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.lineTo(x + w - r, y);
@@ -277,7 +289,7 @@ export function StealthTunnelCanvas({
       ctx.font = '600 9px "JetBrains Mono", monospace';
       const tw = ctx.measureText(text).width;
       const pw = tw + 14;
-      const ph = 19;
+      const ph = 18;
       roundRectPath(cx - pw / 2, cy - ph / 2, pw, ph, 5);
       ctx.fillStyle = bgColor;
       ctx.fill();
@@ -292,65 +304,175 @@ export function StealthTunnelCanvas({
       ctx.textBaseline = 'alphabetic';
     };
 
-    const drawNode = (
+    // Custom crisp vector glyphs drawn inside each node pod
+    const drawNodeGlyph = (
+      x: number,
+      y: number,
+      kind: 'client' | 'portal' | 'target' | 'bank',
+      color: string,
+      targetIdVal?: TargetId
+    ) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (kind === 'client') {
+        // Sleek mobile/device frame
+        roundRectPath(x - 4.5, y - 7, 9, 14, 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y + 4.2, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 'portal') {
+        // Precision Shield + Lock Core
+        ctx.beginPath();
+        ctx.moveTo(x, y - 7.5);
+        ctx.lineTo(x + 6.2, y - 4.2);
+        ctx.lineTo(x + 5.5, y + 2.2);
+        ctx.quadraticCurveTo(x, y + 7.5, x, y + 7.5);
+        ctx.quadraticCurveTo(x, y + 7.5, x - 5.5, y + 2.2);
+        ctx.lineTo(x - 6.2, y - 4.2);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x, y - 0.5, 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 'target') {
+        if (targetIdVal === 'youtube') {
+          // Crisp Play Triangle
+          ctx.beginPath();
+          ctx.moveTo(x - 3.5, y - 5);
+          ctx.lineTo(x + 5.5, y);
+          ctx.lineTo(x - 3.5, y + 5);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // 4-point Gemini / AI Star Spark
+          ctx.beginPath();
+          ctx.moveTo(x, y - 7.5);
+          ctx.quadraticCurveTo(x + 1.2, y - 1.2, x + 7.5, y);
+          ctx.quadraticCurveTo(x + 1.2, y + 1.2, x, y + 7.5);
+          ctx.quadraticCurveTo(x - 1.2, y + 1.2, x - 7.5, y);
+          ctx.quadraticCurveTo(x - 1.2, y - 1.2, x, y - 7.5);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (kind === 'bank') {
+        // Minimalist Bank Temple / Direct Pillar Icon
+        ctx.beginPath();
+        ctx.moveTo(x - 6.5, y - 2.5);
+        ctx.lineTo(x, y - 6.8);
+        ctx.lineTo(x + 6.5, y - 2.5);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 4.2, y - 1.5);
+        ctx.lineTo(x - 4.2, y + 4.5);
+        ctx.moveTo(x, y - 1.5);
+        ctx.lineTo(x, y + 4.5);
+        ctx.moveTo(x + 4.2, y - 1.5);
+        ctx.lineTo(x + 4.2, y + 4.5);
+        ctx.moveTo(x - 6.5, y + 5.2);
+        ctx.lineTo(x + 6.5, y + 5.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const drawPod = (
       x: number,
       y: number,
       title: string,
       sub: string,
       ringColor: string,
-      dotColor: string,
+      glyphColor: string,
+      kind: 'client' | 'portal' | 'target' | 'bank',
       highlighted: boolean,
-      orbitPhase?: number
+      isPortalCenterpiece = false,
+      targetIdVal?: TargetId
     ) => {
-      // Optional rotating precision shield ring for REALITY Edge
-      if (orbitPhase !== undefined) {
+      // Ambient radial halo
+      const haloR = isPortalCenterpiece ? 40 : highlighted ? 32 : 24;
+      const halo = ctx.createRadialGradient(x, y, 4, x, y, haloR);
+      if (isPortalCenterpiece) {
+        halo.addColorStop(0, ringColor.replace(/[\d.]+\)$/, '0.26)'));
+        halo.addColorStop(1, 'rgba(45, 212, 191, 0)');
+      } else if (highlighted) {
+        halo.addColorStop(0, 'rgba(45, 212, 191, 0.24)');
+        halo.addColorStop(1, 'rgba(45, 212, 191, 0)');
+      } else {
+        halo.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
+        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      }
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dual Counter-Rotating NULLGATE Portal Rings on REALITY Edge
+      if (isPortalCenterpiece) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(orbitPhase);
+        ctx.rotate(phase * 0.55);
         ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.setLineDash([5, 6]);
-        ctx.strokeStyle = highlighted
-          ? 'rgba(45, 212, 191, 0.75)'
-          : 'rgba(45, 212, 191, 0.34)';
-        ctx.lineWidth = 1.2;
+        ctx.arc(0, 0, 27, 0, Math.PI * 2);
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-phase * 0.85);
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0.2, Math.PI * 1.45);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.restore();
       }
 
-      if (highlighted) {
-        const glow = ctx.createRadialGradient(x, y, 6, x, y, 30);
-        glow.addColorStop(0, 'rgba(45, 212, 191, 0.25)');
-        glow.addColorStop(1, 'rgba(45, 212, 191, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(x, y, 30, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Outer disc
+      // Sculpted Pod Disc
+      const r = isPortalCenterpiece ? 18 : 16.5;
+      const fillGrad = ctx.createLinearGradient(x, y - r, x, y + r);
+      fillGrad.addColorStop(0, highlighted ? '#272E3D' : '#202532');
+      fillGrad.addColorStop(1, '#141720');
       ctx.beginPath();
-      ctx.arc(x, y, 17, 0, Math.PI * 2);
-      ctx.fillStyle = highlighted ? '#232834' : '#1B1E26';
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = fillGrad;
       ctx.fill();
       ctx.strokeStyle = ringColor;
-      ctx.lineWidth = highlighted ? 1.8 : 1.4;
+      ctx.lineWidth = highlighted || isPortalCenterpiece ? 1.8 : 1.35;
       ctx.stroke();
 
-      // Inner jewel
-      ctx.beginPath();
-      ctx.arc(x, y, 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = dotColor;
-      ctx.fill();
+      drawNodeGlyph(x, y, kind, glyphColor, targetIdVal);
 
+      // Crisp Non-Overlapping Labels
       ctx.textAlign = 'center';
       ctx.font = '600 10px "JetBrains Mono", monospace';
       ctx.fillStyle = '#F3F4F6';
-      ctx.fillText(title, x, y + 33);
+      ctx.fillText(title, x, y + (isPortalCenterpiece ? 38 : 33));
 
       ctx.font = '500 9px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#9298A8';
-      ctx.fillText(sub, x, y + 46);
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillText(sub, x, y + (isPortalCenterpiece ? 51 : 45));
+    };
+
+    // Smooth curved point along upper stealth fiber strand (-1, 0, +1)
+    const stealthFiberPoint = (
+      x0: number,
+      x1: number,
+      yBase: number,
+      t: number,
+      strand: -1 | 0 | 1
+    ) => {
+      const x = x0 + t * (x1 - x0);
+      const bow = strand * Math.sin(t * Math.PI) * 14;
+      return { x, y: yBase + bow };
     };
 
     const draw = () => {
@@ -364,10 +486,12 @@ export function StealthTunnelCanvas({
       // Drain queued user bursts
       while (burstQueueRef.current.length > 0) {
         const lane = burstQueueRef.current.shift()!;
+        const strand = ([-1, 0, 1] as const)[Math.floor(Math.random() * 3)];
         packets.push({
           t: 0.01,
-          speed: lane === 'stealth' ? 0.0072 : 0.0062,
+          speed: lane === 'stealth' ? 0.0074 : 0.0066,
           lane,
+          strand,
           burst: true,
         });
       }
@@ -381,117 +505,154 @@ export function StealthTunnelCanvas({
           x: rx,
           y: ry,
           r: 14,
-          maxR: 42,
-          alpha: 0.6,
+          maxR: 48,
+          alpha: 0.7,
           color: z === 'dpi' && !isStealth ? '244, 63, 94' : '45, 212, 191',
         });
       }
 
-      // Subtle architectural radar rings behind REALITY Edge
-      const stageGlow = ctx.createRadialGradient(
-        edgeX,
-        topY,
-        6,
-        edgeX,
-        topY,
-        width * 0.4
-      );
+      // Subtle atmospheric illumination behind the REALITY Portal Ring
+      const stageGlow = ctx.createRadialGradient(edgeX, topY, 8, edgeX, topY, width * 0.44);
       stageGlow.addColorStop(
         0,
-        isStealth ? 'rgba(45, 212, 191, 0.11)' : 'rgba(244, 63, 94, 0.08)'
+        isStealth ? 'rgba(45, 212, 191, 0.14)' : 'rgba(244, 63, 94, 0.10)'
       );
-      stageGlow.addColorStop(1, 'rgba(20, 22, 28, 0)');
+      stageGlow.addColorStop(0.55, isStealth ? 'rgba(14, 78, 110, 0.06)' : 'rgba(244, 63, 94, 0.03)');
+      stageGlow.addColorStop(1, 'rgba(18, 20, 26, 0)');
       ctx.fillStyle = stageGlow;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle coordinate ticks along top edge
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      for (let x = 24; x < width - 20; x += 28) {
-        ctx.fillRect(x, 8, 1, x % 112 === 24 ? 6 : 3);
+      // Subtle Radar Horizon Arcs inside the viewport
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.lineWidth = 1;
+      for (const rad of [62, 108, 158]) {
+        ctx.beginPath();
+        ctx.arc(edgeX, topY, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Precision ruler ticks along top
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      for (let x = 20; x < width - 16; x += 24) {
+        ctx.fillRect(x, 7, 1, x % 96 === 20 ? 6 : 3);
       }
 
-      // Top encrypted rail — subtle dual-lane conduit
-      const beamGrad = ctx.createLinearGradient(clientX, topY, targetX, topY);
-      if (isStealth) {
-        beamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
-        beamGrad.addColorStop(0.5, 'rgba(45, 212, 191, 0.65)');
-        beamGrad.addColorStop(1, 'rgba(16, 185, 129, 0.55)');
-      } else {
-        beamGrad.addColorStop(0, 'rgba(244, 63, 94, 0.45)');
-        beamGrad.addColorStop(0.32, 'rgba(244, 63, 94, 0.55)');
-        beamGrad.addColorStop(0.36, 'rgba(255, 255, 255, 0.08)');
-        beamGrad.addColorStop(1, 'rgba(255, 255, 255, 0.06)');
+      // 1. MULTI-STRAND OPTICAL FIBER CONDUIT (Client -> REALITY -> Target)
+      const fiberStart = clientX + 18;
+      const fiberEnd = targetX - 18;
+      const strands: (-1 | 0 | 1)[] = [-1, 0, 1];
+
+      for (const strand of strands) {
+        ctx.beginPath();
+        for (let s = 0; s <= 32; s++) {
+          const t = s / 32;
+          const pt = stealthFiberPoint(fiberStart, fiberEnd, topY, t, strand);
+          if (s === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+
+        const grad = ctx.createLinearGradient(fiberStart, topY, fiberEnd, topY);
+        if (isStealth) {
+          const alphaScale = strand === 0 ? 1 : 0.42;
+          grad.addColorStop(0, `rgba(226, 232, 240, ${(0.24 * alphaScale).toFixed(2)})`);
+          grad.addColorStop(0.5, `rgba(45, 212, 191, ${(0.68 * alphaScale).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(16, 185, 129, ${(0.58 * alphaScale).toFixed(2)})`);
+        } else {
+          const alphaScale = strand === 0 ? 1 : 0.35;
+          grad.addColorStop(0, `rgba(244, 63, 94, ${(0.55 * alphaScale).toFixed(2)})`);
+          grad.addColorStop(0.32, `rgba(244, 63, 94, ${(0.65 * alphaScale).toFixed(2)})`);
+          grad.addColorStop(0.38, 'rgba(255, 255, 255, 0.06)');
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0.04)');
+        }
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = strand === 0 ? (isDirectFocus ? 1.3 : 1.9) : 1;
+        ctx.stroke();
       }
 
+      // 2. LOWER DIRECT SPLIT-TUNNEL BYPASS HIGHWAY (Clean S-Curve underneath DPI)
       ctx.beginPath();
-      ctx.moveTo(clientX, topY);
-      ctx.lineTo(targetX, topY);
-      ctx.strokeStyle = beamGrad;
-      ctx.lineWidth = isDirectFocus ? 1.2 : 1.75;
-      ctx.stroke();
-
-      // Lower direct split-tunnel bezier curve
-      ctx.beginPath();
-      ctx.moveTo(clientX + 12, topY + 12);
+      ctx.moveTo(clientX + 12, topY + 14);
       ctx.bezierCurveTo(
         clientX + width * 0.14,
         botY,
-        clientX + width * 0.26,
+        clientX + width * 0.28,
         botY,
-        targetX - 16,
+        targetX - 18,
         botY
       );
-      ctx.strokeStyle = isDirectFocus
-        ? 'rgba(45, 212, 191, 0.62)'
-        : 'rgba(255, 255, 255, 0.18)';
-      ctx.lineWidth = isDirectFocus ? 1.9 : 1.3;
+      const dirGrad = ctx.createLinearGradient(clientX, topY, targetX, botY);
+      dirGrad.addColorStop(0, isDirectFocus ? 'rgba(45, 212, 191, 0.45)' : 'rgba(255,255,255,0.16)');
+      dirGrad.addColorStop(1, isDirectFocus ? 'rgba(16, 185, 129, 0.78)' : 'rgba(148,163,184,0.28)');
+      ctx.strokeStyle = dirGrad;
+      ctx.lineWidth = isDirectFocus ? 2.1 : 1.35;
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.font = '500 9px "JetBrains Mono", monospace';
       ctx.fillStyle = isDirectFocus ? '#5EEAD4' : '#858B9B';
-      ctx.fillText('DIRECT SPLIT-TUNNEL  ·  *.RU / SBER / OZON', width * 0.49, botY - 10);
+      ctx.fillText('DIRECT BYPASS  ·  *.RU / SBER / OZON', width * 0.49, botY - 10);
 
-      // TSPU / DPI Laser Barrier
-      const wallTop = topY - 46;
-      const wallBot = topY + 46;
+      // 3. TRANSLUCENT VERTICAL TSPU / DPI PRISM GATE
+      const wallTop = topY - 48;
+      const wallBot = topY + 48;
+      const prismW = isStealth ? 16 : 22;
+      const wallShake = !isStealth && wallImpactFlash > 0 ? Math.sin(phase * 18) * 1.5 : 0;
+      const wx = dpiX + wallShake;
+
+      // Glowing prism body
+      const prismGrad = ctx.createLinearGradient(wx - prismW / 2, wallTop, wx + prismW / 2, wallTop);
+      prismGrad.addColorStop(0, 'rgba(244, 63, 94, 0)');
+      prismGrad.addColorStop(
+        0.5,
+        isStealth
+          ? 'rgba(244, 63, 94, 0.14)'
+          : `rgba(244, 63, 94, ${(0.24 + wallImpactFlash * 0.24).toFixed(2)})`
+      );
+      prismGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+      ctx.fillStyle = prismGrad;
+      ctx.fillRect(wx - prismW / 2, wallTop, prismW, wallBot - wallTop);
+
+      // Core vertical DPI laser beam
       ctx.save();
       ctx.setLineDash(isStealth ? [4, 4] : []);
-      ctx.strokeStyle = isStealth
-        ? 'rgba(244, 63, 94, 0.52)'
-        : 'rgba(244, 63, 94, 0.92)';
-      ctx.lineWidth = isStealth ? 1.3 : 2.2;
+      ctx.strokeStyle = isStealth ? 'rgba(244, 63, 94, 0.62)' : 'rgba(251, 113, 133, 0.95)';
+      ctx.lineWidth = isStealth ? 1.4 : 2.3;
       ctx.beginPath();
-      ctx.moveTo(dpiX, wallTop);
-      ctx.lineTo(dpiX, wallBot);
+      ctx.moveTo(wx, wallTop);
+      ctx.lineTo(wx, wallBot);
       ctx.stroke();
       ctx.restore();
 
-      const scanY = wallTop + ((Math.sin(phase) + 1) / 2) * (wallBot - wallTop);
+      // Sweeping optical DPI scanner bead
+      const scanY = wallTop + ((Math.sin(phase * 1.15) + 1) / 2) * (wallBot - wallTop);
       ctx.beginPath();
-      ctx.arc(dpiX, scanY, isStealth ? 2.8 : 4, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.95)';
+      ctx.arc(wx, scanY, isStealth ? 3 : 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#FB7185';
       ctx.fill();
 
+      if (wallImpactFlash > 0) wallImpactFlash = Math.max(0, wallImpactFlash - 0.05);
+
       drawPill(
-        dpiX,
+        wx,
         wallTop - 15,
-        isStealth ? 'TSPU / DPI' : 'TSPU · BLOCKING',
-        isStealth ? 'rgba(244, 63, 94, 0.35)' : 'rgba(244, 63, 94, 0.7)',
-        'rgba(34, 21, 27, 0.95)',
+        isStealth ? 'TSPU / DPI PRISM' : 'TSPU · BLOCKING',
+        isStealth ? 'rgba(244, 63, 94, 0.38)' : 'rgba(244, 63, 94, 0.78)',
+        'rgba(32, 18, 25, 0.95)',
         '#FDA4AF'
       );
       drawPill(
-        dpiX,
+        wx,
         wallBot + 15,
         isStealth ? '10–20B FRAGMENT' : 'TCP RST · DROPPED',
-        isStealth ? 'rgba(45, 212, 191, 0.28)' : 'rgba(244, 63, 94, 0.4)',
-        '#1A1D25',
+        isStealth ? 'rgba(45, 212, 191, 0.34)' : 'rgba(244, 63, 94, 0.48)',
+        '#171B24',
         isStealth ? '#5EEAD4' : '#FDA4AF'
       );
 
-      // Update & draw packets
-      const dpiRatio = (dpiX - (clientX + 18)) / (targetX - clientX - 36);
+      // 4. ANIMATE BIDIRECTIONAL + FRAGMENTING PACKETS
+      const dpiRatio = (dpiX - fiberStart) / (fiberEnd - fiberStart);
 
       for (let i = packets.length - 1; i >= 0; i--) {
         const p = packets[i];
@@ -500,26 +661,37 @@ export function StealthTunnelCanvas({
         }
 
         if (p.lane === 'stealth') {
-          // In BLOCKED mode, packets collide with DPI wall and shatter into red sparks
-          if (!isStealth && p.t >= dpiRatio - 0.015) {
+          // Collision against DPI Prism in NO STEALTH mode
+          if (!isStealth && p.t >= dpiRatio - 0.02) {
             if (!reducedMotion) {
-              for (let s = 0; s < 5; s++) {
+              wallImpactFlash = 1;
+              for (let s = 0; s < 6; s++) {
                 sparks.push({
-                  x: dpiX - 2,
-                  y: topY + (Math.random() - 0.5) * 6,
-                  vx: -(1.1 + Math.random() * 1.9),
-                  vy: (Math.random() - 0.5) * 2.4,
+                  x: dpiX - 3,
+                  y: topY + (Math.random() - 0.5) * 10,
+                  vx: -(1.2 + Math.random() * 2.2),
+                  vy: (Math.random() - 0.5) * 2.8,
                   life: 1,
                 });
               }
               ripples.push({
                 x: dpiX,
                 y: topY,
-                r: 3,
-                maxR: 22,
-                alpha: 0.55,
+                r: 4,
+                maxR: 26,
+                alpha: 0.65,
                 color: '244, 63, 94',
               });
+              if (tags.length < 4) {
+                tags.push({
+                  x: dpiX - 18,
+                  y: topY - 12,
+                  vy: -0.55,
+                  text: Math.random() > 0.5 ? 'RST' : 'DROP',
+                  life: 1,
+                  color: '#FDA4AF',
+                });
+              }
             }
             if (p.burst) {
               packets.splice(i, 1);
@@ -531,89 +703,129 @@ export function StealthTunnelCanvas({
 
           if (p.t > 1) {
             if (p.burst) {
+              ripples.push({
+                x: targetX,
+                y: topY,
+                r: 14,
+                maxR: 34,
+                alpha: 0.55,
+                color: '16, 185, 129',
+              });
               packets.splice(i, 1);
               continue;
             }
             p.t = 0;
           }
 
-          const x = clientX + 18 + p.t * (targetX - clientX - 36);
-          const nearDpi = isStealth && Math.abs(x - dpiX) < width * 0.135;
+          const pt = stealthFiberPoint(fiberStart, fiberEnd, topY, p.t, p.strand);
+          const distToDpi = Math.abs(pt.x - dpiX);
+          const nearDpi = isStealth && distToDpi < width * 0.14;
 
           if (nearDpi) {
-            // 3 micro-fragments smoothly spreading across the DPI scanner
-            const spread = 1 - Math.abs(x - dpiX) / (width * 0.135);
-            for (let k = -1; k <= 1; k++) {
-              const fx = x + k * (5 + spread * 4);
-              const fy = topY + k * (4 + spread * 5.5);
-              ctx.fillStyle = p.burst ? '#F3F4F6' : '#2DD4BF';
-              roundRectPath(fx - 3.5, fy - 1.6, 7, 3.2, 1.2);
+            // Shatter dynamically into 4 staggered micro-fragments weaving past DPI!
+            const intensity = 1 - distToDpi / (width * 0.14);
+            for (let k = -1.5; k <= 1.5; k += 1) {
+              const fx = pt.x + k * (4.5 + intensity * 4.5);
+              const fy = pt.y + k * (3.5 + intensity * 6.5);
+              ctx.fillStyle = p.burst ? '#FFFFFF' : '#2DD4BF';
+              roundRectPath(fx - 3.6, fy - 1.6, 7.2, 3.2, 1.3);
               ctx.fill();
             }
           } else {
-            const color = isStealth ? '#2DD4BF' : '#FB7185';
-            const tail = p.burst ? 28 : 20;
-            const grad = ctx.createLinearGradient(x - tail, topY, x + 4, topY);
+            const tailPt = stealthFiberPoint(
+              fiberStart,
+              fiberEnd,
+              topY,
+              Math.max(0, p.t - (p.burst ? 0.08 : 0.055)),
+              p.strand
+            );
+            const grad = ctx.createLinearGradient(tailPt.x, tailPt.y, pt.x, pt.y);
             grad.addColorStop(
               0,
               isStealth ? 'rgba(45, 212, 191, 0)' : 'rgba(251, 113, 133, 0)'
             );
-            grad.addColorStop(1, color);
+            grad.addColorStop(1, isStealth ? '#2DD4BF' : '#FB7185');
             ctx.strokeStyle = grad;
             ctx.lineWidth = p.burst ? 2.8 : 2.1;
             ctx.beginPath();
-            ctx.moveTo(x - tail, topY);
-            ctx.lineTo(x + 2, topY);
+            ctx.moveTo(tailPt.x, tailPt.y);
+            ctx.lineTo(pt.x, pt.y);
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.arc(x + 2, topY, p.burst ? 3.2 : 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#F3F4F6';
+            ctx.arc(pt.x, pt.y, p.burst ? 3.2 : 2.4, 0, Math.PI * 2);
+            ctx.fillStyle = '#F8FAFC';
             ctx.fill();
           }
+        } else if (p.lane === 'return') {
+          if (!isStealth) continue;
+          if (p.t > 1) p.t = 0;
+          const rt = 1 - p.t;
+          const pt = stealthFiberPoint(fiberStart, fiberEnd, topY, rt, p.strand);
+          const tailPt = stealthFiberPoint(
+            fiberStart,
+            fiberEnd,
+            topY,
+            Math.min(1, rt + 0.045),
+            p.strand
+          );
+          const rGrad = ctx.createLinearGradient(tailPt.x, tailPt.y, pt.x, pt.y);
+          rGrad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+          rGrad.addColorStop(1, 'rgba(52, 211, 153, 0.72)');
+          ctx.strokeStyle = rGrad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(tailPt.x, tailPt.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = '#6EE7B7';
+          ctx.fill();
         } else {
           if (p.t > 1) {
             if (p.burst) {
+              ripples.push({
+                x: targetX,
+                y: botY,
+                r: 14,
+                maxR: 34,
+                alpha: 0.55,
+                color: '45, 212, 191',
+              });
               packets.splice(i, 1);
               continue;
             }
             p.t = 0;
           }
-
           const t = p.t;
           const x0 = clientX + 12;
-          const y0 = topY + 12;
+          const y0 = topY + 14;
           const x1 = clientX + width * 0.14;
           const y1 = botY;
-          const x2 = clientX + width * 0.26;
+          const x2 = clientX + width * 0.28;
           const y2 = botY;
-          const x3 = targetX - 16;
+          const x3 = targetX - 18;
           const y3 = botY;
           const mt = 1 - t;
           const x =
-            mt * mt * mt * x0 +
-            3 * mt * mt * t * x1 +
-            3 * mt * t * t * x2 +
-            t * t * t * x3;
+            mt * mt * mt * x0 + 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t * x3;
           const y =
-            mt * mt * mt * y0 +
-            3 * mt * mt * t * y1 +
-            3 * mt * t * t * y2 +
-            t * t * t * y3;
+            mt * mt * mt * y0 + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t * y3;
 
           ctx.beginPath();
-          ctx.arc(x, y, p.burst || isDirectFocus ? 3.2 : 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = isDirectFocus || p.burst ? '#2DD4BF' : '#D1D5DF';
+          ctx.arc(x, y, p.burst || isDirectFocus ? 3.2 : 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = isDirectFocus || p.burst ? '#2DD4BF' : '#CBD5E1';
           ctx.fill();
         }
       }
 
-      // Update & draw red DPI block sparks
+      // Update & draw sparks
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.x += s.vx;
         s.y += s.vy;
-        s.life -= 0.045;
+        s.life -= 0.042;
         if (s.life <= 0) {
           sparks.splice(i, 1);
           continue;
@@ -624,10 +836,25 @@ export function StealthTunnelCanvas({
         ctx.fill();
       }
 
-      // Update & draw pulse ripples
+      // Update & draw floating micro-tags (RST / DROP)
+      ctx.font = '700 8px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let i = tags.length - 1; i >= 0; i--) {
+        const tg = tags[i];
+        tg.y += tg.vy;
+        tg.life -= 0.025;
+        if (tg.life <= 0) {
+          tags.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(253, 164, 175, ${tg.life.toFixed(2)})`;
+        ctx.fillText(tg.text, tg.x, tg.y);
+      }
+
+      // Update & draw ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.r += 1.25;
+        rp.r += 1.3;
         rp.alpha -= 0.022;
         if (rp.alpha <= 0 || rp.r >= rp.maxR) {
           ripples.splice(i, 1);
@@ -640,49 +867,55 @@ export function StealthTunnelCanvas({
         ctx.stroke();
       }
 
-      // Draw the 4 intelligent nodes
+      // 5. DRAW THE 4 HIGH-CRAFT VECTOR PODS
       const displayPing = st.ping >= 10 ? `${st.ping}ms` : `${st.count} nodes`;
 
-      drawNode(
+      drawPod(
         clientX,
         topY,
         'CLIENT',
         'Happ · Xray',
-        st.hoveredZone === 'client' ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.24)',
-        '#E5E7EB',
+        st.hoveredZone === 'client' ? 'rgba(255,255,255,0.68)' : 'rgba(226,232,240,0.3)',
+        '#F1F5F9',
+        'client',
         st.hoveredZone === 'client'
       );
 
-      drawNode(
+      drawPod(
         edgeX,
         topY,
         `REALITY · ${st.cc}`,
-        isStealth ? `TLS 1.3 · ${displayPing}` : 'UNREACHABLE',
-        isStealth ? 'rgba(45, 212, 191, 0.72)' : 'rgba(255, 255, 255, 0.14)',
+        isStealth ? `Mask: ${st.sni} · ${displayPing}` : 'UNREACHABLE',
+        isStealth ? 'rgba(45, 212, 191, 0.78)' : 'rgba(148, 163, 184, 0.22)',
         isStealth ? '#2DD4BF' : '#64748B',
+        'portal',
         st.hoveredZone === 'edge',
-        isStealth ? phase * 0.45 : undefined
+        isStealth
       );
 
-      drawNode(
+      drawPod(
         targetX,
         topY,
         st.target.lane === 'stealth' ? st.target.label.toUpperCase() : 'GEMINI AI',
         isStealth ? 'HTTP 200 OK' : 'TIMED OUT',
-        isStealth ? 'rgba(16, 185, 129, 0.65)' : 'rgba(244, 63, 94, 0.45)',
-        isStealth ? '#10B981' : '#FB7185',
-        st.hoveredZone === 'target'
+        isStealth ? 'rgba(16, 185, 129, 0.7)' : 'rgba(244, 63, 94, 0.55)',
+        isStealth ? '#34D399' : '#FB7185',
+        'target',
+        st.hoveredZone === 'target',
+        false,
+        st.target.id
       );
 
-      drawNode(
+      drawPod(
         targetX,
         botY,
         'RU DIRECT',
         'Banks · 8ms',
         isDirectFocus || st.hoveredZone === 'direct'
-          ? 'rgba(45, 212, 191, 0.7)'
-          : 'rgba(255,255,255,0.18)',
-        isDirectFocus ? '#2DD4BF' : '#A1A6B3',
+          ? 'rgba(45, 212, 191, 0.75)'
+          : 'rgba(148, 163, 184, 0.26)',
+        isDirectFocus ? '#2DD4BF' : '#CBD5E1',
+        'bank',
         isDirectFocus || st.hoveredZone === 'direct'
       );
 
@@ -713,15 +946,15 @@ export function StealthTunnelCanvas({
 
   const hoverHint =
     hoveredZone === 'dpi'
-      ? 'Click TSPU/DPI wall to simulate Stealth Bypass vs DPI Block'
+      ? 'Click TSPU/DPI Prism to compare NULLGATE Stealth vs Blocked DPI'
       : hoveredZone === 'edge'
-        ? `${currentNode.name} (${currentNode.count} verified nodes) · Click to switch exit`
+        ? `${currentNode.name} (${currentNode.count} verified) · SNI Mask: ${currentSni} · Click to switch`
         : hoveredZone === 'client'
-          ? 'Happ Client · Xray-core v25 + Finalmask TCP Fragmentation'
+          ? 'Happ Client · Xray-core v26 + Finalmask 10–20B Fragmentation'
           : hoveredZone === 'target'
-            ? `${currentTarget.host} · Verified HTTP 200 OK via real tunnel`
+            ? `${currentTarget.host} · Verified HTTP 200 OK via live Xray tunnel`
             : hoveredZone === 'direct'
-              ? 'Zero-latency native routing for Sber, T-Bank, VTB, Ozon, Gosuslugi'
+              ? 'Native zero-latency bypass for Sber, T-Bank, VTB, Ozon, Gosuslugi'
               : simMode === 'stealth'
                 ? currentTarget.lane === 'direct'
                   ? `DIRECT → ${currentTarget.host} · 8ms · Zero VPN overhead`
@@ -733,11 +966,11 @@ export function StealthTunnelCanvas({
       {/* Crisp subtle top specular edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2DD4BF]/35 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2DD4BF]/50 to-transparent"
       />
 
       {/* Interactive Mode Switcher Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#1B1E25] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#191D26]/95 px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 rounded-full ${
@@ -750,7 +983,7 @@ export function StealthTunnelCanvas({
         </div>
 
         {/* Interactive Stealth vs Blocked Simulator Toggle */}
-        <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#12141A] p-0.5 font-mono-tech text-[10px]">
+        <div className="inline-flex rounded-lg border border-white/[0.09] bg-[#10131B] p-0.5 font-mono-tech text-[10px]">
           <button
             type="button"
             onClick={() => {
@@ -760,7 +993,7 @@ export function StealthTunnelCanvas({
             }}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 font-medium transition ${
               simMode === 'stealth'
-                ? 'bg-[#2DD4BF]/15 text-[#5EEAD4] ring-1 ring-[#2DD4BF]/30'
+                ? 'bg-[#2DD4BF]/15 text-[#5EEAD4] ring-1 ring-[#2DD4BF]/35'
                 : 'text-[#8C92A4] hover:text-white'
             }`}
           >
@@ -776,7 +1009,7 @@ export function StealthTunnelCanvas({
             }}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 font-medium transition ${
               simMode === 'blocked'
-                ? 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/35'
+                ? 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/40'
                 : 'text-[#8C92A4] hover:text-white'
             }`}
           >
@@ -787,7 +1020,7 @@ export function StealthTunnelCanvas({
       </div>
 
       {/* Interactive Target Route Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#161820] px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#141821]/95 px-4 py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {TARGETS.map((tgt) => {
             const active = tgt.id === targetId;
@@ -807,7 +1040,7 @@ export function StealthTunnelCanvas({
                 }}
                 className={`font-mono-tech inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition ${
                   active
-                    ? 'border-[#2DD4BF]/40 bg-[#2DD4BF]/12 text-white'
+                    ? 'border-[#2DD4BF]/45 bg-[#2DD4BF]/12 text-white'
                     : 'border-white/[0.07] bg-white/[0.02] text-[#9298A8] hover:border-white/15 hover:text-white'
                 }`}
               >
@@ -828,30 +1061,66 @@ export function StealthTunnelCanvas({
         </span>
       </div>
 
-      {/* Interactive Canvas Viewport */}
+      {/* Unobstructed Interactive Canvas Viewport (ZERO overlapping bottom bar!) */}
       <div
         ref={wrapRef}
-        className="dot-matrix relative h-[265px] w-full cursor-pointer bg-[#12141A] sm:h-[295px]"
+        className="dot-matrix relative h-[275px] w-full cursor-pointer bg-[#10141D] sm:h-[295px]"
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
 
-        {/* Live Intelligent Telemetry Readout Strip */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-[#161922]/95 px-3 py-1.5 font-mono-tech text-[10px]">
+      {/* Dedicated Live Packet Telemetry + Oscilloscope Bar (Cleanly BELOW canvas) */}
+      <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] bg-[#141822] px-3.5 py-2 font-mono-tech text-[10px]">
+        <div className="flex min-w-0 items-center gap-2">
+          <Activity
+            className={`h-3.5 w-3.5 shrink-0 ${
+              simMode === 'stealth' ? 'text-[#2DD4BF]' : 'text-rose-400'
+            }`}
+          />
           <span
             className={`truncate ${
-              simMode === 'blocked' && !hoveredZone
-                ? 'text-rose-300'
-                : 'text-[#C5CAD6]'
+              simMode === 'blocked' && !hoveredZone ? 'text-rose-300' : 'text-[#CBD5E1]'
             }`}
           >
             {hoverHint}
           </span>
-          <span className="shrink-0 text-[9px] text-[#6E7382]">CLICK TO TRACE</span>
+        </div>
+
+        {/* Mini Live SVG Signal Oscilloscope */}
+        <div className="hidden shrink-0 items-center gap-2 sm:flex">
+          <svg width="56" height="16" viewBox="0 0 56 16" fill="none" aria-hidden="true">
+            {simMode === 'stealth' ? (
+              <path
+                d="M1 9 L8 9 L12 4 L16 12 L20 7 L25 9 L31 9 L35 3 L39 13 L43 8 L48 9 L55 9"
+                stroke="#2DD4BF"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="oscilloscope-pulse"
+              />
+            ) : (
+              <path
+                d="M1 8 L22 8 L25 3 L28 13 L31 8 L55 8"
+                stroke="#FB7185"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="2 2"
+              />
+            )}
+          </svg>
+          <span
+            className={`text-[9px] font-semibold ${
+              simMode === 'stealth' ? 'text-[#5EEAD4]' : 'text-rose-300'
+            }`}
+          >
+            {simMode === 'stealth' ? 'ENCRYPTED' : 'DROPPED'}
+          </span>
         </div>
       </div>
 
       {/* Interactive Country Exit Selector (Real SVG Flags) */}
-      <div className="border-t border-white/[0.08] bg-[#16181F] px-3.5 py-2.5">
+      <div className="border-t border-white/[0.08] bg-[#151923] px-3.5 py-2.5">
         <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
           {nodes.map((node, idx) => {
             const isSelected = idx === activeIndex;
@@ -867,7 +1136,7 @@ export function StealthTunnelCanvas({
                 }}
                 className={`font-mono-tech inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[10px] font-medium transition ${
                   isSelected
-                    ? 'border-[#2DD4BF]/40 bg-[#2DD4BF]/10 text-white'
+                    ? 'border-[#2DD4BF]/45 bg-[#2DD4BF]/12 text-white'
                     : 'border-white/[0.07] bg-white/[0.02] text-[#A1A6B3] hover:border-white/15 hover:text-white'
                 }`}
               >
@@ -888,7 +1157,7 @@ export function StealthTunnelCanvas({
       </div>
 
       {/* Bottom Precision Telemetry Strip */}
-      <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-[#1B1E25] font-mono-tech text-[10px]">
+      <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-[#191D26] font-mono-tech text-[10px]">
         <div className="px-3.5 py-2.5">
           <div className="text-[#7E8494]">PROTOCOL</div>
           <div className="mt-0.5 font-semibold text-[#F3F4F6]">VLESS REALITY</div>
@@ -896,13 +1165,13 @@ export function StealthTunnelCanvas({
         <div className="px-3.5 py-2.5">
           <div className="text-[#7E8494]">ACTIVE POOL</div>
           <div className="mt-0.5 font-semibold text-[#F3F4F6]">
-            {activeServers > 0 ? `${activeServers} verified` : '350+ nodes'}
+            {activeServers > 0 ? `${activeServers} verified` : '170+ nodes'}
           </div>
         </div>
         <div className="px-3.5 py-2.5">
           <div className="text-[#7E8494]">AVG RU PING</div>
           <div className="mt-0.5 font-semibold text-[#2DD4BF]">
-            {avgPing ? `${avgPing} ms` : '~75 ms'}
+            {avgPing ? `${avgPing} ms` : '~70 ms'}
           </div>
         </div>
       </div>
