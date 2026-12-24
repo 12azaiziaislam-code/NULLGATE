@@ -1,25 +1,38 @@
 {
-  "started_at": 1798125532,
-  "finished_at": 1798125553,
-  "duration_seconds": 21,
-  "trigger": "local",
-  "status": "no_servers_verified",
-  "sync_status": "skipped_flag",
+  "started_at": 1798140400,
+  "finished_at": 1798140572,
+  "duration_seconds": 172,
+  "trigger": "admin_manual_scan",
+  "status": "ok",
+  "sync_status": "synced_http_200",
   "stats": {
     "sources_total": 10,
     "sources_ok": 6,
-    "raw_vless_links": 4371,
-    "unique_candidates": 1455,
-    "tested": 40,
-    "gemini_verified": 0,
-    "ru_checked": 0,
-    "ru_verified": 0,
-    "active": 0
+    "raw_vless_links": 4422,
+    "unique_candidates": 1453,
+    "tested": 222,
+    "gemini_verified": 56,
+    "ru_checked": 35,
+    "ru_verified": 25,
+    "active": 25
   },
-  "ru_nodes_used": [],
+  "ru_nodes_used": [
+    "ru1.node.check-host.net",
+    "ru2.node.check-host.net",
+    "ru3.node.check-host.net",
+    "ru4.node.check-host.net"
+  ],
   "failure_breakdown": {
-    "gemini_timeout": 39,
-    "gemini_error:ClientOSError": 1
+    "gemini_timeout": 73,
+    "gemini_error:ClientOSError": 44,
+    "gemini_error:TooManyRedirects": 33,
+    "gemini_http_403": 4,
+    "gemini_latency_too_high:2616ms": 1,
+    "gemini_latency_too_high:2316ms": 1,
+    "gemini_latency_too_high:2669ms": 1,
+    "gemini_latency_too_high:4178ms": 1,
+    "gemini_latency_too_high:1837ms": 1,
+    "gemini_latency_too_high:2027ms": 1
   },
   "sources": [
     {
@@ -28,9 +41,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 30,
-      "parsed": 30,
-      "added": 5
+      "raw_vless": 45,
+      "parsed": 45,
+      "added": 7
     },
     {
       "id": "igareck-ru-white-cidr",
@@ -38,8 +51,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 30,
-      "parsed": 30,
+      "raw_vless": 45,
+      "parsed": 45,
       "added": 0
     },
     {
@@ -66,9 +79,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 272,
-      "parsed": 235,
-      "added": 201
+      "raw_vless": 290,
+      "parsed": 236,
+      "added": 195
     },
     {
       "id": "sakha1370-openray-valid",
@@ -77,7 +90,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 3920,
-      "parsed": 1815,
+      "parsed": 1796,
       "added": 1200
     },
     {
@@ -95,9 +108,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 19,
-      "parsed": 18,
-      "added": 1
+      "raw_vless": 22,
+      "parsed": 20,
+      "added": 2
     },
     {
       "id": "matinghanbari-filtered-vless",
@@ -107,7 +120,7 @@
       "error": null,
       "raw_vless": 100,
       "parsed": 77,
-      "added": 48
+      "added": 49
     },
     {
       "id": "solispirit-vless-sub1",
@@ -119,5 +132,331 @@
       "added": 0
     }
   ],
-  "servers": []
+  "servers": [
+    {
+      "remark": "🇺🇸 United States",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 196,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #2",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 224,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇺🇸 United States #3",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 231,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #4",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 233,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇨🇦 Canada",
+      "country_code": "CA",
+      "country_name": "Canada",
+      "flag": "🇨🇦",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 252,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #5",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 253,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 3,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇺🇸 United States #6",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 258,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #7",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 267,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #8",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 276,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #9",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 277,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #10",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 280,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #11",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 283,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #12",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 292,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #13",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 306,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇨🇦 Canada #2",
+      "country_code": "CA",
+      "country_name": "Canada",
+      "flag": "🇨🇦",
+      "protocol": "VLESS / WS / TLS",
+      "ping_ms": 318,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇺🇸 United States #14",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 320,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇨🇦 Canada #3",
+      "country_code": "CA",
+      "country_name": "Canada",
+      "flag": "🇨🇦",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 323,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #15",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 338,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #16",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 341,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇺🇸 United States #17",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 367,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 3,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #18",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 373,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇺🇸 United States #19",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / XHTTP / TLS",
+      "ping_ms": 407,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇺🇸 United States #20",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / WS / TLS",
+      "ping_ms": 414,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 3,
+      "ru_nodes_total": 4,
+      "source_name": "AviaMasters RU Verified"
+    },
+    {
+      "remark": "🇺🇸 United States #21",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 431,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    },
+    {
+      "remark": "🇺🇸 United States #22",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 451,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 4,
+      "source_name": "OpenRay Valid Proxies"
+    }
+  ]
 }
