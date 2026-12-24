@@ -1,0 +1,37 @@
+# Environment & Secrets (NEVER COMMIT)
+.env
+.env.local
+.env.*.local
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+
+# Node / Build
+node_modules/
+dist/
+.wrangler/
+npm-debug.log*
+
+# Python / Engine
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+engine/xray
+engine/xray.exe
+engine/geoip.dat
+engine/geosite.dat
+
+# Local Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local Workspace / OS Artifacts
+admine info/
+nullgate-pwa-icons.zip
+.DS_Store
+Thumbs.db
+*.log

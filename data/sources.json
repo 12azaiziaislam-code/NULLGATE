@@ -1,0 +1,92 @@
+[
+  {
+    "id": "igareck-ru-mobile-whitelist",
+    "name": "Igareck RU Mobile Whitelist",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "Curated VLESS REALITY configs optimized for Russian mobile carriers and TSPU whitelists."
+  },
+  {
+    "id": "igareck-ru-white-cidr",
+    "name": "Igareck RU White CIDR All",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/WHITE-CIDR-RU-all.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 2,
+    "notes": "Broad Russia-friendly CIDR whitelist pool bypassing TSPU/DPI filtering."
+  },
+  {
+    "id": "kort0881-ru-clean-vless",
+    "name": "Kort0881 RU Clean VLESS",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/githubmirror/clean/vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 3,
+    "notes": "Clean, deduplicated VLESS configurations maintained for Russian ISP access."
+  },
+  {
+    "id": "kort0881-ru-sni-vless",
+    "name": "Kort0881 RU SNI VLESS",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/githubmirror/ru-sni/vless_ru.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "VLESS REALITY configs utilizing RU-compatible SNI camouflage targets."
+  },
+  {
+    "id": "aviamastersgh-ru-verified",
+    "name": "AviaMasters RU Verified",
+    "url": "https://raw.githubusercontent.com/aviamastersgh/vpn-free-russia/main/verified_configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 5,
+    "notes": "Pre-verified Russia-accessible VLESS endpoints."
+  },
+  {
+    "id": "sakha1370-openray-valid",
+    "name": "OpenRay Valid Proxies",
+    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/all_valid_proxies.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 6,
+    "notes": "Continuously validated global proxy pool with strong VLESS REALITY coverage."
+  },
+  {
+    "id": "epodonios-vless-pool",
+    "name": "Epodonios VLESS Pool",
+    "url": "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 7,
+    "notes": "High-volume protocol-split VLESS feed for global diversity and Gemini egress."
+  },
+  {
+    "id": "barry-far-sub1",
+    "name": "Barry-Far Sub1",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 8,
+    "notes": "Actively refreshed multi-region V2Ray/VLESS subscription feed."
+  },
+  {
+    "id": "matinghanbari-filtered-vless",
+    "name": "MatinGhanbari Filtered VLESS",
+    "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 9,
+    "notes": "Filtered VLESS pool with frequent updates across EU/US egress regions."
+  },
+  {
+    "id": "solispirit-vless-sub1",
+    "name": "SoliSpirit VLESS Sub1",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub/VLESS/Sub1.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 10,
+    "notes": "Secondary global VLESS REALITY fallback pool."
+  }
+]
