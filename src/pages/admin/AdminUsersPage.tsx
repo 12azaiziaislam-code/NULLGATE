@@ -344,7 +344,7 @@ export function AdminUsersPage() {
       </div>
 
       {/* Control Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#080A0F] p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#0B0F17] p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-md">
           <Search className="pointer-events-none absolute top-1/2 start-3.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
           <input
@@ -375,7 +375,7 @@ export function AdminUsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#080A0F]">
+      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0F17]">
         {loading ? (
           <div className="py-16 text-center">
             <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />
@@ -568,7 +568,7 @@ export function AdminUsersPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-md flex-col border-s border-white/[0.09] bg-[#080A0F] shadow-2xl"
+            className="flex h-full w-full max-w-md flex-col border-s border-white/[0.09] bg-[#0B0F17] shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0B0E14] px-5 py-4">
               <div>

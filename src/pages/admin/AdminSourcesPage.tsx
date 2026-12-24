@@ -271,7 +271,7 @@ export function AdminSourcesPage() {
 
       {/* 12-Col Split Layout: Sources Registry + Sticky GitHub Actions Card */}
       <div className="grid items-start gap-6 xl:grid-cols-12">
-        <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#080A0F] xl:col-span-8">
+        <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0F17] xl:col-span-8">
           <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0B0E14] px-5 py-3">
             <span dir="ltr" className="font-mono-tech text-[11px] font-medium text-zinc-300">
               data/sources.json ({enabledCount}/{sources.length})
@@ -386,7 +386,7 @@ export function AdminSourcesPage() {
         </div>
 
         {/* Sticky GitHub Actions Card */}
-        <div className="relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#080A0F] p-6 xl:sticky xl:top-24 xl:col-span-4">
+        <div className="relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#0B0F17] p-6 xl:sticky xl:top-24 xl:col-span-4">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"

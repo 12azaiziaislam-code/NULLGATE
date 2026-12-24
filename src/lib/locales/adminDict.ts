@@ -164,6 +164,11 @@ export interface AdminFullDict {
     emptyTitle: string;
     emptyDesc: string;
     emptyCta: string;
+    searchPlaceholder: string;
+    allCountries: string;
+    sortPing: string;
+    sortCountry: string;
+    showing: string;
     tabSpecs: string;
     tabJson: string;
     specAddress: string;
@@ -367,6 +372,11 @@ const EN: AdminFullDict = {
     emptyTitle: 'No verified servers synced yet',
     emptyDesc: 'Once GitHub Actions completes its first scan (Xray + Gemini + Russia TCP), verified servers will populate here automatically.',
     emptyCta: 'Open GitHub Sources & Scanner',
+    searchPlaceholder: 'Search country, IP, source, or protocol...',
+    allCountries: 'All Countries',
+    sortPing: 'Fastest Ping',
+    sortCountry: 'By Country',
+    showing: 'Showing',
     tabSpecs: 'Injection & Security Specs',
     tabJson: 'Injected Xray JSON',
     specAddress: 'Server Address',
@@ -570,6 +580,11 @@ const AR: AdminFullDict = {
     emptyTitle: 'لا توجد خوادم موثّقة بعد',
     emptyDesc: 'بمجرد إكمال GitHub Actions لأول دورة فحص (Xray + Gemini + روسيا)، ستظهر الخوادم الجاهزة هنا تلقائياً.',
     emptyCta: 'فتح المصادر وتشغيل الفحص',
+    searchPlaceholder: 'ابحث بالدولة، العنوان IP، المصدر، أو البروتوكول...',
+    allCountries: 'كل الدول',
+    sortPing: 'الأسرع (Ping)',
+    sortCountry: 'حسب الدولة',
+    showing: 'عرض',
     tabSpecs: 'مواصفات الحقن والأمان',
     tabJson: 'ملف Xray JSON المحقون',
     specAddress: 'عنوان الخادم',
@@ -773,6 +788,11 @@ const RU: AdminFullDict = {
     emptyTitle: 'Проверенные серверы ещё не загружены',
     emptyDesc: 'После завершения первого сканирования GitHub Actions (Xray + Gemini + РФ) серверы появятся здесь автоматически.',
     emptyCta: 'Открыть источники и сканер',
+    searchPlaceholder: 'Поиск по стране, IP, источнику или протоколу...',
+    allCountries: 'Все страны',
+    sortPing: 'По пингу',
+    sortCountry: 'По стране',
+    showing: 'Показано',
     tabSpecs: 'Параметры инъекции и безопасности',
     tabJson: 'Готовый Xray JSON',
     specAddress: 'Адрес сервера',
@@ -890,6 +910,11 @@ const FR: AdminFullDict = {
     showDetails: 'Afficher les détails',
     emptyTitle: 'Aucun serveur vérifié synchronisé',
     emptyCta: 'Ouvrir les sources et le scanner',
+    searchPlaceholder: 'Rechercher par pays, IP, source ou protocole...',
+    allCountries: 'Tous les pays',
+    sortPing: 'Ping le plus bas',
+    sortCountry: 'Par pays',
+    showing: 'Affichage',
   },
   settings: {
     ...EN.settings,
@@ -1004,6 +1029,11 @@ const ZH: AdminFullDict = {
     showDetails: '查看详情',
     emptyTitle: '尚未同步已验证节点',
     emptyCta: '前往节点源并启动扫描',
+    searchPlaceholder: '按国家、IP、节点源或协议搜索...',
+    allCountries: '全部国家',
+    sortPing: '延迟最低',
+    sortCountry: '按国家排序',
+    showing: '显示',
     tabSpecs: '注入参数与安全规格',
     tabJson: '完整 Xray JSON',
     copyJson: '复制 JSON',
@@ -1090,6 +1120,11 @@ const HI: AdminFullDict = {
     showDetails: 'विवरण देखें',
     emptyTitle: 'अभी कोई सत्यापित सर्वर नहीं है',
     emptyCta: 'GitHub स्रोत और स्कैनर खोलें',
+    searchPlaceholder: 'देश, IP, स्रोत या प्रोटोकॉल खोजें...',
+    allCountries: 'सभी देश',
+    sortPing: 'सबसे तेज़ पिंग',
+    sortCountry: 'देश के अनुसार',
+    showing: 'दिखाया जा रहा',
   },
   settings: {
     ...EN.settings,

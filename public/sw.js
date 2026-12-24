@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nullgate-shell-v4';
+const CACHE_NAME = 'nullgate-shell-v5';
 const OFFLINE_ASSETS = [
   '/manifest.webmanifest',
   '/favicon.ico',
@@ -53,7 +53,11 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((resp) => {
-        if (resp && resp.status === 200 && url.pathname.startsWith('/icons/')) {
+        if (
+          resp &&
+          resp.status === 200 &&
+          (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/flags/'))
+        ) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
         }

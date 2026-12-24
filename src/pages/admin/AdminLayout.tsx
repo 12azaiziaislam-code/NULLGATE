@@ -110,9 +110,9 @@ export function AdminLayout() {
 
   if (authorized === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#050608] text-zinc-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#06080D] text-zinc-400">
         <div className="flex items-center gap-2.5 text-xs">
-          <Loader2 className="h-4 w-4 animate-spin text-zinc-300" />
+          <Loader2 className="h-4 w-4 animate-spin text-[#06D6F2]" />
           <span className="font-mono-tech tracking-wider">{t.admin.verifying}</span>
         </div>
       </div>
@@ -162,10 +162,10 @@ export function AdminLayout() {
   const renderSidebarContent = (isMobile = false) => {
     const showLabels = isMobile || !collapsed;
     return (
-      <div className="flex h-full flex-col justify-between bg-[#07090E] text-zinc-200">
+      <div className="flex h-full flex-col justify-between bg-[#080B12] text-zinc-200">
         <div>
-          {/* Flush Brand Identity Header (aligned to h-16 topbar) */}
-          <div className="flex h-16 items-center justify-between border-b border-white/[0.07] px-4">
+          {/* Flush Brand Identity Header */}
+          <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
             <Link to="/admin/users" className="flex items-center gap-2.5 overflow-hidden">
               <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
                 <img
@@ -173,15 +173,15 @@ export function AdminLayout() {
                   alt="NULLGATE"
                   className="h-7 w-7 object-contain"
                 />
-                <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#07090E]" />
+                <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#080B12]" />
               </div>
               {showLabels && (
                 <div className="min-w-0">
                   <div
                     dir="ltr"
-                    className="font-display truncate text-xs font-semibold tracking-[0.16em] text-white"
+                    className="font-display truncate text-[13px] font-semibold tracking-[0.15em] text-white"
                   >
-                    NULLGATE <span className="font-mono-tech font-normal text-zinc-500">// CMD</span>
+                    NULLGATE <span className="font-mono-tech font-normal text-[#06D6F2]/80">// CMD</span>
                   </div>
                   <div className="truncate text-[10px] text-zinc-500">
                     {t.admin.vaultSubtitle}
@@ -214,19 +214,19 @@ export function AdminLayout() {
             )}
           </div>
 
-          {/* Primary Tactical Action: Run Scanner */}
+          {/* Sleek Portal-Accent Tactical Action: Run Scanner */}
           <div className="border-b border-white/[0.07] p-3">
             <button
               type="button"
               onClick={handleRunScanner}
               disabled={scanning}
               title={t.admin.runScanner}
-              className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
+              className="btn-tactical flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
             >
               {scanning ? (
-                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#06D6F2]" />
               ) : (
-                <Play className="h-3 w-3 shrink-0 fill-current" />
+                <Play className="h-3.5 w-3.5 shrink-0 fill-[#06D6F2] text-[#06D6F2]" />
               )}
               {showLabels && <span>{scanning ? t.admin.dispatching : t.admin.runScanner}</span>}
             </button>
@@ -244,8 +244,8 @@ export function AdminLayout() {
             )}
           </div>
 
-          {/* Crisp Linear-style Navigation Links */}
-          <nav className="space-y-0.5 p-2.5">
+          {/* Crisp Navigation */}
+          <nav className="space-y-1 p-2.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -254,9 +254,9 @@ export function AdminLayout() {
                   to={item.to}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `group relative flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
+                    `group relative flex items-center justify-between rounded-lg px-2.5 py-2.5 text-[13px] font-medium transition ${
                       isActive
-                        ? 'bg-white/[0.07] text-white'
+                        ? 'bg-white/[0.075] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
                         : 'text-zinc-400 hover:bg-white/[0.035] hover:text-zinc-100'
                     }`
                   }
@@ -264,12 +264,12 @@ export function AdminLayout() {
                   {({ isActive }) => (
                     <>
                       {isActive && (
-                        <span className="absolute inset-y-1.5 start-0 w-[2px] rounded-full bg-[#06D6F2]" />
+                        <span className="absolute inset-y-2 start-0 w-[2.5px] rounded-full bg-gradient-to-b from-[#06D6F2] to-[#10B981]" />
                       )}
                       <span className="flex items-center gap-2.5 overflow-hidden ps-1">
                         <Icon
                           className={`h-4 w-4 shrink-0 transition ${
-                            isActive ? 'text-white' : 'text-zinc-500 group-hover:text-zinc-300'
+                            isActive ? 'text-[#06D6F2]' : 'text-zinc-500 group-hover:text-zinc-300'
                           }`}
                         />
                         {showLabels && <span className="truncate">{item.label}</span>}
@@ -281,8 +281,8 @@ export function AdminLayout() {
                             item.badgeUrgent
                               ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/35'
                               : isActive
-                                ? 'bg-white/[0.1] text-white'
-                                : 'bg-white/[0.04] text-zinc-500'
+                                ? 'bg-[#06D6F2]/15 text-[#7ef0ff] ring-1 ring-[#06D6F2]/25'
+                                : 'bg-white/[0.045] text-zinc-400'
                           }`}
                         >
                           {item.badgeUrgent && (
@@ -324,10 +324,10 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#050608] text-zinc-100">
+    <div className="flex min-h-screen bg-[#06080D] text-zinc-100">
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-e border-white/[0.07] transition-all duration-200 lg:block ${
+        className={`hidden shrink-0 border-e border-white/[0.08] transition-all duration-200 lg:block ${
           collapsed ? 'w-[68px]' : 'w-60'
         }`}
       >
@@ -351,6 +351,12 @@ export function AdminLayout() {
 
       {/* Main Operations Viewport */}
       <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* Atmospheric zero-blur top horizon glow */}
+        <div
+          aria-hidden="true"
+          className="ambient-horizon pointer-events-none absolute inset-x-0 top-0 h-[380px]"
+        />
+
         {/* Flush Studio Telemetry Top Bar */}
         <header className="studio-header sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 overflow-hidden">
@@ -358,22 +364,22 @@ export function AdminLayout() {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] p-2 text-zinc-300 lg:hidden"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04] p-2 text-zinc-300 lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <div className="flex items-center gap-2.5 overflow-hidden text-xs">
-              <span className="inline-flex items-center gap-1.5 text-zinc-400">
-                <Activity className="h-3.5 w-3.5 text-[#10B981]" />
-                <span className="font-mono-tech hidden text-[11px] sm:inline">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#10B981]/25 bg-[#10B981]/10 px-2 py-1 text-[#6ee7b7]">
+                <Activity className="h-3.5 w-3.5" />
+                <span className="font-mono-tech hidden text-[10px] font-semibold sm:inline">
                   {a.common.edgeLive}
                 </span>
               </span>
               {activeNav && (
                 <>
                   <span className="text-zinc-700">/</span>
-                  <span className="font-display truncate text-xs font-medium text-white sm:text-sm">
+                  <span className="font-display truncate text-xs font-semibold text-white sm:text-sm">
                     {activeNav.label}
                   </span>
                 </>
@@ -394,7 +400,7 @@ export function AdminLayout() {
               </Link>
             )}
 
-            <span className="font-mono-tech hidden items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-2.5 py-1 text-[11px] text-zinc-300 md:inline-flex">
+            <span className="font-mono-tech hidden items-center gap-2 rounded-lg border border-white/[0.09] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-200 md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
               <span>
                 {counts.activeServers} {t.admin.verifiedNodes}

@@ -219,7 +219,7 @@ export function AdminCodesPage() {
       {/* Batch Generator Studio Frame */}
       <form
         onSubmit={handleGenerate}
-        className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#080A0F] p-6 sm:p-7"
+        className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0B0F17] p-6 sm:p-7"
       >
         <div
           aria-hidden="true"
@@ -405,7 +405,7 @@ export function AdminCodesPage() {
       </form>
 
       {/* Filter & Export Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#080A0F] p-3.5 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#0B0F17] p-3.5 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
@@ -498,7 +498,7 @@ export function AdminCodesPage() {
       </div>
 
       {/* Codes Registry Table */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#080A0F]">
+      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0F17]">
         {loading ? (
           <div className="py-16 text-center">
             <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ActivationForm, ActivationModal } from '../components/ActivationForm';
 import { BrandLogo } from '../components/BrandLogo';
+import { CountryFlag } from '../components/CountryFlag';
 import { EngineShowcase } from '../components/EngineShowcase';
 import {
   GgselCheckoutModal,
@@ -138,7 +139,7 @@ export function LandingPage() {
   const arrowFlip = dir === 'rtl' ? 'rotate-180' : '';
 
   return (
-    <div className="relative min-h-screen bg-[#050608] text-zinc-100">
+    <div className="relative min-h-screen bg-[#06080D] text-zinc-100">
       {/* 1. Flush Full-Width Studio Header (Apple / Linear / Vercel style) */}
       <header className="studio-header sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -311,13 +312,13 @@ export function LandingPage() {
               <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-6">
                 <div>
                   <div dir="ltr" className="font-mono-tech text-lg font-bold text-white sm:text-xl">
-                    {activeServers > 0 ? activeServers : '20+'}
+                    {activeServers > 0 ? activeServers : '100+'}
                   </div>
                   <div className="mt-0.5 text-[11px] text-zinc-500">{t.hero.metricNodes}</div>
                 </div>
                 <div>
                   <div dir="ltr" className="font-mono-tech text-lg font-bold text-[#10B981] sm:text-xl">
-                    {avgPing ? `${avgPing} ms` : '~140 ms'}
+                    {avgPing ? `${avgPing} ms` : '~60 ms'}
                   </div>
                   <div className="mt-0.5 text-[11px] text-zinc-500">{t.hero.metricPing}</div>
                 </div>
@@ -339,18 +340,26 @@ export function LandingPage() {
               />
 
               {stats && stats.countries.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {stats.countries.slice(0, 6).map((c) => (
+                <div className="mt-3.5 flex flex-wrap gap-1.5">
+                  {stats.countries.slice(0, 8).map((c) => (
                     <span
                       key={c.country_code}
                       dir="ltr"
-                      className="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-[#080A0F] px-2.5 py-1 text-[10px] text-zinc-300"
+                      className="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0B0F17] px-2.5 py-1 text-[10px] text-zinc-200"
                     >
-                      <span>{c.flag}</span>
+                      <CountryFlag code={c.country_code} name={c.country_name} size="xs" />
                       <span>{c.country_name}</span>
                       <span className="text-[#10B981]">{c.min_ping_ms}ms</span>
                     </span>
                   ))}
+                  {stats.countries.length > 8 && (
+                    <span
+                      dir="ltr"
+                      className="font-mono-tech inline-flex items-center rounded-md border border-[#06D6F2]/25 bg-[#06D6F2]/10 px-2.5 py-1 text-[10px] font-semibold text-[#7ef0ff]"
+                    >
+                      +{stats.countries.length - 8} countries
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -420,7 +429,7 @@ export function LandingPage() {
                 </p>
 
                 {/* Crisp Micro Packet Fragmentation Visualizer */}
-                <div dir="ltr" className="mt-7 rounded-xl border border-white/[0.07] bg-[#050608] p-4">
+                <div dir="ltr" className="mt-7 rounded-xl border border-white/[0.07] bg-[#06080D] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px]">
                     <span className="rounded border border-white/12 bg-white/[0.03] px-2.5 py-1 text-zinc-200">
                       TLS ClientHello
@@ -464,7 +473,7 @@ export function LandingPage() {
 
                 <div
                   dir="ltr"
-                  className="font-mono-tech mt-6 space-y-1.5 rounded-xl border border-white/[0.07] bg-[#050608] p-3 text-[11px]"
+                  className="font-mono-tech mt-6 space-y-1.5 rounded-xl border border-white/[0.07] bg-[#06080D] p-3 text-[11px]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-zinc-400">GET /app</span>
@@ -497,7 +506,7 @@ export function LandingPage() {
                   {['Sber', 'T-Bank', 'VTB', 'Ozon', 'WB', 'Gosuslugi'].map((b) => (
                     <span
                       key={b}
-                      className="font-mono-tech rounded border border-white/[0.08] bg-[#050608] px-2 py-0.5 text-[10px] text-zinc-300"
+                      className="font-mono-tech rounded border border-white/[0.08] bg-[#06080D] px-2 py-0.5 text-[10px] text-zinc-300"
                     >
                       {b}
                     </span>
@@ -521,7 +530,7 @@ export function LandingPage() {
                     {t.capabilities.cards.rotation.desc}
                   </p>
                 </div>
-                <div dir="ltr" className="font-mono-tech mt-5 flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#050608] px-3 py-2 text-[11px]">
+                <div dir="ltr" className="font-mono-tech mt-5 flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#06080D] px-3 py-2 text-[11px]">
                   <span className="text-zinc-500">interval</span>
                   <span className="font-semibold text-[#06D6F2]">every 60m</span>
                 </div>
@@ -545,7 +554,7 @@ export function LandingPage() {
                 </div>
                 <div
                   dir="ltr"
-                  className="font-mono-tech mt-5 truncate rounded-lg border border-white/[0.07] bg-[#050608] px-3 py-2 text-[11px] text-zinc-400"
+                  className="font-mono-tech mt-5 truncate rounded-lg border border-white/[0.07] bg-[#06080D] px-3 py-2 text-[11px] text-zinc-400"
                 >
                   happ://crypt5/•••••••••
                 </div>
@@ -861,7 +870,7 @@ export function LandingPage() {
       </section>
 
       {/* Architectural Minimal Footer */}
-      <footer className="border-t border-white/[0.07] bg-[#050608] py-12">
+      <footer className="border-t border-white/[0.07] bg-[#06080D] py-12">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <BrandLogo size="sm" />

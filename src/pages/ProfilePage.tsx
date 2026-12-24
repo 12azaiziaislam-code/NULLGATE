@@ -21,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
+import { CountryFlag } from '../components/CountryFlag';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import {
   fetchProfile,
@@ -196,11 +197,15 @@ export function ProfilePage() {
   const ggsel3m = stats?.ggsel_url_3m || 'https://ggsel.net/';
 
   return (
-    <div className="relative min-h-screen bg-[#050608] pb-20 text-zinc-100">
-      {/* Subtle architectural top dot veil (zero blur cost) */}
+    <div className="relative min-h-screen bg-[#06080D] pb-20 text-zinc-100">
+      {/* Subtle atmospheric top horizon light + dot veil */}
       <div
         aria-hidden="true"
-        className="dot-matrix pointer-events-none fixed inset-x-0 top-0 h-[360px] opacity-35"
+        className="ambient-horizon pointer-events-none fixed inset-x-0 top-0 h-[400px]"
+      />
+      <div
+        aria-hidden="true"
+        className="dot-matrix pointer-events-none fixed inset-x-0 top-0 h-[360px] opacity-30"
         style={{
           maskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
           WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
@@ -319,7 +324,7 @@ export function ProfilePage() {
         )}
 
         {/* Architectural Subscription Countdown Frame */}
-        <section className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#080A0F]">
+        <section className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0B0F17]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
@@ -394,6 +399,23 @@ export function ProfilePage() {
                 <div dir="ltr" className="font-mono-tech mt-2 text-2xl font-semibold text-[#10B981]">
                   {profile.active_servers}
                 </div>
+                {stats && stats.countries.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    {stats.countries.slice(0, 6).map((c) => (
+                      <CountryFlag
+                        key={c.country_code}
+                        code={c.country_code}
+                        name={`${c.country_name} (${c.min_ping_ms}ms)`}
+                        size="xs"
+                      />
+                    ))}
+                    {stats.countries.length > 6 && (
+                      <span dir="ltr" className="font-mono-tech text-[10px] text-zinc-400">
+                        +{stats.countries.length - 6}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -431,7 +453,7 @@ export function ProfilePage() {
         {/* Bottom 2-Column Workspace: Happ Vault + Live Support Chat */}
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Happ Connection Vault */}
-          <section className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#080A0F] p-6 sm:p-7 lg:col-span-6">
+          <section className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0B0F17] p-6 sm:p-7 lg:col-span-6">
             <div>
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-[#06D6F2]">
@@ -525,7 +547,7 @@ export function ProfilePage() {
           </section>
 
           {/* Live Support Chat Panel */}
-          <section className="flex h-[540px] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#080A0F] lg:col-span-6">
+          <section className="flex h-[540px] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0F17] lg:col-span-6">
             <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0B0E14] px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-200">

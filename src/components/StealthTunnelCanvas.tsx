@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PublicCountryStat } from '../lib/api';
+import { CountryFlag } from './CountryFlag';
 
 interface StealthTunnelCanvasProps {
   countries?: PublicCountryStat[];
@@ -32,7 +33,7 @@ export function StealthTunnelCanvas({
 
   const nodes =
     countries && countries.length > 0
-      ? countries.slice(0, 4).map((c) => ({
+      ? countries.slice(0, 8).map((c) => ({
           flag: c.flag,
           name: c.country_name,
           cc: c.country_code,
@@ -306,8 +307,8 @@ export function StealthTunnelCanvas({
         }}
       />
 
-      {/* Minimal Technical Header Bar (NO fake macOS traffic light dots!) */}
-      <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#06080C] px-4 py-3">
+      {/* Minimal Technical Header Bar */}
+      <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#090D16] px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#10B981]" />
           <span className="font-mono-tech text-[11px] font-medium text-zinc-300">
@@ -316,8 +317,10 @@ export function StealthTunnelCanvas({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-mono-tech rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] text-zinc-300">
-            {currentNode.flag} {currentNode.name} • {currentNode.ping}ms
+          <span className="font-mono-tech inline-flex items-center gap-2 rounded-md border border-white/[0.09] bg-white/[0.04] px-2.5 py-1 text-[10px] text-zinc-200">
+            <CountryFlag code={currentNode.cc} name={currentNode.name} size="xs" />
+            <span>{currentNode.name}</span>
+            <span className="text-[#10B981]">{currentNode.ping}ms</span>
           </span>
         </div>
       </div>
@@ -328,7 +331,7 @@ export function StealthTunnelCanvas({
       </div>
 
       {/* Bottom Precision Telemetry Strip */}
-      <div className="grid grid-cols-3 divide-x divide-white/[0.07] border-t border-white/[0.07] bg-[#06080C] font-mono-tech text-[10px]">
+      <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-[#090D16] font-mono-tech text-[10px]">
         <div className="px-3.5 py-2.5">
           <div className="text-zinc-500">PROTOCOL</div>
           <div className="mt-0.5 font-semibold text-zinc-200">VLESS REALITY</div>
@@ -336,13 +339,13 @@ export function StealthTunnelCanvas({
         <div className="px-3.5 py-2.5">
           <div className="text-zinc-500">ACTIVE POOL</div>
           <div className="mt-0.5 font-semibold text-[#06D6F2]">
-            {activeServers > 0 ? `${activeServers} verified` : '20–25 nodes'}
+            {activeServers > 0 ? `${activeServers} verified` : '100+ nodes'}
           </div>
         </div>
         <div className="px-3.5 py-2.5">
-          <div className="text-zinc-500">MEDIAN TTFB</div>
+          <div className="text-zinc-500">AVG RU PING</div>
           <div className="mt-0.5 font-semibold text-[#10B981]">
-            {avgPing ? `${avgPing} ms` : '142 ms'}
+            {avgPing ? `${avgPing} ms` : '~60 ms'}
           </div>
         </div>
       </div>

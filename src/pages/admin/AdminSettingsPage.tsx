@@ -68,14 +68,14 @@ export function AdminSettingsPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-xl border border-white/[0.08] bg-[#080A0F] py-16 text-center">
+        <div className="rounded-xl border border-white/[0.08] bg-[#0B0F17] py-16 text-center">
           <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />
         </div>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSubmit}
-            className="relative space-y-5 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#080A0F] p-6 sm:p-7 lg:col-span-7"
+            className="relative space-y-5 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0B0F17] p-6 sm:p-7 lg:col-span-7"
           >
             <div
               aria-hidden="true"
@@ -188,7 +188,7 @@ export function AdminSettingsPage() {
 
           {/* Engine Telemetry Card */}
           {settings && (
-            <div className="rounded-2xl border border-white/[0.08] bg-[#080A0F] p-6 lg:col-span-5">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#0B0F17] p-6 lg:col-span-5">
               <div className="flex items-center gap-3 border-b border-white/[0.07] pb-4">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-[#06D6F2]">
                   <Activity className="h-4 w-4" />
