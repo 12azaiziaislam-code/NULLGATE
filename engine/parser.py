@@ -321,7 +321,7 @@ async def _fetch_source(
 
 async def harvest_sources(
     sources_path: Path = DEFAULT_SOURCES_PATH,
-    max_per_source: int = 1200,
+    max_per_source: int = 2000,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
     """Fetch all enabled sources concurrently, parse, filter, deduplicate, and prioritize."""
     sources = load_sources(sources_path)
@@ -329,7 +329,7 @@ async def harvest_sources(
     seen_fingerprints: dict[str, ParsedNode] = {}
     total_raw_links = 0
 
-    connector = aiohttp.TCPConnector(limit=12, ssl=False)
+    connector = aiohttp.TCPConnector(limit=25, ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         tasks = [_fetch_source(session, src) for src in sources]
         results = await asyncio.gather(*tasks)

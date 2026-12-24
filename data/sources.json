@@ -1,38 +1,47 @@
 [
   {
+    "id": "igareck-black-vless-ru",
+    "name": "Igareck Black VLESS RU",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "Flagship 10k-star curated VLESS REALITY configs engineered for Russian ISPs and TSPU bypass."
+  },
+  {
     "id": "igareck-ru-mobile-whitelist",
     "name": "Igareck RU Mobile Whitelist",
     "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 1,
+    "priority": 2,
     "notes": "Curated VLESS REALITY configs optimized for Russian mobile carriers and TSPU whitelists."
   },
   {
-    "id": "igareck-ru-white-cidr",
-    "name": "Igareck RU White CIDR All",
-    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/WHITE-CIDR-RU-all.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 2,
-    "notes": "Broad Russia-friendly CIDR whitelist pool bypassing TSPU/DPI filtering."
-  },
-  {
-    "id": "kort0881-ru-clean-vless",
-    "name": "Kort0881 RU Clean VLESS",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/githubmirror/clean/vless.txt",
+    "id": "splatedk-ai-ru",
+    "name": "Splate AI & Gemini RU",
+    "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/ai.txt",
     "tier": "russia_priority",
     "enabled": true,
     "priority": 3,
-    "notes": "Clean, deduplicated VLESS configurations maintained for Russian ISP access."
+    "notes": "Russia-accessible VLESS REALITY nodes pre-filtered specifically for AI services and Google Gemini."
   },
   {
-    "id": "kort0881-ru-sni-vless",
-    "name": "Kort0881 RU SNI VLESS",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/githubmirror/ru-sni/vless_ru.txt",
+    "id": "zieng2-wl-lite",
+    "name": "Zieng2 RU Whitelist Lite",
+    "url": "https://raw.githubusercontent.com/zieng2/wl/main/vless_lite.txt",
     "tier": "russia_priority",
     "enabled": true,
     "priority": 4,
+    "notes": "Lightweight Russian mobile carrier whitelist VLESS REALITY endpoints."
+  },
+  {
+    "id": "kort0881-ru-sni-local",
+    "name": "Kort0881 RU SNI Local",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/data/githubmirror/ru-sni-local/vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 5,
     "notes": "VLESS REALITY configs utilizing RU-compatible SNI camouflage targets."
   },
   {
@@ -41,8 +50,98 @@
     "url": "https://raw.githubusercontent.com/aviamastersgh/vpn-free-russia/main/verified_configs.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 5,
-    "notes": "Pre-verified Russia-accessible VLESS endpoints."
+    "priority": 6,
+    "notes": "Pre-verified Russia-accessible VLESS REALITY/TLS endpoints."
+  },
+  {
+    "id": "radikal-eu-germany",
+    "name": "0xRadikal EU Germany",
+    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Germany.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 7,
+    "notes": "Dedicated low-latency German VLESS REALITY nodes ideal for Moscow and Western Russia."
+  },
+  {
+    "id": "radikal-eu-finland",
+    "name": "0xRadikal EU Finland",
+    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Finland.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 8,
+    "notes": "Ultra-low latency Finnish VLESS REALITY egress nodes (~25-45ms to Russia)."
+  },
+  {
+    "id": "solispirit-eu-germany",
+    "name": "SoliSpirit EU Germany",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 9,
+    "notes": "German multi-ISP VLESS REALITY/TLS pool for fast European routing."
+  },
+  {
+    "id": "solispirit-eu-finland",
+    "name": "SoliSpirit EU Finland",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Finland.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 10,
+    "notes": "Nordic Finland VLESS REALITY nodes with clean Gemini IP reputation."
+  },
+  {
+    "id": "solispirit-eu-sweden",
+    "name": "SoliSpirit EU Sweden",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Sweden.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 11,
+    "notes": "Nordic Sweden VLESS REALITY nodes with strong TSPU bypass stability."
+  },
+  {
+    "id": "solispirit-eu-uk",
+    "name": "SoliSpirit EU United Kingdom",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/United_Kingdom.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 12,
+    "notes": "UK London VLESS REALITY/TLS pool with reliable Google Gemini access."
+  },
+  {
+    "id": "kort0881-ru-clean-vless",
+    "name": "Kort0881 RU Clean VLESS",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/data/githubmirror/clean/vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 13,
+    "notes": "High-volume 5,700+ clean, deduplicated VLESS configurations maintained for Russian ISP access."
+  },
+  {
+    "id": "aviamastersgh-ru-all",
+    "name": "AviaMasters RU Full Pool",
+    "url": "https://raw.githubusercontent.com/aviamastersgh/vpn-free-russia/main/all_configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 14,
+    "notes": "High-volume 4,000+ Russia-focused VLESS REALITY/TLS feed."
+  },
+  {
+    "id": "radikal-vless-pool",
+    "name": "0xRadikal VLESS Pool",
+    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 15,
+    "notes": "1k-star continuously updated Russian-maintained VLESS REALITY/TLS pool."
+  },
+  {
+    "id": "argh94-v2rayauto-vless",
+    "name": "Argh94 V2RayAuto VLESS",
+    "url": "https://raw.githubusercontent.com/Argh94/V2RayAutoConfig/main/configs/Vless.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 16,
+    "notes": "Massive 9,800+ valid VLESS REALITY/TLS global multi-region aggregator."
   },
   {
     "id": "sakha1370-openray-valid",
@@ -50,26 +149,71 @@
     "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/all_valid_proxies.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 6,
+    "priority": 17,
     "notes": "Continuously validated global proxy pool with strong VLESS REALITY coverage."
   },
   {
-    "id": "epodonios-vless-pool",
-    "name": "Epodonios VLESS Pool",
-    "url": "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
+    "id": "firmfox-proxify-vless",
+    "name": "Firmfox Proxify VLESS",
+    "url": "https://raw.githubusercontent.com/Firmfox/Proxify/main/v2ray_configs/separated_by_protocol/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 7,
-    "notes": "High-volume protocol-split VLESS feed for global diversity and Gemini egress."
+    "priority": 18,
+    "notes": "4,300+ protocol-separated VLESS REALITY/TLS nodes across Europe, US, and Asia."
   },
   {
-    "id": "barry-far-sub1",
-    "name": "Barry-Far Sub1",
-    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
+    "id": "solispirit-vless-all",
+    "name": "SoliSpirit VLESS Global",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 8,
-    "notes": "Actively refreshed multi-region V2Ray/VLESS subscription feed."
+    "priority": 19,
+    "notes": "Actively updated global VLESS pool spanning 40+ exit countries."
+  },
+  {
+    "id": "dukemehdi-freelist",
+    "name": "DukeMehdi FreeList REALITY",
+    "url": "https://raw.githubusercontent.com/DukeMehdi/FreeList-V2ray-Configs/main/Configs/All-DukeMehdi-Configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 20,
+    "notes": "REALITY-heavy subscription feed with 5,700+ VLESS REALITY configs."
+  },
+  {
+    "id": "barry-far-all",
+    "name": "Barry-Far All Configs",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 21,
+    "notes": "2.9k-star high-availability multi-region VLESS subscription feed."
+  },
+  {
+    "id": "surfboard-tgparse-vless",
+    "name": "Surfboard TGParse VLESS",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 22,
+    "notes": "Live Telegram-harvested VLESS REALITY/TLS feed updated hourly."
+  },
+  {
+    "id": "v2rayroot-vless",
+    "name": "V2RayRoot VLESS Pool",
+    "url": "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/main/Config/vless.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 23,
+    "notes": "Independent VLESS feed adding fresh non-overlapping endpoints."
+  },
+  {
+    "id": "iboxz-collector-vless",
+    "name": "iBoxz VLESS Collector",
+    "url": "https://raw.githubusercontent.com/iboxz/free-v2ray-collector/main/main/vless.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 24,
+    "notes": "Auto-collected VLESS pool refreshed every hour."
   },
   {
     "id": "matinghanbari-filtered-vless",
@@ -77,16 +221,7 @@
     "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 9,
-    "notes": "Filtered VLESS pool with frequent updates across EU/US egress regions."
-  },
-  {
-    "id": "solispirit-vless-sub1",
-    "name": "SoliSpirit VLESS Sub1",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub/VLESS/Sub1.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 10,
-    "notes": "Secondary global VLESS REALITY fallback pool."
+    "priority": 25,
+    "notes": "Filtered VLESS pool refreshed every 15 minutes across EU/US egress regions."
   }
 ]

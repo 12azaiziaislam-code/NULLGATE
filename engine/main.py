@@ -49,6 +49,8 @@ def _build_sync_payload(verified_servers: list[VerifiedServer]) -> list[dict[str
         xray_cfg = build_production_config(node, srv.remark)
         raw_params = node.to_raw_params()
         raw_params["exitIp"] = srv.exit_ip
+        raw_params["ruPingMs"] = srv.ru_ping_ms
+        raw_params["geminiPingMs"] = srv.gemini_ping_ms
         raw_params["ruNodesPassed"] = srv.ru_nodes_passed
         raw_params["ruNodesTotal"] = srv.ru_nodes_total
 
@@ -214,7 +216,7 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         f"(REALITY: {harvest_meta['reality_candidates']}, TLS: {harvest_meta['tls_candidates']})"
     )
 
-    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 450
+    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 1400
     candidates, tcp_stats = await tcp_prefilter(candidates, max_alive=alive_cap)
     print(
         f"      TCP Pre-Filter: {tcp_stats['tcp_alive']} alive / {tcp_stats['tcp_probed']} probed"
@@ -302,26 +304,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--concurrency",
         type=int,
-        default=20,
-        help="Concurrent Xray-core worker instances (15-25 recommended).",
+        default=28,
+        help="Concurrent Xray-core worker instances (24-32 recommended).",
     )
     parser.add_argument(
         "--target-gemini",
         type=int,
-        default=55,
-        help="Stop Gate 2 pool early once this many unique exit-IP Gemini-verified nodes are found.",
+        default=170,
+        help="Stop Gate 2 pool early once this many diverse exit-IP Gemini-verified nodes are found.",
     )
     parser.add_argument(
         "--ru-candidates",
         type=int,
-        default=35,
-        help="Top N fastest Gemini-verified nodes to verify from Russia via check-host.net.",
+        default=130,
+        help="Geo-balanced Gemini-verified nodes to verify from Russia via check-host.net.",
     )
     parser.add_argument(
         "--max-servers",
         type=int,
-        default=25,
-        help="Maximum verified servers to retain and sync (20-25 recommended).",
+        default=85,
+        help="Maximum verified servers to retain and sync (60-90 recommended).",
     )
     parser.add_argument(
         "--skip-sync",

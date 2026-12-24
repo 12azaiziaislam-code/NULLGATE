@@ -100,12 +100,23 @@ class VerifiedServer:
     country_name: str
     flag: str
     ping_ms: int
+    gemini_ping_ms: int = 0
+    ru_ping_ms: int = 0
     gemini_verified: int = 1
     ru_verified: int = 0
     ru_nodes_passed: int = 0
     ru_nodes_total: int = 0
     remark: str = ""
     checked_at: int = 0
+
+
+# Low-latency European, Nordic & Eurasia egress regions preferred for Russian users
+EU_PRIORITY_COUNTRIES = {
+    "FI", "EE", "LV", "LT", "SE", "NO", "DK", "PL", "DE", "NL",
+    "CZ", "AT", "CH", "BE", "LU", "FR", "GB", "IE", "SK", "HU",
+    "RO", "BG", "MD", "TR", "GE", "AM", "KZ", "ES", "IT", "PT",
+    "HR", "SI", "RS", "GR", "IS", "JP", "SG", "KR", "HK", "TW",
+}
 
 
 def iso_to_flag(country_code: str) -> str:
@@ -334,18 +345,22 @@ async def _test_single_node(
 async def tcp_prefilter(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 120,
+    concurrency: int = 140,
     timeout_s: float = 1.8,
-    max_alive: int = 400,
+    max_alive: int = 1400,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
-    """Fast async TCP reachability pre-filter to drop dead IPs before spawning Xray-core."""
+    """Fast async TCP reachability pre-filter to drop dead IPs before spawning Xray-core.
+
+    Preserves round-robin source diversity instead of sorting strictly by Azure-US TCP RTT,
+    preventing US servers from crowding out low-latency European/Nordic nodes for Russia.
+    """
     sem = asyncio.Semaphore(concurrency)
-    alive: list[tuple[float, ParsedNode]] = []
+    alive: list[tuple[int, float, ParsedNode]] = []
     stop_event = asyncio.Event()
     lock = asyncio.Lock()
     probed = 0
 
-    async def probe(node: ParsedNode) -> None:
+    async def probe(idx: int, node: ParsedNode) -> None:
         nonlocal probed
         if stop_event.is_set():
             return
@@ -372,25 +387,26 @@ async def tcp_prefilter(
             async with lock:
                 probed += 1
                 if ok:
-                    alive.append((elapsed_ms, node))
+                    alive.append((idx, elapsed_ms, node))
                     if len(alive) >= max_alive:
                         stop_event.set()
 
-    await asyncio.gather(*(probe(n) for n in candidates))
-    # Preserve priority tier (russia_priority + reality first), then fastest TCP handshake
-    alive.sort(key=lambda item: (item[1].priority_score[:2], item[0]))
-    ordered = [node for _, node in alive]
+    await asyncio.gather(*(probe(i, n) for i, n in enumerate(candidates)))
+    # Preserve tier & REALITY priority + source-interleaved order (bucketed RTT avoids US-runner bias)
+    alive.sort(key=lambda item: (item[2].priority_score[:2], 0 if item[1] < 320 else 1, item[0]))
+    ordered = [node for _, _, node in alive]
     return ordered, {"tcp_probed": probed, "tcp_alive": len(ordered)}
 
 
 async def run_gemini_pool(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 20,
+    concurrency: int = 28,
     base_port: int = 20000,
-    target_verified: int = 60,
+    target_verified: int = 170,
+    max_per_country: int = 32,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Run async Xray-core worker pool over candidates until exhausted or target reached."""
+    """Run async Xray-core worker pool with per-country diversity balancing."""
     xray_bin = resolve_xray_binary()
     worker_count = max(1, min(concurrency, len(candidates) or 1))
 
@@ -398,8 +414,8 @@ async def run_gemini_pool(
     for node in candidates:
         queue.put_nowait(node)
 
-    verified: list[VerifiedServer] = []
     seen_exit_ips: dict[str, VerifiedServer] = {}
+    country_counts: dict[str, int] = {}
     tested_count = 0
     failure_reasons: dict[str, int] = {}
     stop_event = asyncio.Event()
@@ -424,9 +440,26 @@ async def run_gemini_pool(
                 async with lock:
                     tested_count += 1
                     if res is not None:
+                        res.gemini_ping_ms = res.ping_ms
                         existing = seen_exit_ips.get(res.exit_ip)
-                        if existing is None or res.ping_ms < existing.ping_ms:
-                            seen_exit_ips[res.exit_ip] = res
+                        if existing is not None:
+                            if res.ping_ms < existing.ping_ms:
+                                seen_exit_ips[res.exit_ip] = res
+                        else:
+                            cc = res.country_code
+                            if country_counts.get(cc, 0) < max_per_country:
+                                seen_exit_ips[res.exit_ip] = res
+                                country_counts[cc] = country_counts.get(cc, 0) + 1
+                            else:
+                                # Replace slowest node in this country if the new one is faster
+                                slowest = max(
+                                    (s for s in seen_exit_ips.values() if s.country_code == cc),
+                                    key=lambda s: s.ping_ms,
+                                )
+                                if res.ping_ms < slowest.ping_ms:
+                                    del seen_exit_ips[slowest.exit_ip]
+                                    seen_exit_ips[res.exit_ip] = res
+
                         if len(seen_exit_ips) >= target_verified:
                             stop_event.set()
                     else:
@@ -439,6 +472,7 @@ async def run_gemini_pool(
     stats = {
         "tested": tested_count,
         "gemini_verified": len(verified),
+        "countries_found": len(country_counts),
         "failure_breakdown": dict(
             sorted(failure_reasons.items(), key=lambda kv: kv[1], reverse=True)[:10]
         ),
@@ -483,10 +517,11 @@ def _format_check_host_target(address: str, port: int) -> str:
 def _evaluate_check_tcp_result(
     result_payload: dict[str, Any],
     ru_nodes: list[str],
-) -> tuple[int, int, bool]:
-    """Return (passed_count, total_nodes, has_pending)."""
+) -> tuple[int, int, bool, int]:
+    """Return (passed_count, total_nodes, has_pending, best_ru_ping_ms)."""
     passed = 0
     pending = False
+    times_ms: list[int] = []
     for node_name in ru_nodes:
         val = result_payload.get(node_name)
         if val is None:
@@ -496,19 +531,61 @@ def _evaluate_check_tcp_result(
             for entry in val:
                 if isinstance(entry, dict) and "time" in entry and not entry.get("error"):
                     passed += 1
+                    try:
+                        t_ms = max(1, int(round(float(entry["time"]) * 1000.0)))
+                        times_ms.append(t_ms)
+                    except (TypeError, ValueError):
+                        pass
                     break
-    return passed, len(ru_nodes), pending
+    best_ru_ms = min(times_ms) if times_ms else 0
+    return passed, len(ru_nodes), pending, best_ru_ms
+
+
+def _select_diverse_shortlist(
+    candidates: list[VerifiedServer],
+    top_n: int,
+) -> list[VerifiedServer]:
+    """Select up to top_n candidates balanced round-robin across countries (EU/Nordic first)."""
+    by_country: dict[str, list[VerifiedServer]] = {}
+    for srv in candidates:
+        by_country.setdefault(srv.country_code, []).append(srv)
+
+    for grp in by_country.values():
+        grp.sort(key=lambda s: s.ping_ms)
+
+    # Order countries: EU/Nordic/Eurasia low-ping-to-Russia regions first, then fastest rest
+    ordered_ccs = sorted(
+        by_country.keys(),
+        key=lambda cc: (0 if cc in EU_PRIORITY_COUNTRIES else 1, by_country[cc][0].ping_ms),
+    )
+
+    shortlist: list[VerifiedServer] = []
+    idx = 0
+    while len(shortlist) < top_n:
+        added_any = False
+        for cc in ordered_ccs:
+            grp = by_country[cc]
+            if idx < len(grp):
+                shortlist.append(grp[idx])
+                added_any = True
+                if len(shortlist) >= top_n:
+                    break
+        if not added_any:
+            break
+        idx += 1
+    return shortlist
 
 
 async def verify_russia_reachability(
     candidates: list[VerifiedServer],
     *,
-    top_n: int = 35,
-    max_final: int = 25,
-    submit_delay_s: float = 1.5,
+    top_n: int = 130,
+    max_final: int = 85,
+    max_per_country: int = 18,
+    submit_delay_s: float = 1.35,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Gate 3: Verify TCP reachability from Russia via check-host.net API."""
-    shortlist = sorted(candidates, key=lambda s: s.ping_ms)[:top_n]
+    """Gate 3: Verify TCP reachability & real Russia RTT via check-host.net API."""
+    shortlist = _select_diverse_shortlist(candidates, top_n)
     if not shortlist:
         return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
 
@@ -530,7 +607,7 @@ async def verify_russia_reachability(
             url = f"https://check-host.net/check-tcp?{urlencode(params)}"
 
             req_id = ""
-            for attempt in range(3):
+            for attempt in range(4):
                 try:
                     async with session.get(
                         url,
@@ -538,7 +615,7 @@ async def verify_russia_reachability(
                         timeout=aiohttp.ClientTimeout(total=12.0),
                     ) as resp:
                         if resp.status in (429, 500, 502, 503, 504):
-                            await asyncio.sleep(2.5 * (attempt + 1))
+                            await asyncio.sleep(3.5 * (attempt + 1))
                             continue
                         if resp.status != 200:
                             break
@@ -554,56 +631,89 @@ async def verify_russia_reachability(
             else:
                 submit_errors += 1
 
-        ru_verified_list: list[VerifiedServer] = []
+        poll_sem = asyncio.Semaphore(8)
 
-        for srv, req_id, submitted_at in submitted:
-            # Ensure at least 3.5 seconds elapsed since submission
+        async def poll_one(
+            srv: VerifiedServer,
+            req_id: str,
+            submitted_at: float,
+        ) -> VerifiedServer | None:
             elapsed = time.monotonic() - submitted_at
             if elapsed < 3.5:
                 await asyncio.sleep(3.5 - elapsed)
 
             passed = 0
             total = len(ru_nodes)
-            for poll_attempt in range(2):
-                try:
-                    async with session.get(
-                        f"https://check-host.net/check-result/{req_id}",
-                        headers=headers,
-                        timeout=aiohttp.ClientTimeout(total=10.0),
-                    ) as resp:
-                        if resp.status != 200:
-                            break
-                        data = await resp.json(content_type=None)
-                        if isinstance(data, dict):
-                            passed, total, pending = _evaluate_check_tcp_result(data, ru_nodes)
-                            if passed > 0 or not pending:
+            best_ru_ms = 0
+            async with poll_sem:
+                for poll_attempt in range(2):
+                    try:
+                        async with session.get(
+                            f"https://check-host.net/check-result/{req_id}",
+                            headers=headers,
+                            timeout=aiohttp.ClientTimeout(total=10.0),
+                        ) as resp:
+                            if resp.status != 200:
                                 break
-                except Exception:
-                    pass
-                if poll_attempt == 0:
-                    await asyncio.sleep(2.0)
+                            data = await resp.json(content_type=None)
+                            if isinstance(data, dict):
+                                passed, total, pending, best_ru_ms = _evaluate_check_tcp_result(
+                                    data, ru_nodes
+                                )
+                                if passed > 0 or not pending:
+                                    break
+                    except Exception:
+                        pass
+                    if poll_attempt == 0:
+                        await asyncio.sleep(2.0)
 
             srv.ru_nodes_passed = passed
             srv.ru_nodes_total = total
             if passed >= 1:
                 srv.ru_verified = 1
+                srv.ru_ping_ms = best_ru_ms
+                # Use real Russia TCP RTT measured from RU ISP nodes when valid
+                if best_ru_ms > 0:
+                    srv.ping_ms = best_ru_ms
                 srv.checked_at = int(time.time())
-                ru_verified_list.append(srv)
+                return srv
+            return None
 
-    # Sort by ping ascending, deduplicate by exit IP & address:port, cap to max_final
-    ru_verified_list.sort(key=lambda s: s.ping_ms)
+        polled = await asyncio.gather(
+            *(poll_one(srv, req_id, ts) for srv, req_id, ts in submitted)
+        )
+        ru_verified_list = [s for s in polled if s is not None]
+
+    # Sort by real Russia ping ascending, deduplicate, and balance per country
+    ru_verified_list.sort(key=lambda s: (s.ping_ms, -s.ru_nodes_passed))
     deduped: list[VerifiedServer] = []
     seen_keys: set[str] = set()
+    per_country_kept: dict[str, int] = {}
+    overflow: list[VerifiedServer] = []
+
     for srv in ru_verified_list:
         key = srv.exit_ip or f"{srv.node.address}:{srv.node.port}"
         if key in seen_keys:
             continue
         seen_keys.add(key)
-        deduped.append(srv)
+        cc = srv.country_code
+        if per_country_kept.get(cc, 0) < max_per_country:
+            deduped.append(srv)
+            per_country_kept[cc] = per_country_kept.get(cc, 0) + 1
+            if len(deduped) >= max_final:
+                break
+        else:
+            overflow.append(srv)
+
+    # If we still have room below max_final, fill remaining slots with fastest overflow nodes
+    for srv in overflow:
         if len(deduped) >= max_final:
             break
+        deduped.append(srv)
 
-    # Number cleanly per country: e.g. "🇸🇪 Sweden", "🇸🇪 Sweden #2", "🇪🇪 Estonia"
+    deduped.sort(key=lambda s: (s.ping_ms, -s.ru_nodes_passed))
+
+    # Number cleanly per country: e.g. "🇫🇮 Finland", "🇫🇮 Finland #2", "🇩🇪 Germany"
     country_counts: dict[str, int] = {}
     for srv in deduped:
         cnt = country_counts.get(srv.country_code, 0) + 1
