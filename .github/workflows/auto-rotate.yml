@@ -1,0 +1,64 @@
+name: NULLGATE Auto-Rotate & Verify Nodes
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Trigger reason (e.g. admin_manual_scan)"
+        required: false
+        default: "manual"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nullgate-auto-rotate
+  cancel-in-progress: true
+
+jobs:
+  harvest-and-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "engine/requirements.txt"
+
+      - name: Install Python dependencies
+        run: pip install -r engine/requirements.txt
+
+      - name: Download latest Xray-core (Linux amd64)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"
+          unzip -o /tmp/xray.zip xray -d engine/
+          chmod +x engine/xray
+          ./engine/xray version
+
+      - name: Run NULLGATE harvester, verifier & injector
+        env:
+          SYNC_API_URL: ${{ secrets.SYNC_API_URL }}
+          INTERNAL_SYNC_SECRET: ${{ secrets.INTERNAL_SYNC_SECRET }}
+          TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
+        run: python engine/main.py
+
+      - name: Commit updated last_scan.json if changed
+        run: |
+          git config user.name "nullgate-bot"
+          git config user.email "nullgate-bot@users.noreply.github.com"
+          if ! git diff --quiet data/last_scan.json 2>/dev/null || [ -n "$(git status --porcelain data/last_scan.json)" ]; then
+            git add data/last_scan.json
+            git commit -m "chore(engine): update last_scan.json telemetry"
+            git pull --rebase origin main
+            git push
+          else
+            echo "No changes to data/last_scan.json"
+          fi
