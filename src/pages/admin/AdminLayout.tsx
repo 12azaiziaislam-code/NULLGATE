@@ -16,7 +16,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { adminApi } from '../../lib/adminApi';
+import { useI18n } from '../../lib/i18n';
 
 interface SidebarCounts {
   users: number;
@@ -27,6 +29,7 @@ interface SidebarCounts {
 
 export function AdminLayout() {
   const navigate = useNavigate();
+  const { t, dir } = useI18n();
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -72,7 +75,6 @@ export function AdminLayout() {
       .catch(() => navigate('/admin/login', { replace: true }));
   }, [navigate, refreshCounts]);
 
-  // Poll unread chats & counters every 6 seconds
   useEffect(() => {
     if (!authorized) return;
     const id = window.setInterval(refreshCounts, 6000);
@@ -107,7 +109,7 @@ export function AdminLayout() {
       <div className="flex min-h-screen items-center justify-center bg-[#040609] text-slate-400">
         <div className="flex items-center gap-2.5 text-sm">
           <Loader2 className="h-4 w-4 animate-spin text-[#00E5FF]" />
-          <span className="font-mono-tech text-xs tracking-wider">VERIFYING OPERATOR SESSION...</span>
+          <span className="font-mono-tech text-xs tracking-wider">{t.admin.verifying}</span>
         </div>
       </div>
     );
@@ -116,43 +118,38 @@ export function AdminLayout() {
   const navItems = [
     {
       to: '/admin/users',
-      label: 'Users & Live Chat',
+      label: t.admin.navUsers,
       icon: Users,
       badge: counts.unreadChats > 0 ? counts.unreadChats : null,
       badgeUrgent: counts.unreadChats > 0,
-      meta: counts.users,
     },
     {
       to: '/admin/codes',
-      label: 'Activation Codes',
+      label: t.admin.navCodes,
       icon: KeyRound,
       badge: counts.availableCodes > 0 ? counts.availableCodes : null,
       badgeUrgent: false,
-      meta: null,
     },
     {
       to: '/admin/sources',
-      label: 'GitHub Sources',
+      label: t.admin.navSources,
       icon: GitBranch,
       badge: null,
       badgeUrgent: false,
-      meta: null,
     },
     {
       to: '/admin/servers',
-      label: 'Verified Servers',
+      label: t.admin.navServers,
       icon: Server,
       badge: counts.activeServers,
       badgeUrgent: false,
-      meta: null,
     },
     {
       to: '/admin/settings',
-      label: 'Store Settings',
+      label: t.admin.navSettings,
       icon: Settings,
       badge: null,
       badgeUrgent: false,
-      meta: null,
     },
   ];
 
@@ -171,11 +168,11 @@ export function AdminLayout() {
               />
               {showLabels && (
                 <div className="min-w-0">
-                  <div className="font-mono-tech truncate text-xs font-bold tracking-[0.14em] text-white">
+                  <div dir="ltr" className="font-mono-tech truncate text-xs font-bold tracking-[0.14em] text-white">
                     NULLGATE <span className="text-[#00E5FF]">// CMD</span>
                   </div>
-                  <div className="font-mono-tech text-[9px] tracking-[0.18em] text-slate-500">
-                    STEALTH OPS v1.0
+                  <div className="font-mono-tech truncate text-[9px] tracking-[0.14em] text-slate-500">
+                    {t.admin.vaultSubtitle}
                   </div>
                 </div>
               )}
@@ -185,7 +182,7 @@ export function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -197,9 +194,9 @@ export function AdminLayout() {
                 className="hidden cursor-pointer rounded-lg p-1 text-slate-500 transition hover:bg-white/5 hover:text-white lg:inline-flex"
               >
                 {collapsed ? (
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className={`h-4 w-4 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
                 ) : (
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className={`h-4 w-4 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
                 )}
               </button>
             )}
@@ -211,15 +208,15 @@ export function AdminLayout() {
               type="button"
               onClick={handleRunScanner}
               disabled={scanning}
-              title="Trigger GitHub Actions Auto-Rotation Scan"
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#00E5FF]/35 bg-[#00E5FF]/12 px-3 py-2.5 text-xs font-semibold text-[#00E5FF] shadow-[0_0_24px_-10px_rgba(0,229,255,0.5)] transition hover:bg-[#00E5FF]/20 disabled:cursor-not-allowed disabled:opacity-60"
+              title={t.admin.runScanner}
+              className="btn-arctic flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {scanning ? (
                 <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
               ) : (
                 <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
               )}
-              {showLabels && <span>{scanning ? 'Dispatching...' : 'Run Scanner'}</span>}
+              {showLabels && <span>{scanning ? t.admin.dispatching : t.admin.runScanner}</span>}
             </button>
             {scanNotice && showLabels && (
               <div
@@ -246,7 +243,7 @@ export function AdminLayout() {
                   className={({ isActive }) =>
                     `group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition ${
                       isActive
-                        ? 'border border-[#00E5FF]/30 bg-[#00E5FF]/12 text-white shadow-[inset_0_0_16px_rgba(0,229,255,0.08)]'
+                        ? 'border border-[#00E5FF]/35 bg-[#00E5FF]/12 text-white shadow-[inset_0_1px_0_rgba(0,229,255,0.2)]'
                         : 'border border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
                     }`
                   }
@@ -285,15 +282,15 @@ export function AdminLayout() {
             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-slate-400 transition hover:bg-white/[0.04] hover:text-white"
           >
             <ExternalLink className="h-4 w-4 shrink-0" />
-            {showLabels && <span>Public Landing</span>}
+            {showLabels && <span>{t.admin.publicSite}</span>}
           </a>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-300"
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-slate-400 transition hover:bg-rose-500/12 hover:text-rose-300"
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {showLabels && <span>Sign Out</span>}
+            {showLabels && <span>{t.admin.signOut}</span>}
           </button>
         </div>
       </div>
@@ -304,7 +301,7 @@ export function AdminLayout() {
     <div className="flex min-h-screen bg-[#040609] text-slate-100">
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-white/8 transition-all duration-200 lg:block ${
+        className={`hidden shrink-0 border-e border-white/8 transition-all duration-200 lg:block ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
@@ -314,11 +311,11 @@ export function AdminLayout() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-50 flex bg-black/75 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="h-full w-72 border-r border-white/10"
+            className="h-full w-72 border-e border-white/10"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarContent(true)}
@@ -328,8 +325,8 @@ export function AdminLayout() {
 
       {/* Main Operations Viewport */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Mobile/Telemetry Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/8 bg-[#05070A]/90 px-4 py-3 backdrop-blur-xl sm:px-6">
+        {/* Top Telemetry Bar */}
+        <header className="glass-nav sticky top-0 z-30 flex items-center justify-between border-x-0 border-t-0 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -341,7 +338,7 @@ export function AdminLayout() {
             </button>
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-[#10B981]" />
-              <span className="font-mono-tech text-xs font-semibold tracking-wider text-slate-300">
+              <span dir="ltr" className="font-mono-tech text-xs font-semibold tracking-wider text-slate-300">
                 EDGE OPS • CLOUDFLARE D1
               </span>
             </div>
@@ -354,12 +351,15 @@ export function AdminLayout() {
                 className="font-mono-tech inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-[11px] font-bold text-rose-300"
               >
                 <span className="h-2 w-2 animate-ping rounded-full bg-rose-400" />
-                <span>{counts.unreadChats} UNREAD CHAT</span>
+                <span>
+                  {counts.unreadChats} {t.admin.unreadChat}
+                </span>
               </Link>
             )}
             <span className="font-mono-tech hidden rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-[11px] text-[#10B981] sm:inline-flex">
-              {counts.activeServers} VERIFIED NODES
+              {counts.activeServers} {t.admin.verifiedNodes}
             </span>
+            <LanguageSwitcher compact />
           </div>
         </header>
 

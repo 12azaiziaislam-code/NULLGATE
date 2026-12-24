@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, KeyRound, ShieldCheck, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 
@@ -43,108 +42,102 @@ export function GgselCheckoutModal({
   onOpenActivate,
 }: GgselCheckoutModalProps) {
   const { t } = useI18n();
+  if (!plan) return null;
 
   return (
-    <AnimatePresence>
-      {plan && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-card relative w-full max-w-md rounded-2xl border border-[#10B981]/35 p-6 shadow-2xl shadow-black/80 sm:p-7"
+      >
+        <button
+          type="button"
           onClick={onClose}
+          aria-label={t.pricing.modal.close}
+          className="absolute top-4 end-4 cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2 }}
-            onClick={(e) => e.stopPropagation()}
-            className="glass-card relative w-full max-w-md rounded-2xl border border-[#10B981]/30 p-6 shadow-2xl shadow-black/75 sm:p-7"
-          >
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t.pricing.modal.close}
-              className="absolute top-4 right-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
+          <X className="h-5 w-5" />
+        </button>
 
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#10B981]/30 bg-[#10B981]/10">
-                <GgselHexIcon className="h-7 w-7" />
-              </div>
-              <div>
-                <h3 className="font-display text-lg font-semibold text-white">
-                  {t.pricing.modal.title}
-                </h3>
-                <p className="text-xs text-slate-400">
-                  {t.pricing.modal.subtitle}{' '}
-                  <span className="font-semibold text-white">
-                    {plan.name} — {plan.price}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <div className="mb-5 flex items-center justify-between rounded-xl border border-white/10 bg-[#05070A]/80 px-4 py-3">
-              <div>
-                <div className="text-xs uppercase tracking-wider text-slate-400">NULLGATE VPN</div>
-                <div className="font-display text-base font-semibold text-white">
-                  {plan.name}{' '}
-                  <span className="text-xs font-normal text-slate-400">{plan.period}</span>
-                </div>
-              </div>
-              <div className="font-mono-tech text-xl font-bold text-[#00E5FF]">{plan.price}</div>
-            </div>
-
-            <a
-              href={plan.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#10B981] px-5 py-3.5 text-sm font-semibold text-[#05070A] shadow-[0_0_30px_-6px_rgba(16,185,129,0.6)] transition hover:bg-[#22c993]"
-            >
-              <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#05070A]" />
-              <span>{t.pricing.modal.payBtn}</span>
-              <ExternalLink className="h-4 w-4" />
-            </a>
-
-            <div className="mt-4 flex items-center justify-center gap-2 opacity-75">
-              <img
-                src="/assets/ggsel-logo.png"
-                alt="ggsel"
-                className="h-5 rounded bg-white/95 px-2 py-0.5 object-contain"
-              />
-              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
-                SBP • Mir • Visa/MC • Crypto
+        <div className="mb-5 flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#10B981]/35 bg-[#10B981]/12">
+            <GgselHexIcon className="h-7 w-7" />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold text-white">
+              {t.pricing.modal.title}
+            </h3>
+            <p className="text-xs text-slate-400">
+              {t.pricing.modal.subtitle}{' '}
+              <span className="font-semibold text-white">
+                {plan.name} — {plan.price}
               </span>
-            </div>
+            </p>
+          </div>
+        </div>
 
-            <div className="mt-5 rounded-xl border border-[#00E5FF]/15 bg-[#00E5FF]/[0.04] p-4">
-              <div className="mb-1 text-xs font-semibold text-[#00E5FF]">
-                {t.pricing.modal.instructionTitle}
-              </div>
-              <p className="text-xs leading-relaxed text-slate-300">
-                {t.pricing.modal.instructionBody}
-              </p>
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-white/10 bg-[#05070A]/90 px-4 py-3.5">
+          <div>
+            <div className="font-mono-tech text-[10px] tracking-wider text-slate-500 uppercase">
+              NULLGATE VPN
             </div>
+            <div className="font-display text-base font-bold text-white">
+              {plan.name}{' '}
+              <span className="text-xs font-normal text-slate-400">{plan.period}</span>
+            </div>
+          </div>
+          <div dir="ltr" className="font-mono-tech text-xl font-bold text-[#00E5FF]">
+            {plan.price}
+          </div>
+        </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenActivate();
-              }}
-              className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-slate-200 transition hover:border-[#00E5FF]/40 hover:bg-white/[0.06]"
-            >
-              <KeyRound className="h-3.5 w-3.5 text-[#00E5FF]" />
-              <span>{t.pricing.modal.haveCodeBtn}</span>
-            </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <a
+          href={plan.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#22C55E] px-5 py-3.5 text-sm font-bold text-[#05070A] shadow-[0_10px_30px_-8px_rgba(16,185,129,0.65)] transition hover:brightness-110"
+        >
+          <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#05070A]" />
+          <span>{t.pricing.modal.payBtn}</span>
+          <ExternalLink className="h-4 w-4" />
+        </a>
+
+        <div className="mt-4 flex items-center justify-center gap-2.5 opacity-85">
+          <img
+            src="/assets/ggsel-logo.png"
+            alt="ggsel"
+            className="h-5 rounded bg-white/95 px-2 py-0.5 object-contain"
+          />
+          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
+            SBP • Mir • Visa/MC • Crypto
+          </span>
+        </div>
+
+        <div className="mt-5 rounded-xl border border-[#00E5FF]/20 bg-[#00E5FF]/[0.05] p-4">
+          <div className="mb-1 text-xs font-semibold text-[#00E5FF]">
+            {t.pricing.modal.instructionTitle}
+          </div>
+          <p className="text-xs leading-relaxed text-slate-300">
+            {t.pricing.modal.instructionBody}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            onOpenActivate();
+          }}
+          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-[#00E5FF]/45 hover:bg-white/[0.08]"
+        >
+          <KeyRound className="h-3.5 w-3.5 text-[#00E5FF]" />
+          <span>{t.pricing.modal.haveCodeBtn}</span>
+        </button>
+      </div>
+    </div>
   );
 }

@@ -58,7 +58,7 @@ export function AdminSettingsPage() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border border-white/8 bg-[#090D14] p-6"
+          className="card-featured space-y-5 rounded-2xl p-6"
         >
           <div className="flex items-center gap-3 border-b border-white/8 pb-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]">
@@ -152,7 +152,7 @@ export function AdminSettingsPage() {
 
       {/* Last Scan Telemetry Snapshot */}
       {settings && (
-        <div className="rounded-2xl border border-white/8 bg-[#090D14] p-5">
+        <div className="glass-card rounded-2xl p-5">
           <div className="font-mono-tech text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
             Last Engine Sync Telemetry
           </div>

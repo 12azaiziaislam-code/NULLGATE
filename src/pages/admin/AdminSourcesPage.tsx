@@ -233,7 +233,7 @@ export function AdminSourcesPage() {
       )}
 
       {/* Sources Registry List */}
-      <div className="overflow-hidden rounded-2xl border border-white/8 bg-[#090D14]">
+      <div className="glass-card overflow-hidden rounded-2xl">
         <div className="flex items-center justify-between border-b border-white/8 bg-[#06090F] px-5 py-3">
           <span className="font-mono-tech text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
             data/sources.json ({sources.filter((s) => s.enabled).length}/{sources.length} enabled)
@@ -337,7 +337,7 @@ export function AdminSourcesPage() {
       </div>
 
       {/* Live GitHub Actions Control Panel */}
-      <div className="rounded-2xl border border-[#00E5FF]/20 bg-[#090D14] p-5 sm:p-6">
+      <div className="card-featured rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/10 text-[#00E5FF]">

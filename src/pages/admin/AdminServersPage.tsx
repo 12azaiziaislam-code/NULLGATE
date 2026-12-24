@@ -127,7 +127,7 @@ export function AdminServersPage() {
       </div>
 
       {/* Servers Table */}
-      <div className="overflow-hidden rounded-2xl border border-white/8 bg-[#090D14]">
+      <div className="glass-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-xs">
             <thead>

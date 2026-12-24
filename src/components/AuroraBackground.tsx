@@ -2,35 +2,35 @@ export function AuroraBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 overflow-hidden contain-paint"
     >
-      {/* Subtle arctic grid overlay */}
-      <div className="arctic-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+      {/* Subtle architectural cyber grid */}
+      <div className="arctic-grid absolute inset-0 opacity-55 [mask-image:radial-gradient(ellipse_75%_60%_at_50%_0%,black_30%,transparent_80%)]" />
 
-      {/* Primary deep teal-cyan silk wave */}
+      {/* Zero-blur pure radial gradient silk aura (60fps even on budget mobile GPUs) */}
       <div
-        className="animate-aurora-a absolute -top-44 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full opacity-55 blur-[115px]"
+        className="animate-aurora-a absolute -top-40 left-1/2 h-[640px] w-[1120px] -translate-x-1/2"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 45%, rgba(0, 229, 255, 0.24) 0%, rgba(4, 47, 61, 0.55) 45%, rgba(5, 7, 10, 0) 76%)',
+            'radial-gradient(ellipse 52% 46% at 50% 35%, rgba(0, 229, 255, 0.19) 0%, rgba(6, 78, 102, 0.22) 38%, rgba(5, 7, 10, 0) 74%)',
         }}
       />
 
-      {/* Secondary arctic emerald-cyan ribbon */}
+      {/* Secondary emerald-teal harmonic ribbon */}
       <div
-        className="animate-aurora-b absolute top-10 left-[12%] h-[360px] w-[620px] rounded-full opacity-40 blur-[120px]"
+        className="animate-aurora-b absolute top-12 left-1/2 h-[480px] w-[900px] -translate-x-1/2"
         style={{
           background:
-            'radial-gradient(ellipse at 40% 50%, rgba(16, 185, 129, 0.16) 0%, rgba(4, 47, 61, 0.48) 50%, rgba(5, 7, 10, 0) 78%)',
+            'radial-gradient(ellipse 46% 42% at 62% 45%, rgba(16, 185, 129, 0.13) 0%, rgba(4, 47, 61, 0.18) 42%, rgba(5, 7, 10, 0) 72%)',
         }}
       />
 
-      {/* Subtle horizon divider sheen */}
+      {/* Subtle specular horizon beam */}
       <div
         className="absolute inset-x-0 top-0 h-px"
         style={{
           background:
-            'linear-gradient(90deg, transparent 0%, rgba(0, 229, 255, 0.35) 50%, transparent 100%)',
+            'linear-gradient(90deg, transparent 10%, rgba(0, 229, 255, 0.42) 50%, transparent 90%)',
         }}
       />
     </div>

@@ -311,7 +311,7 @@ export function AdminUsersPage() {
         ].map((card) => (
           <div
             key={card.label}
-            className="rounded-2xl border border-white/8 bg-[#090D14] p-4"
+            className="glass-card rounded-2xl p-4"
           >
             <div className="font-mono-tech text-[10px] tracking-wider text-slate-500 uppercase">
               {card.label}
@@ -355,7 +355,7 @@ export function AdminUsersPage() {
       </div>
 
       {/* Smart Users Table */}
-      <div className="overflow-hidden rounded-2xl border border-white/8 bg-[#090D14]">
+      <div className="glass-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-xs">
             <thead>

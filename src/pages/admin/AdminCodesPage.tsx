@@ -193,7 +193,7 @@ export function AdminCodesPage() {
       {/* Batch Generator Panel */}
       <form
         onSubmit={handleGenerate}
-        className="rounded-2xl border border-[#00E5FF]/20 bg-[#090D14] p-5 sm:p-6"
+        className="card-featured rounded-2xl p-5 sm:p-6"
       >
         <div className="mb-4 flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#00E5FF]/30 bg-[#00E5FF]/10 text-[#00E5FF]">
@@ -373,7 +373,7 @@ export function AdminCodesPage() {
       </form>
 
       {/* Export & Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/8 bg-[#090D14] p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="glass-card flex flex-col gap-3 rounded-2xl p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
@@ -467,7 +467,7 @@ export function AdminCodesPage() {
       </div>
 
       {/* Codes Registry Table (ADMIN-ONLY BINDING TRACKER) */}
-      <div className="overflow-hidden rounded-2xl border border-white/8 bg-[#090D14]">
+      <div className="glass-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-xs">
             <thead>
