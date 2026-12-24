@@ -98,19 +98,68 @@ export function buildHappHeaders(opts: {
   title: string;
   expiresAt: number;
   includeAnnounce?: boolean;
+  customAnnounce?: string;
+  exhausted?: boolean;
+  supportUrl?: string;
 }): Record<string, string> {
+  const userinfo = opts.exhausted
+    ? `upload=1; download=0; total=1; expire=${Math.max(0, Math.floor(opts.expiresAt))}`
+    : `upload=0; download=0; total=0; expire=${Math.max(0, Math.floor(opts.expiresAt))}`;
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
     'profile-title': `base64:${toBase64Utf8(opts.title)}`,
     'profile-update-interval': '1',
     'Hide-Settings': '1',
-    'Subscription-Userinfo': `upload=0; download=0; total=0; expire=${Math.max(0, Math.floor(opts.expiresAt))}`,
+    'Subscription-Userinfo': userinfo,
     'Cache-Control': 'no-store, no-cache, must-revalidate',
   };
 
-  if (opts.includeAnnounce) {
+  if (opts.supportUrl) {
+    headers['support-url'] = opts.supportUrl;
+    headers['profile-web-page-url'] = opts.supportUrl;
+  }
+
+  if (opts.customAnnounce) {
+    headers['announce'] = `base64:${toBase64Utf8(opts.customAnnounce)}`;
+  } else if (opts.includeAnnounce) {
     headers['announce'] = `base64:${toBase64Utf8(HAPP_ANNOUNCE_TEXT)}`;
   }
 
   return headers;
+}
+
+/**
+ * Returns a single non-functional placeholder Xray JSON config so Happ reliably
+ * overwrites & clears all previously cached working servers (many Happ builds
+ * ignore empty `[]` responses and keep stale servers).
+ */
+export function buildExpiredNoticePayload(reason: 'expired' | 'banned'): string {
+  const remark =
+    reason === 'banned'
+      ? '🚫 Аккаунт заблокирован • nullgate.pages.dev'
+      : '⛔ Подписка истекла • Продлите на nullgate.pages.dev';
+
+  const placeholder = {
+    remarks: remark,
+    log: { loglevel: 'none' },
+    inbounds: [
+      {
+        tag: 'socks',
+        port: 10808,
+        listen: '127.0.0.1',
+        protocol: 'socks',
+        settings: { auth: 'noauth', udp: false },
+      },
+    ],
+    outbounds: [
+      {
+        tag: 'block',
+        protocol: 'blackhole',
+        settings: { response: { type: 'http' } },
+      },
+    ],
+  };
+
+  return JSON.stringify([placeholder]);
 }

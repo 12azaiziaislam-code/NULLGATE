@@ -11,7 +11,11 @@ import {
   timingSafeEqual,
   verifyJwt,
 } from '../crypto';
-import { buildHappHeaders, getEncryptedHappUrl } from '../happ';
+import {
+  buildExpiredNoticePayload,
+  buildHappHeaders,
+  getEncryptedHappUrl,
+} from '../happ';
 import type {
   ActivationCodeRow,
   ChatMessageRow,
@@ -503,12 +507,19 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     const subToken = c.req.param('subToken')?.trim();
     const now = nowUnix();
 
+    const origin = new URL(c.req.url).origin;
+    const renewUrl = `${origin}/profile`;
+
     if (!subToken || subToken.length < 16) {
-      return new Response(JSON.stringify([]), {
+      return new Response(buildExpiredNoticePayload('expired'), {
         status: 200,
         headers: buildHappHeaders({
           title: 'NULLGATE — EXPIRED',
           expiresAt: 0,
+          exhausted: true,
+          supportUrl: renewUrl,
+          customAnnounce:
+            'Подписка недействительна или истекла. Продлите доступ на nullgate.pages.dev • Subscription expired — renew at nullgate.pages.dev',
         }),
       });
     }
@@ -518,11 +529,15 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       .first<UserRow>();
 
     if (!user) {
-      return new Response(JSON.stringify([]), {
+      return new Response(buildExpiredNoticePayload('expired'), {
         status: 200,
         headers: buildHappHeaders({
           title: 'NULLGATE — EXPIRED',
           expiresAt: 0,
+          exhausted: true,
+          supportUrl: renewUrl,
+          customAnnounce:
+            'Подписка не найдена или удалена. Оформите доступ на nullgate.pages.dev • Subscription not found — renew at nullgate.pages.dev',
         }),
       });
     }
@@ -539,12 +554,30 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       c.executionCtx.waitUntil(updatePromise);
     }
 
-    if (user.is_banned === 1 || user.expires_at <= now) {
-      return new Response('[]', {
+    if (user.is_banned === 1) {
+      return new Response(buildExpiredNoticePayload('banned'), {
+        status: 200,
+        headers: buildHappHeaders({
+          title: 'NULLGATE — SUSPENDED',
+          expiresAt: user.expires_at,
+          exhausted: true,
+          supportUrl: renewUrl,
+          customAnnounce:
+            'Аккаунт заблокирован. Обратитесь в поддержку в личном кабинете nullgate.pages.dev • Account suspended — contact support.',
+        }),
+      });
+    }
+
+    if (user.expires_at <= now) {
+      return new Response(buildExpiredNoticePayload('expired'), {
         status: 200,
         headers: buildHappHeaders({
           title: 'NULLGATE — EXPIRED',
           expiresAt: user.expires_at,
+          exhausted: true,
+          supportUrl: renewUrl,
+          customAnnounce:
+            'Срок действия подписки истёк! Продлите доступ на nullgate.pages.dev • Subscription expired — renew at nullgate.pages.dev',
         }),
       });
     }
@@ -557,6 +590,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         title: 'NULLGATE VPN',
         expiresAt: user.expires_at,
         includeAnnounce: true,
+        supportUrl: renewUrl,
       }),
     });
   });
