@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowRight,
   Ban,
   Check,
@@ -8,11 +9,14 @@ import {
   Clock,
   Copy,
   Crown,
+  Download,
+  Eye,
   Globe2,
   KeyRound,
   Loader2,
   Megaphone,
   MessageSquare,
+  Play,
   RefreshCw,
   RotateCw,
   Search,
@@ -22,9 +26,11 @@ import {
   ShieldCheck,
   Shuffle,
   SlidersHorizontal,
+  Snowflake,
   Sparkles,
   StickyNote,
   Trash2,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -36,6 +42,7 @@ import {
   type AvailableCountryOption,
   type BulkActionType,
   type BulkScope,
+  type UserSubPreview,
   type UserTierTag,
 } from '../../lib/adminApi';
 import type { ChatMessage } from '../../lib/api';
@@ -88,14 +95,36 @@ export function AdminUsersPage() {
 
   // Deep User Command Drawer
   const [controlUser, setControlUser] = useState<AdminUser | null>(null);
+  const [drawerTab, setDrawerTab] = useState<'controls' | 'preview'>('controls');
   const [ctrlLimit, setCtrlLimit] = useState(30);
   const [ctrlCountries, setCtrlCountries] = useState<string[]>([]);
   const [ctrlBanner, setCtrlBanner] = useState('');
   const [ctrlTier, setCtrlTier] = useState<UserTierTag>('standard');
   const [ctrlNote, setCtrlNote] = useState('');
   const [ctrlSaving, setCtrlSaving] = useState(false);
-  const [tacticalBusy, setTacticalBusy] = useState<'shuffle' | 'rotate' | null>(null);
+  const [tacticalBusy, setTacticalBusy] = useState<'shuffle' | 'rotate' | 'freeze' | null>(null);
   const [copiedSub, setCopiedSub] = useState(false);
+  const [subPreview, setSubPreview] = useState<UserSubPreview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  // Instant Create Direct User Modal
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createPlan, setCreatePlan] = useState<'1m' | '3m' | 'custom'>('1m');
+  const [createDays, setCreateDays] = useState(7);
+  const [createHours, setCreateHours] = useState(0);
+  const [createLimit, setCreateLimit] = useState(30);
+  const [createTier, setCreateTier] = useState<UserTierTag>('vip');
+  const [createCountries, setCreateCountries] = useState<string[]>([]);
+  const [createBanner, setCreateBanner] = useState('');
+  const [createNote, setCreateNote] = useState('');
+  const [createSaving, setCreateSaving] = useState(false);
+  const [createdResult, setCreatedResult] = useState<{
+    user_id: string;
+    bound_code: string;
+    encrypted_happ_url: string;
+    raw_sub_url: string;
+    expires_at: number;
+  } | null>(null);
 
   // Bulk Command Modal
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -225,14 +254,149 @@ export function AdminUsersPage() {
     prevChatLenRef.current = chatMessages.length;
   }, [chatMessages]);
 
-  const openControlDrawer = (u: AdminUser) => {
+  const loadSubPreview = useCallback(async (userId: string) => {
+    setPreviewLoading(true);
+    try {
+      const data = await adminApi.previewUserSub(userId);
+      setSubPreview(data);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Preview error');
+    } finally {
+      setPreviewLoading(false);
+    }
+  }, []);
+
+  const openControlDrawer = (u: AdminUser, initialTab: 'controls' | 'preview' = 'controls') => {
     setControlUser(u);
+    setDrawerTab(initialTab);
     setCtrlLimit(u.server_limit || 30);
     setCtrlCountries(Array.isArray(u.preferred_countries) ? u.preferred_countries : []);
     setCtrlBanner(u.happ_announce || '');
     setCtrlTier((u.tier_tag as UserTierTag) || 'standard');
     setCtrlNote(u.admin_note || '');
     setCopiedSub(false);
+    setSubPreview(null);
+    if (initialTab === 'preview') {
+      loadSubPreview(u.id);
+    }
+  };
+
+  const handleFreezeSingle = async () => {
+    if (!controlUser || tacticalBusy) return;
+    setTacticalBusy('freeze');
+    try {
+      const res = await adminApi.freezeUser(controlUser.id);
+      await loadUsers();
+      setControlUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              expires_at: res.expires_at,
+              paused_remaining_seconds: res.paused_remaining_seconds,
+              status: res.paused ? 'paused' : 'active',
+            }
+          : null
+      );
+      showToast(res.paused ? uc.frozenDone : uc.resumedDone);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Error');
+    } finally {
+      setTacticalBusy(null);
+    }
+  };
+
+  const handleCopyWelcomeKit = async (u: AdminUser) => {
+    try {
+      const preview = subPreview?.user_id === u.id ? subPreview : await adminApi.previewUserSub(u.id);
+      const expText = formatDateTime(u.expires_at);
+      const lines = [
+        `NULLGATE VPN${u.tier_tag === 'vip' ? ' • VIP' : ''}`,
+        `ID: ${u.id}`,
+        u.bound_code ? `Code: ${u.bound_code}` : null,
+        `Valid until: ${expText}`,
+        `Portal: ${window.location.origin}/profile`,
+        `Happ Link: ${preview.encrypted_happ_url}`,
+      ].filter(Boolean);
+      await navigator.clipboard.writeText(lines.join('\n'));
+      showToast(uc.welcomeKitCopied);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Copy failed');
+    }
+  };
+
+  const handleCreateDirectUser = async () => {
+    if (createSaving) return;
+    setCreateSaving(true);
+    try {
+      const res = await adminApi.createDirectUser({
+        plan_type: createPlan,
+        days: createPlan === 'custom' ? createDays : undefined,
+        hours: createPlan === 'custom' ? createHours : undefined,
+        server_limit: createLimit,
+        preferred_countries: createCountries,
+        happ_announce: createBanner.trim() || null,
+        tier_tag: createTier,
+        admin_note: createNote.trim() || null,
+      });
+      setCreatedResult(res);
+      await loadUsers();
+      refreshCounts();
+      showToast(`${res.user_id} ✓`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to create user');
+    } finally {
+      setCreateSaving(false);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const list =
+      selectedIds.size > 0
+        ? users.filter((u) => selectedIds.has(u.id))
+        : filteredUsers;
+    const esc = (v: unknown) => {
+      const s = v == null ? '' : String(v);
+      return s.includes(',') || s.includes('"') || s.includes('\n')
+        ? `"${s.replace(/"/g, '""')}"`
+        : s;
+    };
+    const header = [
+      'user_id',
+      'bound_code',
+      'tier',
+      'plan',
+      'status',
+      'server_limit',
+      'preferred_countries',
+      'expires_at_iso',
+      'sub_fetch_count',
+      'unique_ips_24h',
+      'admin_note',
+    ].join(',');
+    const rows = list.map((u) =>
+      [
+        u.id,
+        u.bound_code || '',
+        u.tier_tag || 'standard',
+        u.plan_type,
+        u.status,
+        u.server_limit || 30,
+        (u.preferred_countries || []).join('|'),
+        new Date(u.expires_at * 1000).toISOString(),
+        u.sub_fetch_count || 0,
+        u.unique_ips_24h || 0,
+        u.admin_note || '',
+      ]
+        .map(esc)
+        .join(',')
+    );
+    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `nullgate-users-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const toggleCountryInList = (cc: string, setter: React.Dispatch<React.SetStateAction<string[]>>) => {
@@ -581,12 +745,34 @@ export function AdminUsersPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => {
+              setCreatedResult(null);
+              setCreateOpen(true);
+            }}
+            className="btn-primary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold"
+          >
+            <UserPlus className="h-3.5 w-3.5" />
+            <span>{uc.btnCreateUser}</span>
+          </button>
+
+          <button
+            type="button"
             disabled={users.length === 0}
             onClick={() => openBulkModal('broadcast_chat', selectedIds.size > 0 ? 'selected' : 'all')}
-            className="btn-primary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-40"
+            className="btn-secondary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium disabled:opacity-40"
           >
-            <Megaphone className="h-3.5 w-3.5" />
+            <Megaphone className="h-3.5 w-3.5 text-[#2DD4BF]" />
             <span>{uc.btnBroadcast}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={users.length === 0}
+            onClick={handleExportCsv}
+            className="btn-secondary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5 text-slate-300" />
+            <span>{uc.btnExportCsv}</span>
           </button>
 
           <button
@@ -595,7 +781,7 @@ export function AdminUsersPage() {
               loadUsers();
               refreshCounts();
             }}
-            className="btn-secondary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium"
+            className="btn-secondary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium"
           >
             <RefreshCw className="h-3.5 w-3.5 text-slate-300" />
             <span>{a.common.refresh}</span>
@@ -786,8 +972,15 @@ export function AdminUsersPage() {
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
                 {filteredUsers.map((u) => {
+                  const isPaused = u.paused_remaining_seconds != null;
                   const liveStatus =
-                    u.is_banned === 1 ? 'banned' : u.expires_at <= nowSec ? 'expired' : 'active';
+                    u.is_banned === 1
+                      ? 'banned'
+                      : isPaused
+                        ? 'paused'
+                        : u.expires_at <= nowSec
+                          ? 'expired'
+                          : 'active';
                   const isSelected = selectedIds.has(u.id);
                   const quota = u.server_limit || 30;
                   const lockedCountries = Array.isArray(u.preferred_countries)
@@ -930,13 +1123,25 @@ export function AdminUsersPage() {
                         <div
                           dir="ltr"
                           className={`font-mono-tech font-semibold ${
-                            liveStatus === 'active' ? 'text-white' : 'text-rose-400'
+                            liveStatus === 'paused'
+                              ? 'text-sky-300'
+                              : liveStatus === 'active'
+                                ? 'text-white'
+                                : 'text-rose-400'
                           }`}
                         >
-                          {formatRemaining(u.expires_at, nowSec, a.common.expired)}
+                          {liveStatus === 'paused'
+                            ? formatRemaining(
+                                nowSec + (u.paused_remaining_seconds || 0),
+                                nowSec,
+                                a.common.expired
+                              )
+                            : formatRemaining(u.expires_at, nowSec, a.common.expired)}
                         </div>
                         <div className="mt-0.5 text-[10px] text-slate-400">
-                          {a.users.until} {formatDateTime(u.expires_at)}
+                          {liveStatus === 'paused'
+                            ? uc.statusPaused
+                            : `${a.users.until} ${formatDateTime(u.expires_at)}`}
                         </div>
                       </td>
 
@@ -945,6 +1150,11 @@ export function AdminUsersPage() {
                           <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-[#10B981]/25 bg-[#10B981]/10 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]">
                             <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
                             {a.common.active}
+                          </span>
+                        )}
+                        {liveStatus === 'paused' && (
+                          <span className="font-mono-tech inline-flex items-center gap-1 rounded-md border border-sky-400/35 bg-sky-400/12 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                            <Snowflake className="h-3 w-3" /> {uc.statusPaused}
                           </span>
                         )}
                         {liveStatus === 'expired' && (
@@ -959,8 +1169,34 @@ export function AdminUsersPage() {
                         )}
                       </td>
 
-                      <td className="font-mono-tech px-4 py-3.5 text-[11px] text-slate-300">
-                        {formatDateTime(u.last_sub_fetch_at)}
+                      <td className="px-4 py-3.5">
+                        <div className="font-mono-tech text-[11px] text-slate-300">
+                          {formatDateTime(u.last_sub_fetch_at)}
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono-tech text-[10px]">
+                          <span className="text-slate-400">
+                            {u.sub_fetch_count || 0} {uc.syncsLabel}
+                          </span>
+                          {(u.unique_ips_24h || 0) > 0 && (
+                            <span
+                              title={
+                                (u.unique_ips_24h || 0) >= 4 ? uc.shareWarning : undefined
+                              }
+                              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-semibold ${
+                                (u.unique_ips_24h || 0) >= 4
+                                  ? 'border border-amber-400/40 bg-amber-500/15 text-amber-300'
+                                  : 'bg-white/[0.04] text-slate-300'
+                              }`}
+                            >
+                              {(u.unique_ips_24h || 0) >= 4 && (
+                                <AlertTriangle className="h-2.5 w-2.5" />
+                              )}
+                              <span>
+                                {u.unique_ips_24h} {uc.ips24hLabel}
+                              </span>
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-4 py-3.5">
@@ -1175,7 +1411,112 @@ export function AdminUsersPage() {
               </button>
             </div>
 
+            {/* Drawer Mode Tabs: Controls vs Live Happ X-Ray Preview */}
+            <div className="grid grid-cols-2 border-b border-white/[0.08] bg-[#161820] p-1.5">
+              <button
+                type="button"
+                onClick={() => setDrawerTab('controls')}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                  drawerTab === 'controls'
+                    ? 'bg-white/[0.1] text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>{uc.btnControl}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerTab('preview');
+                  loadSubPreview(controlUser.id);
+                }}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                  drawerTab === 'preview'
+                    ? 'bg-[#2DD4BF]/15 text-[#5EEAD4]'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>{uc.previewBtn}</span>
+              </button>
+            </div>
+
             {/* Body */}
+            {drawerTab === 'preview' ? (
+              <div className="flex-1 space-y-4 overflow-y-auto p-5">
+                {previewLoading ? (
+                  <div className="py-16 text-center">
+                    <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#2DD4BF]" />
+                  </div>
+                ) : subPreview ? (
+                  <>
+                    {/* Mini Happ Card Preview */}
+                    <div className="overflow-hidden rounded-xl border border-[#2DD4BF]/25 bg-[#121622]">
+                      <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#171C2B] px-4 py-3">
+                        <span className="font-display text-sm font-bold text-white">
+                          {subPreview.happ_title}
+                        </span>
+                        <span className="font-mono-tech rounded bg-[#2DD4BF]/15 px-2 py-0.5 text-[10px] font-semibold text-[#5EEAD4]">
+                          {subPreview.server_count} {uc.serversShort}
+                        </span>
+                      </div>
+                      <div className="border-b border-white/[0.06] bg-[#141825] px-4 py-2.5 text-[11px] leading-relaxed text-slate-300">
+                        {subPreview.happ_announce}
+                      </div>
+                      <div className="max-h-[420px] divide-y divide-white/[0.06] overflow-y-auto">
+                        {subPreview.servers.length === 0 ? (
+                          <div className="py-8 text-center text-xs text-slate-400">
+                            {uc.previewEmpty}
+                          </div>
+                        ) : (
+                          subPreview.servers.map((srv, idx) => (
+                            <div
+                              key={srv.id}
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
+                            >
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span className="font-mono-tech w-5 text-[10px] text-slate-500">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <CountryFlag
+                                  code={srv.country_code}
+                                  name={srv.country_name}
+                                  size="sm"
+                                />
+                                <div className="min-w-0">
+                                  <div className="truncate font-medium text-white">
+                                    {srv.country_name}
+                                  </div>
+                                  <div className="font-mono-tech truncate text-[10px] text-slate-400">
+                                    {srv.protocol} · :{srv.port}
+                                  </div>
+                                </div>
+                              </div>
+                              <span
+                                dir="ltr"
+                                className="font-mono-tech shrink-0 text-[11px] font-semibold text-[#2DD4BF]"
+                              >
+                                {srv.ping_ms}ms
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyWelcomeKit(controlUser)}
+                      className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>{uc.welcomeKitBtn}</span>
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            ) : (
             <div className="flex-1 space-y-6 overflow-y-auto p-5">
               {/* 1. Exact Server Quota Slider + Presets */}
               <div className="rounded-xl border border-white/[0.08] bg-[#12141A] p-4">
@@ -1353,6 +1694,34 @@ export function AdminUsersPage() {
                   {uc.tacticalTitle}
                 </div>
 
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-400/20 bg-sky-400/[0.05] p-3.5">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-sky-200">{uc.freezeTitle}</div>
+                    <div className="mt-0.5 text-[11px] leading-relaxed text-slate-300">
+                      {uc.freezeDesc}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={tacticalBusy !== null}
+                    onClick={handleFreezeSingle}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-400/15 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/25 disabled:opacity-45"
+                  >
+                    {tacticalBusy === 'freeze' ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : controlUser.paused_remaining_seconds != null ? (
+                      <Play className="h-3.5 w-3.5" />
+                    ) : (
+                      <Snowflake className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {controlUser.paused_remaining_seconds != null
+                        ? uc.resumeBtn
+                        : uc.freezeBtn}
+                    </span>
+                  </button>
+                </div>
+
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#12141A] p-3.5">
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-white">{uc.shuffleTitle}</div>
@@ -1397,20 +1766,254 @@ export function AdminUsersPage() {
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleCopySubUrl(controlUser.sub_token)}
-                  className="btn-secondary flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium"
-                >
-                  {copiedSub ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5 text-slate-300" />
-                  )}
-                  <span>{copiedSub ? uc.subCopied : uc.copySubBtn}</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopySubUrl(controlUser.sub_token)}
+                    className="btn-secondary flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium"
+                  >
+                    {copiedSub ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-slate-300" />
+                    )}
+                    <span className="truncate">{copiedSub ? uc.subCopied : uc.copySubBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyWelcomeKit(controlUser)}
+                    className="btn-secondary flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                    <span className="truncate">{uc.welcomeKitBtn}</span>
+                  </button>
+                </div>
               </div>
             </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Instant Direct User Creation Modal */}
+      {createOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setCreateOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#181A20] p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+              <div>
+                <h3 className="font-display text-base font-semibold text-white">
+                  {uc.createModalTitle}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-400">{uc.createModalSubtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {createdResult ? (
+              <div className="mt-5 space-y-4">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-300">
+                  {uc.createdTitle} ({createdResult.user_id})
+                </div>
+
+                <div className="space-y-2.5 rounded-xl border border-white/[0.08] bg-[#111216] p-4 font-mono-tech text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400">Code:</span>
+                    <span dir="ltr" className="font-semibold text-[#2DD4BF]">
+                      {createdResult.bound_code}
+                    </span>
+                  </div>
+                  <div className="border-t border-white/[0.06] pt-2.5">
+                    <div className="mb-1 text-[10px] text-slate-400">Encrypted Happ Link:</div>
+                    <div dir="ltr" className="break-all rounded bg-[#181A20] p-2 text-[11px] text-white">
+                      {createdResult.encrypted_happ_url}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(createdResult.encrypted_happ_url);
+                      showToast(uc.subCopied);
+                    }}
+                    className="btn-secondary inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-medium"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Happ Link</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const kit = [
+                        `NULLGATE VPN${createTier === 'vip' ? ' • VIP' : ''}`,
+                        `ID: ${createdResult.user_id}`,
+                        `Code: ${createdResult.bound_code}`,
+                        `Portal: ${window.location.origin}/profile`,
+                        `Happ Link: ${createdResult.encrypted_happ_url}`,
+                      ].join('\n');
+                      await navigator.clipboard.writeText(kit);
+                      showToast(uc.welcomeKitCopied);
+                    }}
+                    className="btn-primary inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>{uc.welcomeKitBtn}</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4">
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: '1m', label: '1 Month (30d)' },
+                      { id: '3m', label: '3 Months (90d)' },
+                      { id: 'custom', label: 'Custom' },
+                    ] as const
+                  ).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setCreatePlan(p.id)}
+                      className={`cursor-pointer rounded-lg border py-2 text-xs font-medium ${
+                        createPlan === p.id
+                          ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-white'
+                          : 'border-white/[0.08] bg-[#111216] text-slate-300'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                {createPlan === 'custom' && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="font-mono-tech mb-1 block text-[10px] text-slate-400">
+                        {a.common.days}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={3650}
+                        value={createDays}
+                        onChange={(e) => setCreateDays(Math.max(0, Number(e.target.value) || 0))}
+                        className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3 py-2 text-xs text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-mono-tech mb-1 block text-[10px] text-slate-400">
+                        {a.common.hours}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={23}
+                        value={createHours}
+                        onChange={(e) => setCreateHours(Math.max(0, Number(e.target.value) || 0))}
+                        className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3 py-2 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between text-xs">
+                    <span className="font-medium text-white">{uc.quotaLabel}</span>
+                    <span className="font-mono-tech font-bold text-[#2DD4BF]">
+                      {createLimit} {uc.serversShort}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={150}
+                    value={createLimit}
+                    onChange={(e) => setCreateLimit(Number(e.target.value))}
+                    className="h-1.5 w-full cursor-pointer accent-[#2DD4BF]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {TIER_OPTIONS.map((tOpt) => (
+                    <button
+                      key={tOpt}
+                      type="button"
+                      onClick={() => setCreateTier(tOpt)}
+                      className={`cursor-pointer rounded-lg border py-2 text-[11px] font-semibold ${
+                        createTier === tOpt
+                          ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-white'
+                          : 'border-white/[0.08] bg-[#111216] text-slate-300'
+                      }`}
+                    >
+                      {tierLabel(tOpt)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-white/[0.07] bg-[#111216] p-2.5">
+                  {availableCountries.map((c) => {
+                    const active = createCountries.includes(c.country_code);
+                    return (
+                      <button
+                        key={c.country_code}
+                        type="button"
+                        onClick={() => toggleCountryInList(c.country_code, setCreateCountries)}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] ${
+                          active
+                            ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-white'
+                            : 'border-white/[0.08] bg-[#181A20] text-slate-300'
+                        }`}
+                      >
+                        <CountryFlag code={c.country_code} name={c.country_name} size="xs" />
+                        <span>{c.country_name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  type="text"
+                  maxLength={280}
+                  value={createBanner}
+                  onChange={(e) => setCreateBanner(e.target.value)}
+                  placeholder={uc.bannerPlaceholder}
+                  className="w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                />
+
+                <input
+                  type="text"
+                  maxLength={500}
+                  value={createNote}
+                  onChange={(e) => setCreateNote(e.target.value)}
+                  placeholder={uc.notePlaceholder}
+                  className="w-full rounded-lg border border-white/[0.09] bg-[#111216] px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                />
+
+                <button
+                  type="button"
+                  disabled={createSaving}
+                  onClick={handleCreateDirectUser}
+                  className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold disabled:opacity-45"
+                >
+                  {createSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{uc.createSubmitBtn}</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1494,6 +2097,8 @@ export function AdminUsersPage() {
                   { id: 'adjust_duration', label: uc.dockTime },
                   { id: 'set_tier', label: uc.dockTier },
                   { id: 'shuffle_nodes', label: uc.dockShuffle },
+                  { id: 'freeze', label: uc.dockFreeze },
+                  { id: 'unfreeze', label: uc.dockUnfreeze },
                   { id: 'ban', label: uc.dockBan },
                   { id: 'unban', label: uc.dockUnban },
                   { id: 'delete', label: uc.dockDelete },
@@ -1690,6 +2295,12 @@ export function AdminUsersPage() {
               {bulkAction === 'shuffle_nodes' && (
                 <p className="rounded-xl border border-white/[0.08] bg-[#111216] p-3.5 text-xs leading-relaxed text-slate-300">
                   {uc.shuffleDesc}
+                </p>
+              )}
+
+              {(bulkAction === 'freeze' || bulkAction === 'unfreeze') && (
+                <p className="rounded-xl border border-sky-400/25 bg-sky-400/10 p-3.5 text-xs leading-relaxed text-sky-200">
+                  {uc.freezeDesc}
                 </p>
               )}
 

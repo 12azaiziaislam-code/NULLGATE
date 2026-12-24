@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { buildUserHappPayload, invalidateActivePoolCache } from '../allocator';
 import {
   USER_COOKIE_NAME,
   clearSessionCookie,
@@ -26,157 +27,38 @@ import type {
 } from '../types';
 
 const USER_SESSION_TTL = 60 * 60 * 24 * 30; // 30 days
-const SERVERS_PER_SUBSCRIPTION = 30;
-const MOBILE_FRIENDLY_PORTS = new Set([443, 8443, 2053, 2083, 2087, 2096]);
 
-interface CachedServerNode {
-  id: string;
-  country_code: string;
-  port: number;
-  protocol: string;
-  ping_ms: number;
-  injected_xray_json: string;
+async function hashIpShort(ip: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`ng_ip:${ip}`));
+  return Array.from(new Uint8Array(digest).slice(0, 6), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('');
 }
 
-// Short-lived per-isolate cache of the active verified server pool (15s TTL)
-let activePoolCache: { nodes: CachedServerNode[]; expiresAtMs: number } | null = null;
-const POOL_CACHE_TTL_MS = 15_000;
-
-function fnv1aHash(input: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-async function getActiveServerPool(db: D1Database): Promise<CachedServerNode[]> {
-  const nowMs = Date.now();
-  if (activePoolCache && activePoolCache.expiresAtMs > nowMs) {
-    return activePoolCache.nodes;
-  }
-
-  const rows = await db
-    .prepare(
-      `SELECT id, country_code, port, protocol, ping_ms, injected_xray_json
-       FROM servers
-       WHERE is_active = 1
-       ORDER BY ping_ms ASC`
-    )
-    .all<CachedServerNode>();
-
-  const nodes = (rows.results ?? []).filter((r) => {
-    const raw = (r.injected_xray_json || '').trim();
-    return raw.startsWith('{') && raw.endsWith('}');
-  });
-
-  // Prioritize mobile-friendly TSPU ports (443/8443) + REALITY + lowest Russia Eyeball ping
-  nodes.sort((a, b) => {
-    const aPort = MOBILE_FRIENDLY_PORTS.has(a.port) ? 0 : 1;
-    const bPort = MOBILE_FRIENDLY_PORTS.has(b.port) ? 0 : 1;
-    if (aPort !== bPort) return aPort - bPort;
-    const aRel = a.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
-    const bRel = b.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
-    if (aRel !== bRel) return aRel - bRel;
-    return a.ping_ms - b.ping_ms;
-  });
-
-  activePoolCache = { nodes, expiresAtMs: nowMs + POOL_CACHE_TTL_MS };
-  return nodes;
-}
-
-function parsePreferredCountries(raw: string | null | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return Array.from(
-      new Set(
-        parsed
-          .map((c) => String(c || '').trim().toUpperCase())
-          .filter((c) => /^[A-Z]{2}$/.test(c))
-      )
-    );
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Smart Per-User Load-Balanced Server Allocator:
- * - Respects exact per-user `server_limit` (1..150, default 30).
- * - Respects optional `preferred_countries` ISO-2 whitelist (gracefully falls back if empty).
- * - Deterministically distributes users across distinct server cohorts using
- *   `user.id + sub_salt` hash so Admin "Shuffle Nodes" gives a fresh set instantly!
- */
-async function buildUserHappPayload(db: D1Database, user: UserRow): Promise<string> {
-  const fullPool = await getActiveServerPool(db);
-  if (fullPool.length === 0) return '[]';
-
-  const targetCount = Math.max(
-    1,
-    Math.min(150, Number(user.server_limit) || SERVERS_PER_SUBSCRIPTION)
-  );
-  const preferred = parsePreferredCountries(user.preferred_countries);
-  let pool = fullPool;
-  if (preferred.length > 0) {
-    const allowedSet = new Set(preferred);
-    const filtered = fullPool.filter((n) => allowedSet.has((n.country_code || '').toUpperCase()));
-    if (filtered.length > 0) {
-      pool = filtered;
-    }
-  }
-
-  // Group verified servers by country (each group is already sorted by quality + lowest ping)
-  const byCountry = new Map<string, CachedServerNode[]>();
-  for (const node of pool) {
-    const cc = (node.country_code || 'XX').toUpperCase();
-    const list = byCountry.get(cc);
-    if (list) list.push(node);
-    else byCountry.set(cc, [node]);
-  }
-
-  // Order countries by their fastest available server
-  const countryGroups = Array.from(byCountry.values()).sort(
-    (a, b) => a[0].ping_ms - b[0].ping_ms
-  );
-
-  const salt = Number(user.sub_salt) || 0;
-  const userSlot = fnv1aHash(`${user.id}:${salt}`);
-  const selected: CachedServerNode[] = [];
-  const pickedIds = new Set<string>();
-  const maxRounds = Math.max(12, Math.ceil(targetCount / Math.max(1, countryGroups.length)) + 6);
-
-  // Multi-pass round-robin across countries with per-user cohort offset
-  for (let round = 0; round < maxRounds && selected.length < targetCount; round++) {
-    let addedInRound = false;
-    for (let cIdx = 0; cIdx < countryGroups.length && selected.length < targetCount; cIdx++) {
-      const grp = countryGroups[cIdx];
-      const sliceLen = Math.min(grp.length, Math.max(10, targetCount));
-      if (round >= sliceLen) continue;
-      const pickIdx = (userSlot + cIdx + round) % sliceLen;
-      const candidate = grp[pickIdx];
-      if (!pickedIds.has(candidate.id)) {
-        pickedIds.add(candidate.id);
-        selected.push(candidate);
-        addedInRound = true;
+function mergeRecentIps(
+  rawJson: string | null | undefined,
+  ipHash: string,
+  now: number
+): string {
+  const cutoff = now - 86400;
+  let list: Array<{ h: string; t: number }> = [];
+  if (rawJson) {
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (Array.isArray(parsed)) {
+        list = parsed.filter(
+          (x) => x && typeof x.h === 'string' && typeof x.t === 'number' && x.t >= cutoff
+        );
       }
-    }
-    if (!addedInRound) break;
-  }
-
-  // Fallback fill up to targetCount from active pool
-  for (const node of pool) {
-    if (selected.length >= targetCount) break;
-    if (!pickedIds.has(node.id)) {
-      pickedIds.add(node.id);
-      selected.push(node);
+    } catch {
+      list = [];
     }
   }
-
-  selected.sort((a, b) => a.ping_ms - b.ping_ms);
-  return `[${selected.map((s) => s.injected_xray_json.trim()).join(',')}]`;
+  const existing = list.find((x) => x.h === ipHash);
+  if (existing) existing.t = now;
+  else list.push({ h: ipHash, t: now });
+  list.sort((a, b) => b.t - a.t);
+  return JSON.stringify(list.slice(0, 25));
 }
 
 async function getAuthenticatedUser(
@@ -581,13 +463,30 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       });
     }
 
-    // Record fetch telemetry asynchronously so Happ never waits on a D1 write
-    const updatePromise = c.env.DB.prepare(
-      'UPDATE users SET last_sub_fetch_at = ? WHERE id = ?'
-    )
-      .bind(now, user.id)
-      .run()
-      .catch(() => {});
+    // Record fetch count + 24h privacy-hashed IP radar asynchronously so Happ never waits on D1 write
+    const clientIp = (
+      c.req.header('cf-connecting-ip') ||
+      c.req.header('x-forwarded-for')?.split(',')[0] ||
+      'unknown'
+    ).trim();
+
+    const updatePromise = (async () => {
+      try {
+        const ipHash = await hashIpShort(clientIp);
+        const nextIpsJson = mergeRecentIps(user.recent_ips_json, ipHash, now);
+        await c.env.DB.prepare(
+          `UPDATE users
+           SET last_sub_fetch_at = ?,
+               sub_fetch_count = COALESCE(sub_fetch_count, 0) + 1,
+               recent_ips_json = ?
+           WHERE id = ?`
+        )
+          .bind(now, nextIpsJson, user.id)
+          .run();
+      } catch {
+        // non-fatal telemetry write
+      }
+    })();
 
     if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
       c.executionCtx.waitUntil(updatePromise);
@@ -603,6 +502,20 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
           supportUrl: renewUrl,
           customAnnounce:
             'Аккаунт заблокирован. Обратитесь в поддержку в личном кабинете nullgate.pages.dev | Account suspended. Contact support.',
+        }),
+      });
+    }
+
+    if (user.paused_remaining_seconds != null) {
+      return new Response(buildExpiredNoticePayload('paused'), {
+        status: 200,
+        headers: buildHappHeaders({
+          title: 'NULLGATE | PAUSED',
+          expiresAt: now + Math.max(0, Number(user.paused_remaining_seconds) || 0),
+          exhausted: true,
+          supportUrl: renewUrl,
+          customAnnounce:
+            'Подписка заморожена администратором (время сохранено). Для возобновления напишите в поддержку nullgate.pages.dev',
         }),
       });
     }
@@ -766,7 +679,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     }
 
     // Invalidate per-isolate server pool cache immediately after sync
-    activePoolCache = null;
+    invalidateActivePoolCache();
 
     return c.json({
       success: true,
@@ -824,7 +737,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         );
         await c.env.DB.batch(stmts);
       }
-      activePoolCache = null;
+      invalidateActivePoolCache();
     }
 
     return c.json({

@@ -25,11 +25,32 @@ export interface AdminUser {
   sub_salt: number;
   tier_tag: UserTierTag;
   admin_note: string | null;
+  paused_remaining_seconds: number | null;
+  sub_fetch_count: number;
+  unique_ips_24h: number;
   bound_code: string | null;
   code_redeemed_at: number | null;
   code_batch_label: string | null;
   unread_count: number;
-  status: 'active' | 'expired' | 'banned';
+  status: 'active' | 'expired' | 'banned' | 'paused';
+}
+
+export interface UserSubPreview {
+  user_id: string;
+  happ_title: string;
+  happ_announce: string;
+  raw_sub_url: string;
+  encrypted_happ_url: string;
+  server_count: number;
+  servers: Array<{
+    id: string;
+    country_code: string;
+    country_name: string;
+    remark: string;
+    port: number;
+    protocol: string;
+    ping_ms: number;
+  }>;
 }
 
 export type BulkScope = 'selected' | 'all' | 'active' | 'expired' | 'banned' | 'vip';
@@ -42,6 +63,8 @@ export type BulkActionType =
   | 'shuffle_nodes'
   | 'ban'
   | 'unban'
+  | 'freeze'
+  | 'unfreeze'
   | 'delete';
 
 export interface AdminCode {
@@ -177,6 +200,42 @@ export const adminApi = {
       `/api/admin/users/${encodeURIComponent(id)}/rotate-token`,
       { method: 'POST' }
     ),
+
+  freezeUser: (id: string) =>
+    reqJson<{
+      success: boolean;
+      id: string;
+      paused: boolean;
+      expires_at: number;
+      paused_remaining_seconds: number | null;
+    }>(`/api/admin/users/${encodeURIComponent(id)}/freeze`, { method: 'POST' }),
+
+  previewUserSub: (id: string) =>
+    reqJson<UserSubPreview>(`/api/admin/users/${encodeURIComponent(id)}/preview-sub`),
+
+  createDirectUser: (payload: {
+    plan_type: '1m' | '3m' | 'custom';
+    days?: number;
+    hours?: number;
+    minutes?: number;
+    server_limit?: number;
+    preferred_countries?: string[];
+    happ_announce?: string | null;
+    tier_tag?: UserTierTag;
+    admin_note?: string | null;
+  }) =>
+    reqJson<{
+      success: boolean;
+      user_id: string;
+      bound_code: string;
+      sub_token: string;
+      expires_at: number;
+      raw_sub_url: string;
+      encrypted_happ_url: string;
+    }>('/api/admin/users/create', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   runBulkUsers: (payload: {
     scope: BulkScope;

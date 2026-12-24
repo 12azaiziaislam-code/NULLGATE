@@ -134,11 +134,13 @@ export function buildHappHeaders(opts: {
  * overwrites & clears all previously cached working servers (many Happ builds
  * ignore empty `[]` responses and keep stale servers).
  */
-export function buildExpiredNoticePayload(reason: 'expired' | 'banned'): string {
+export function buildExpiredNoticePayload(reason: 'expired' | 'banned' | 'paused'): string {
   const remark =
     reason === 'banned'
       ? '🚫 Аккаунт заблокирован • nullgate.pages.dev'
-      : '⛔ Подписка истекла • Продлите на nullgate.pages.dev';
+      : reason === 'paused'
+        ? '⏸ Подписка заморожена • Возобновите через поддержку nullgate.pages.dev'
+        : '⛔ Подписка истекла • Продлите на nullgate.pages.dev';
 
   const placeholder = {
     remarks: remark,

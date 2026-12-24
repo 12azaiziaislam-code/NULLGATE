@@ -19,7 +19,10 @@ CREATE TABLE IF NOT EXISTS users (
   happ_announce TEXT,
   sub_salt INTEGER NOT NULL DEFAULT 0,
   tier_tag TEXT NOT NULL DEFAULT 'standard',
-  admin_note TEXT
+  admin_note TEXT,
+  paused_remaining_seconds INTEGER,
+  sub_fetch_count INTEGER NOT NULL DEFAULT 0,
+  recent_ips_json TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_expires_at ON users (expires_at);

@@ -38,6 +38,9 @@ export interface UserRow {
   sub_salt?: number;
   tier_tag?: string;
   admin_note?: string | null;
+  paused_remaining_seconds?: number | null;
+  sub_fetch_count?: number;
+  recent_ips_json?: string | null;
 }
 
 export interface ActivationCodeRow {

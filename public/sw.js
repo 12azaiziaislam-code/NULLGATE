@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nullgate-shell-v13';
+const CACHE_NAME = 'nullgate-shell-v14';
 const OFFLINE_ASSETS = [
   '/manifest.webmanifest',
   '/favicon.ico',

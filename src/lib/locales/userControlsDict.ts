@@ -68,6 +68,29 @@ export interface UserControlsDict {
   bulkDeleteWarn: string;
   bulkSuccess: (n: number) => string;
   tierFilterAll: string;
+  btnCreateUser: string;
+  btnExportCsv: string;
+  statusPaused: string;
+  syncsLabel: string;
+  ips24hLabel: string;
+  shareWarning: string;
+  freezeTitle: string;
+  freezeDesc: string;
+  freezeBtn: string;
+  resumeBtn: string;
+  frozenDone: string;
+  resumedDone: string;
+  previewBtn: string;
+  previewTitle: string;
+  previewEmpty: string;
+  welcomeKitBtn: string;
+  welcomeKitCopied: string;
+  createModalTitle: string;
+  createModalSubtitle: string;
+  createSubmitBtn: string;
+  createdTitle: string;
+  dockFreeze: string;
+  dockUnfreeze: string;
 }
 
 const DICT: Record<Lang, UserControlsDict> = {
@@ -139,6 +162,29 @@ const DICT: Record<Lang, UserControlsDict> = {
     bulkDeleteWarn: 'Выбранные аккаунты и их чаты будут удалены навсегда, а коды отозваны.',
     bulkSuccess: (n) => `Готово! Обновлено пользователей: ${n}`,
     tierFilterAll: 'Все группы',
+    btnCreateUser: 'Создать аккаунт',
+    btnExportCsv: 'Экспорт CSV',
+    statusPaused: 'ПАУЗА',
+    syncsLabel: 'обновл.',
+    ips24hLabel: 'IP / 24ч',
+    shareWarning: 'Подозрение на слив ссылки',
+    freezeTitle: 'Заморозка / пауза подписки',
+    freezeDesc: 'Приостанавливает доступ в Happ и сохраняет оставшееся время с точностью до секунды.',
+    freezeBtn: 'Заморозить',
+    resumeBtn: 'Возобновить',
+    frozenDone: 'Подписка заморожена (время сохранено)',
+    resumedDone: 'Подписка возобновлена с сохранённым временем',
+    previewBtn: 'Просмотр серверов в Happ',
+    previewTitle: 'Живой X-Ray предпросмотр подписки',
+    previewEmpty: 'Нет активных серверов в пуле',
+    welcomeKitBtn: 'Копировать готовый пакет для клиента',
+    welcomeKitCopied: 'Готовое сообщение с кодом и Happ-ссылкой скопировано',
+    createModalTitle: 'Мгновенное создание аккаунта',
+    createModalSubtitle: 'Выдайте VIP, тест или прямой доступ без ggsel и сразу получите зашифрованную ссылку Happ.',
+    createSubmitBtn: 'Создать и выдать ссылку Happ',
+    createdTitle: 'Аккаунт успешно создан!',
+    dockFreeze: 'Заморозить',
+    dockUnfreeze: 'Разморозить',
   },
   ar: {
     btnControl: 'تحكم ذكي',
@@ -208,6 +254,29 @@ const DICT: Record<Lang, UserControlsDict> = {
     bulkDeleteWarn: 'سيتم حذف جميع الحسابات المحددة ورسائلها نهائياً وإلغاء أكوادها.',
     bulkSuccess: (n) => `تم التنفيذ بنجاح على ${n} مستخدم`,
     tierFilterAll: 'كل التصنيفات',
+    btnCreateUser: 'إنشاء حساب مباشر',
+    btnExportCsv: 'تصدير CSV',
+    statusPaused: 'مجمّد',
+    syncsLabel: 'تحديث',
+    ips24hLabel: 'IP / 24س',
+    shareWarning: 'تنبيه: مشاركة أو تسريب محتمل للرابط',
+    freezeTitle: 'تجميد / استئناف الاشتراك',
+    freezeDesc: 'يوقف الاتصال مؤقتاً داخل Happ مع حفظ الوقت المتبقي للمستخدم بالثانية حتى عودته.',
+    freezeBtn: 'تجميد الآن',
+    resumeBtn: 'استئناف',
+    frozenDone: 'تم تجميد الاشتراك وحفظ الوقت المتبقي بالثانية',
+    resumedDone: 'تم استئناف الاشتراك واسترجاع كامل الوقت المتبقي',
+    previewBtn: 'معاينة سيرفرات المستخدم في Happ',
+    previewTitle: 'معاينة حية لما يظهر للمستخدم داخل Happ',
+    previewEmpty: 'لا توجد سيرفرات نشطة حالياً',
+    welcomeKitBtn: 'نسخ بطاقة تسليم جاهزة للعميل',
+    welcomeKitCopied: 'تم نسخ رسالة التسليم الكاملة (الكود + رابط Happ المشفر)',
+    createModalTitle: 'إنشاء مستخدم مباشر فوراً',
+    createModalSubtitle: 'أنشئ حساب VIP أو تجريبي أو بيع مباشر بدون المرور بـ ggsel واحصل فوراً على رابط Happ المشفّر.',
+    createSubmitBtn: 'إنشاء وتوليد رابط Happ',
+    createdTitle: 'تم إنشاء الحساب بنجاح!',
+    dockFreeze: 'تجميد',
+    dockUnfreeze: 'استئناف',
   },
   en: {
     btnControl: 'Control',
@@ -277,6 +346,29 @@ const DICT: Record<Lang, UserControlsDict> = {
     bulkDeleteWarn: 'Selected accounts and chat logs will be permanently deleted and codes revoked.',
     bulkSuccess: (n) => `Applied successfully to ${n} user(s)`,
     tierFilterAll: 'All tiers',
+    btnCreateUser: 'Create User',
+    btnExportCsv: 'Export CSV',
+    statusPaused: 'PAUSED',
+    syncsLabel: 'syncs',
+    ips24hLabel: 'IPs / 24h',
+    shareWarning: 'Possible leaked or shared link',
+    freezeTitle: 'Freeze / Pause Subscription',
+    freezeDesc: 'Pauses Happ access immediately while preserving exact remaining time down to the second.',
+    freezeBtn: 'Freeze',
+    resumeBtn: 'Resume',
+    frozenDone: 'Subscription frozen (remaining time preserved)',
+    resumedDone: 'Subscription resumed with exact saved time',
+    previewBtn: 'Inspect Live Happ Servers',
+    previewTitle: 'Live Happ Subscription X-Ray Preview',
+    previewEmpty: 'No active servers in pool',
+    welcomeKitBtn: 'Copy Customer Welcome Kit',
+    welcomeKitCopied: 'Formatted customer kit (code + encrypted Happ link) copied',
+    createModalTitle: 'Create Direct Account Instantly',
+    createModalSubtitle: 'Provision VIP, trial, or direct-sale access without ggsel and receive a ready Happ link.',
+    createSubmitBtn: 'Create & Generate Happ Link',
+    createdTitle: 'Account Created Successfully!',
+    dockFreeze: 'Freeze',
+    dockUnfreeze: 'Resume',
   },
   fr: {
     btnControl: 'Contrôle',
@@ -346,6 +438,29 @@ const DICT: Record<Lang, UserControlsDict> = {
     bulkDeleteWarn: 'Les comptes sélectionnés seront supprimés définitivement.',
     bulkSuccess: (n) => `Appliqué avec succès à ${n} utilisateur(s)`,
     tierFilterAll: 'Tous rangs',
+    btnCreateUser: 'Créer compte',
+    btnExportCsv: 'Export CSV',
+    statusPaused: 'EN PAUSE',
+    syncsLabel: 'syncs',
+    ips24hLabel: 'IP / 24h',
+    shareWarning: 'Partage ou fuite possible du lien',
+    freezeTitle: 'Geler / Reprendre l’abonnement',
+    freezeDesc: 'Met l’accès Happ en pause en conservant le temps restant à la seconde près.',
+    freezeBtn: 'Geler',
+    resumeBtn: 'Reprendre',
+    frozenDone: 'Abonnement gelé (temps conservé)',
+    resumedDone: 'Abonnement repris avec le temps exact',
+    previewBtn: 'Aperçu en direct des serveurs Happ',
+    previewTitle: 'Aperçu X-Ray de l’abonnement Happ',
+    previewEmpty: 'Aucun serveur actif',
+    welcomeKitBtn: 'Copier le kit client prêt à envoyer',
+    welcomeKitCopied: 'Message complet (code + lien Happ chiffré) copié',
+    createModalTitle: 'Créer un compte direct',
+    createModalSubtitle: 'Créez un accès VIP ou d’essai instantané avec lien Happ chiffré.',
+    createSubmitBtn: 'Créer et générer le lien Happ',
+    createdTitle: 'Compte créé avec succès !',
+    dockFreeze: 'Geler',
+    dockUnfreeze: 'Reprendre',
   },
   zh: {
     btnControl: '高级控制',
@@ -415,6 +530,29 @@ const DICT: Record<Lang, UserControlsDict> = {
     bulkDeleteWarn: '所选账号及聊天记录将被永久删除，激活码将作废。',
     bulkSuccess: (n) => `已成功应用至 ${n} 位用户`,
     tierFilterAll: '全部等级',
+    btnCreateUser: '直接创建账号',
+    btnExportCsv: '导出 CSV',
+    statusPaused: '已冻结',
+    syncsLabel: '次同步',
+    ips24hLabel: 'IP / 24h',
+    shareWarning: '疑似链接泄露或多人共享',
+    freezeTitle: '冻结 / 恢复订阅',
+    freezeDesc: '立即暂停 Happ 连接并精确保存剩余时长至秒级。',
+    freezeBtn: '冻结订阅',
+    resumeBtn: '恢复订阅',
+    frozenDone: '已冻结订阅并保存剩余时间',
+    resumedDone: '已恢复订阅并还原剩余时间',
+    previewBtn: '实时预览 Happ 节点列表',
+    previewTitle: 'Happ 订阅实时透视预览',
+    previewEmpty: '当前无可用节点',
+    welcomeKitBtn: '复制客户发货模板',
+    welcomeKitCopied: '已复制完整发货信息（激活码 + 加密 Happ 链接）',
+    createModalTitle: '直接创建专属账号',
+    createModalSubtitle: '无需经过 ggsel，一键发放 VIP / 试用账号并生成加密 Happ 链接。',
+    createSubmitBtn: '立即创建并生成 Happ 链接',
+    createdTitle: '账号创建成功！',
+    dockFreeze: '冻结',
+    dockUnfreeze: '解冻',
   },
   hi: {
     btnControl: 'नियंत्रण',
@@ -484,6 +622,29 @@ const DICT: Record<Lang, UserControlsDict> = {
     bulkDeleteWarn: 'चयनित खाते और चैट स्थायी रूप से हटा दिए जाएंगे।',
     bulkSuccess: (n) => `${n} उपयोगकर्ता(ओं) पर सफलतापूर्वक लागू`,
     tierFilterAll: 'सभी स्तर',
+    btnCreateUser: 'नया खाता बनाएँ',
+    btnExportCsv: 'CSV एक्सपोर्ट',
+    statusPaused: 'फ़्रीज़',
+    syncsLabel: 'सिंक',
+    ips24hLabel: 'IP / 24घं',
+    shareWarning: 'संभावित लिंक शेयरिंग चेतावनी',
+    freezeTitle: 'सब्सक्रिप्शन फ़्रीज़ / फिर से शुरू करें',
+    freezeDesc: 'Happ एक्सेस रोकता है और बचा हुआ समय सेकंड तक सुरक्षित रखता है।',
+    freezeBtn: 'फ़्रीज़ करें',
+    resumeBtn: 'शुरू करें',
+    frozenDone: 'सब्सक्रिप्शन फ़्रीज़ किया गया (समय सुरक्षित)',
+    resumedDone: 'सब्सक्रिप्शन फिर से शुरू किया गया',
+    previewBtn: 'लाइव Happ सर्वर प्रीव्यू देखें',
+    previewTitle: 'लाइव Happ सब्सक्रिप्शन एक्स-रे प्रीव्यू',
+    previewEmpty: 'कोई सक्रिय सर्वर नहीं',
+    welcomeKitBtn: 'कस्टमर वेलकम किट कॉपी करें',
+    welcomeKitCopied: 'कोड और एन्क्रिप्टेड Happ लिंक कॉपी हो गया',
+    createModalTitle: 'डायरेक्ट खाता तुरंत बनाएँ',
+    createModalSubtitle: 'ggsel के बिना VIP या ट्रायल खाता बनाएँ और तुरंत Happ लिंक पाएँ।',
+    createSubmitBtn: 'बनाएँ और Happ लिंक प्राप्त करें',
+    createdTitle: 'खाता सफलतापूर्वक बन गया!',
+    dockFreeze: 'फ़्रीज़',
+    dockUnfreeze: 'शुरू करें',
   },
 };
 

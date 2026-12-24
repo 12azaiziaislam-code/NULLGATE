@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { selectServersForUser } from '../allocator';
 import {
   ADMIN_COOKIE_NAME,
   clearSessionCookie,
@@ -6,6 +7,7 @@ import {
   generateActivationCode,
   generateCodeId,
   generateSubToken,
+  generateUserId,
   getSessionCookie,
   nowUnix,
   setSessionCookie,
@@ -14,6 +16,7 @@ import {
   toBase64Utf8,
   verifyJwt,
 } from '../crypto';
+import { getEncryptedHappUrl } from '../happ';
 import type {
   AdminSessionPayload,
   ChatMessageRow,
@@ -114,6 +117,24 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
     }
   }
 
+  function countUniqueIps24h(raw: string | null | undefined, now: number): number {
+    if (!raw) return 0;
+    const cutoff = now - 86400;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return 0;
+      const set = new Set<string>();
+      for (const x of parsed) {
+        if (x && typeof x.h === 'string' && typeof x.t === 'number' && x.t >= cutoff) {
+          set.add(x.h);
+        }
+      }
+      return set.size;
+    } catch {
+      return 0;
+    }
+  }
+
   router.get('/users', async (c) => {
     const now = nowUnix();
     const [rows, countryRows] = await Promise.all([
@@ -134,6 +155,9 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
           COALESCE(u.sub_salt, 0) AS sub_salt,
           COALESCE(u.tier_tag, 'standard') AS tier_tag,
           u.admin_note,
+          u.paused_remaining_seconds,
+          COALESCE(u.sub_fetch_count, 0) AS sub_fetch_count,
+          u.recent_ips_json,
           ac.code AS bound_code,
           ac.redeemed_at AS code_redeemed_at,
           ac.batch_label AS code_batch_label,
@@ -161,6 +185,9 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
         sub_salt: number;
         tier_tag: string;
         admin_note: string | null;
+        paused_remaining_seconds: number | null;
+        sub_fetch_count: number;
+        recent_ips_json: string | null;
         bound_code: string | null;
         code_redeemed_at: number | null;
         code_batch_label: string | null;
@@ -181,11 +208,20 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
     ]);
 
     const users = (rows.results ?? []).map((u) => {
+      const isPaused = u.paused_remaining_seconds != null;
       const status =
-        u.is_banned === 1 ? 'banned' : u.expires_at <= now ? 'expired' : 'active';
+        u.is_banned === 1
+          ? 'banned'
+          : isPaused
+            ? 'paused'
+            : u.expires_at <= now
+              ? 'expired'
+              : 'active';
+      const { recent_ips_json, ...rest } = u;
       return {
-        ...u,
+        ...rest,
         preferred_countries: parseStoredCountries(u.preferred_countries),
+        unique_ips_24h: countUniqueIps24h(recent_ips_json, now),
         status,
       };
     });
@@ -195,6 +231,110 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
       users,
       available_countries: countryRows.results ?? [],
     });
+  });
+
+  // --- Instant Direct Account Provisioning (Zero ggsel friction for VIP / Trials / Direct Sales) ---
+  router.post('/users/create', async (c) => {
+    let body: {
+      plan_type?: '1m' | '3m' | 'custom';
+      days?: number;
+      hours?: number;
+      minutes?: number;
+      server_limit?: number;
+      preferred_countries?: string[];
+      happ_announce?: string | null;
+      tier_tag?: string;
+      admin_note?: string | null;
+    };
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: 'Invalid JSON payload.' }, 400);
+    }
+
+    const now = nowUnix();
+    const planType: '1m' | '3m' | 'custom' =
+      body.plan_type === '1m' || body.plan_type === '3m' ? body.plan_type : 'custom';
+
+    let durationSeconds = PLAN_1M_SECONDS;
+    if (planType === '1m') durationSeconds = PLAN_1M_SECONDS;
+    else if (planType === '3m') durationSeconds = PLAN_3M_SECONDS;
+    else {
+      const d = Math.max(0, Math.floor(Number(body.days) || 0));
+      const h = Math.max(0, Math.floor(Number(body.hours) || 0));
+      const m = Math.max(0, Math.floor(Number(body.minutes) || 0));
+      durationSeconds = d * 86400 + h * 3600 + m * 60;
+      if (durationSeconds < 60) durationSeconds = 86400; // default 1 day
+    }
+
+    const userId = generateUserId();
+    const subToken = generateSubToken();
+    const codeId = generateCodeId();
+    const prefix = planType === '1m' ? 'NG1M' : planType === '3m' ? 'NG3M' : 'NGVIP';
+    const loginCode = generateActivationCode(prefix);
+    const expiresAt = now + durationSeconds;
+    const serverLimit = Math.max(1, Math.min(150, Math.floor(Number(body.server_limit) || 30)));
+    const cleanedCountries = normalizeCountryList(body.preferred_countries);
+    const countriesJson = cleanedCountries.length > 0 ? JSON.stringify(cleanedCountries) : null;
+    const announce = (body.happ_announce || '').trim().slice(0, 280) || null;
+    const rawTier = String(body.tier_tag || 'standard').trim().toLowerCase();
+    const tierTag = ALLOWED_TIERS.has(rawTier) ? rawTier : 'standard';
+    const note = (body.admin_note || '').trim().slice(0, 500) || null;
+
+    await c.env.DB.batch([
+      c.env.DB.prepare(
+        `INSERT INTO activation_codes
+          (id, code, plan_type, duration_seconds, batch_label, status, redeemed_by_user_id, redeemed_at, created_at)
+         VALUES (?, ?, ?, ?, 'admin-direct', 'redeemed', NULL, ?, ?)`
+      ).bind(codeId, loginCode, planType, durationSeconds, now, now),
+      c.env.DB.prepare(
+        `INSERT INTO users
+          (id, sub_token, plan_type, expires_at, is_banned, ban_reason, bound_code_id, created_at,
+           server_limit, preferred_countries, happ_announce, sub_salt, tier_tag, admin_note)
+         VALUES (?, ?, ?, ?, 0, NULL, ?, ?, ?, ?, ?, 0, ?, ?)`
+      ).bind(
+        userId,
+        subToken,
+        planType,
+        expiresAt,
+        codeId,
+        now,
+        serverLimit,
+        countriesJson,
+        announce,
+        tierTag,
+        note
+      ),
+      c.env.DB.prepare('UPDATE activation_codes SET redeemed_by_user_id = ? WHERE id = ?').bind(
+        userId,
+        codeId
+      ),
+    ]);
+
+    const origin = new URL(c.req.url).origin;
+    const relayRow = await c.env.DB.prepare(
+      "SELECT value FROM settings WHERE key = 'sub_relay_url'"
+    ).first<{ value: string }>();
+    const relayBase = (relayRow?.value || '').trim().replace(/\/+$/, '');
+    const subBase =
+      relayBase && (relayBase.startsWith('https://') || relayBase.startsWith('http://'))
+        ? relayBase
+        : origin;
+    const rawSubUrl = `${subBase}/api/sub/${subToken}`;
+    const encryptedHappUrl = await getEncryptedHappUrl(c.env, rawSubUrl);
+
+    return c.json(
+      {
+        success: true,
+        user_id: userId,
+        bound_code: loginCode,
+        sub_token: subToken,
+        expires_at: expiresAt,
+        raw_sub_url: rawSubUrl,
+        encrypted_happ_url: encryptedHappUrl,
+      },
+      201
+    );
   });
 
   // --- Bulk Multi-User Command Engine (MUST come before /users/:id/*) ---
@@ -211,6 +351,8 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
         | 'shuffle_nodes'
         | 'ban'
         | 'unban'
+        | 'freeze'
+        | 'unfreeze'
         | 'delete';
       message?: string;
       happ_announce?: string | null;
@@ -385,6 +527,26 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
           )
         );
       }
+    } else if (action === 'freeze') {
+      for (const u of targetRows) {
+        const rem = Math.max(0, u.expires_at - now);
+        stmts.push(
+          c.env.DB.prepare(
+            'UPDATE users SET paused_remaining_seconds = COALESCE(paused_remaining_seconds, ?) WHERE id = ?'
+          ).bind(rem, u.id)
+        );
+      }
+    } else if (action === 'unfreeze') {
+      for (const u of targetRows) {
+        stmts.push(
+          c.env.DB.prepare(
+            `UPDATE users
+             SET expires_at = CASE WHEN paused_remaining_seconds IS NOT NULL THEN ? + paused_remaining_seconds ELSE expires_at END,
+                 paused_remaining_seconds = NULL
+             WHERE id = ?`
+          ).bind(now, u.id)
+        );
+      }
     } else if (action === 'delete') {
       for (const u of targetRows) {
         stmts.push(
@@ -524,6 +686,104 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
       .run();
 
     return c.json({ success: true, id: userId, sub_token: nextToken });
+  });
+
+  // Freeze / Resume Subscription (preserves exact remaining time down to the second!)
+  router.post('/users/:id/freeze', async (c) => {
+    const userId = c.req.param('id');
+    const now = nowUnix();
+    const user = await c.env.DB.prepare(
+      'SELECT id, expires_at, paused_remaining_seconds FROM users WHERE id = ?'
+    )
+      .bind(userId)
+      .first<{ id: string; expires_at: number; paused_remaining_seconds: number | null }>();
+    if (!user) return c.json({ error: 'User not found.' }, 404);
+
+    if (user.paused_remaining_seconds != null) {
+      const nextExpires = now + Math.max(0, user.paused_remaining_seconds);
+      await c.env.DB.prepare(
+        'UPDATE users SET expires_at = ?, paused_remaining_seconds = NULL WHERE id = ?'
+      )
+        .bind(nextExpires, userId)
+        .run();
+      return c.json({
+        success: true,
+        id: userId,
+        paused: false,
+        expires_at: nextExpires,
+        paused_remaining_seconds: null,
+      });
+    } else {
+      const rem = Math.max(0, user.expires_at - now);
+      await c.env.DB.prepare(
+        'UPDATE users SET paused_remaining_seconds = ? WHERE id = ?'
+      )
+        .bind(rem, userId)
+        .run();
+      return c.json({
+        success: true,
+        id: userId,
+        paused: true,
+        expires_at: user.expires_at,
+        paused_remaining_seconds: rem,
+      });
+    }
+  });
+
+  // Live Happ X-Ray Preview: see the EXACT servers, title, banner & encrypted link this user receives!
+  router.get('/users/:id/preview-sub', async (c) => {
+    const userId = c.req.param('id');
+    const user = await c.env.DB.prepare('SELECT * FROM users WHERE id = ?')
+      .bind(userId)
+      .first<{
+        id: string;
+        sub_token: string;
+        server_limit: number;
+        preferred_countries: string | null;
+        happ_announce: string | null;
+        sub_salt: number;
+        tier_tag: string;
+        expires_at: number;
+        is_banned: number;
+        paused_remaining_seconds: number | null;
+      }>();
+    if (!user) return c.json({ error: 'User not found.' }, 404);
+
+    const origin = new URL(c.req.url).origin;
+    const relayRow = await c.env.DB.prepare(
+      "SELECT value FROM settings WHERE key = 'sub_relay_url'"
+    ).first<{ value: string }>();
+    const relayBase = (relayRow?.value || '').trim().replace(/\/+$/, '');
+    const subBase =
+      relayBase && (relayBase.startsWith('https://') || relayBase.startsWith('http://'))
+        ? relayBase
+        : origin;
+    const rawSubUrl = `${subBase}/api/sub/${user.sub_token}`;
+
+    const [servers, encryptedHappUrl] = await Promise.all([
+      selectServersForUser(c.env.DB, user),
+      getEncryptedHappUrl(c.env, rawSubUrl),
+    ]);
+
+    return c.json({
+      user_id: user.id,
+      happ_title: user.tier_tag === 'vip' ? 'NULLGATE VPN • VIP' : 'NULLGATE VPN',
+      happ_announce:
+        (user.happ_announce || '').trim() ||
+        'Unlimited devices supported. Speed decreases as more devices connect simultaneously.',
+      raw_sub_url: rawSubUrl,
+      encrypted_happ_url: encryptedHappUrl,
+      server_count: servers.length,
+      servers: servers.map((s) => ({
+        id: s.id,
+        country_code: s.country_code,
+        country_name: s.country_name,
+        remark: s.remark,
+        port: s.port,
+        protocol: s.protocol,
+        ping_ms: s.ping_ms,
+      })),
+    });
   });
 
   router.patch('/users/:id/ban', async (c) => {
