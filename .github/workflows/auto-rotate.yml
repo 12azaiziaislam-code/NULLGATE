@@ -67,7 +67,7 @@ jobs:
           --shard-index ${{ matrix.shard }}
           --shard-total 4
           --concurrency 64
-          --max-gate2-seconds 75
+          --max-gate2-seconds 95
           --target-gemini 115
           --max-per-country-pool 20
           --ru-candidates 115
@@ -121,13 +121,19 @@ jobs:
 
       - name: Commit updated last_scan.json if changed
         run: |
+          set -euo pipefail
           git config user.name "nullgate-bot"
           git config user.email "nullgate-bot@users.noreply.github.com"
-          if ! git diff --quiet data/last_scan.json 2>/dev/null || [ -n "$(git status --porcelain data/last_scan.json)" ]; then
-            git add data/last_scan.json
-            git commit -m "chore(engine): update last_scan.json telemetry"
-            git pull --rebase origin main
-            git push
-          else
-            echo "No changes to data/last_scan.json"
+          if [ -f data/last_scan.json ]; then
+            cp data/last_scan.json /tmp/new_last_scan.json
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/new_last_scan.json data/last_scan.json
+            if ! git diff --quiet data/last_scan.json 2>/dev/null || [ -n "$(git status --porcelain data/last_scan.json)" ]; then
+              git add data/last_scan.json
+              git commit -m "chore(engine): update last_scan.json telemetry [skip ci]"
+              git push origin HEAD:main
+            else
+              echo "No changes to data/last_scan.json"
+            fi
           fi
