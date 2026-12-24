@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
   ArrowRight,
@@ -77,7 +77,7 @@ function ProtocolBadges({ protocol }: { protocol: string }) {
       >
         {isReality ? 'REALITY' : 'TLS'}
       </span>
-      <span className="rounded-md border border-white/[0.09] bg-white/[0.04] px-1.5 py-0.5 text-zinc-300">
+      <span className="rounded-md border border-white/[0.09] bg-white/[0.04] px-1.5 py-0.5 text-slate-200">
         {net}
       </span>
       {hasFrag && (
@@ -253,7 +253,7 @@ export function AdminServersPage() {
           <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             {a.servers.title}
           </h1>
-          <p className="mt-1 text-xs text-zinc-400 sm:text-sm">{a.servers.subtitle}</p>
+          <p className="mt-1 text-xs text-slate-300 sm:text-sm">{a.servers.subtitle}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -274,14 +274,14 @@ export function AdminServersPage() {
             title={a.common.refresh}
             className="btn-secondary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-zinc-400 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-slate-300 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">{a.common.refresh}</span>
           </button>
         </div>
       </div>
 
       {/* Unified Architectural Telemetry KPI Bar */}
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.085] bg-white/[0.07] lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-400/18 bg-white/[0.07] lg:grid-cols-4">
         {[
           {
             label: a.servers.kpiNodes,
@@ -297,7 +297,7 @@ export function AdminServersPage() {
             sub: countrySummaries.slice(0, 4).map((c) => c.code).join(' · ') || '—',
             icon: Globe2,
             accent: 'text-white',
-            iconColor: 'text-zinc-300',
+            iconColor: 'text-slate-200',
           },
           {
             label: a.servers.kpiAvgPing,
@@ -320,7 +320,7 @@ export function AdminServersPage() {
           return (
             <SpotlightCard key={card.label} className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-[11px] font-medium text-zinc-400">
+                <span className="truncate text-[11px] font-medium text-slate-300">
                   {card.label}
                 </span>
                 <Icon className={`h-4 w-4 shrink-0 ${card.iconColor}`} />
@@ -331,7 +331,7 @@ export function AdminServersPage() {
               >
                 {card.val}
               </div>
-              <div dir="ltr" className="font-mono-tech mt-1.5 truncate text-[10px] text-zinc-500">
+              <div dir="ltr" className="font-mono-tech mt-1.5 truncate text-[10px] text-slate-400">
                 {card.sub}
               </div>
             </SpotlightCard>
@@ -349,7 +349,7 @@ export function AdminServersPage() {
               className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                 countryFilter === 'ALL'
                   ? 'border-[#06D6F2]/45 bg-[#06D6F2]/12 text-white'
-                  : 'border-white/[0.08] bg-[#0B0F17] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                  : 'border-slate-400/16 bg-[#121C33] text-slate-300 hover:border-white/20 hover:text-zinc-200'
               }`}
             >
               <Globe2 className="h-3.5 w-3.5 text-[#06D6F2]" />
@@ -369,7 +369,7 @@ export function AdminServersPage() {
                   className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                     active
                       ? 'border-[#06D6F2]/50 bg-[#06D6F2]/14 text-white'
-                      : 'border-white/[0.08] bg-[#0B0F17] text-zinc-300 hover:border-white/20 hover:bg-[#101622]'
+                      : 'border-slate-400/16 bg-[#121C33] text-slate-200 hover:border-white/20 hover:bg-[#101622]'
                   }`}
                 >
                   <CountryFlag code={c.code} name={c.name} size="xs" />
@@ -377,7 +377,7 @@ export function AdminServersPage() {
                   <span dir="ltr" className="font-mono-tech text-[10px] text-[#10B981]">
                     {c.minPing}ms
                   </span>
-                  <span dir="ltr" className="font-mono-tech rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-zinc-400">
+                  <span dir="ltr" className="font-mono-tech rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-slate-300">
                     {c.count}
                   </span>
                 </button>
@@ -386,21 +386,21 @@ export function AdminServersPage() {
           </div>
 
           {/* Search, Protocol & Sort Toolbar */}
-          <div className="flex flex-col gap-2.5 rounded-xl border border-white/[0.08] bg-[#0B0F17] p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2.5 rounded-xl border border-slate-400/16 bg-[#121C33] p-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-md">
-              <Search className="pointer-events-none absolute top-1/2 start-3.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+              <Search className="pointer-events-none absolute top-1/2 start-3.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={a.servers.searchPlaceholder}
-                className="font-mono-tech w-full rounded-lg border border-white/[0.08] bg-[#06080D] py-2 ps-9 pe-8 text-xs text-white placeholder:text-zinc-600 focus:border-[#06D6F2]/45 focus:outline-none"
+                className="font-mono-tech w-full rounded-lg border border-slate-400/16 bg-[#0B1120] py-2 ps-9 pe-8 text-xs text-white placeholder:text-zinc-600 focus:border-[#06D6F2]/45 focus:outline-none"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute top-1/2 end-2.5 -translate-y-1/2 cursor-pointer text-zinc-500 hover:text-white"
+                  className="absolute top-1/2 end-2.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -408,7 +408,7 @@ export function AdminServersPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#06080D] p-0.5 font-mono-tech text-[11px]">
+              <div className="inline-flex rounded-lg border border-slate-400/16 bg-[#0B1120] p-0.5 font-mono-tech text-[11px]">
                 {(['ALL', 'REALITY', 'TLS'] as const).map((mode) => (
                   <button
                     key={mode}
@@ -417,7 +417,7 @@ export function AdminServersPage() {
                     className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition ${
                       protoFilter === mode
                         ? 'bg-white/[0.1] text-white'
-                        : 'text-zinc-500 hover:text-zinc-200'
+                        : 'text-slate-400 hover:text-zinc-200'
                     }`}
                   >
                     {mode}
@@ -430,11 +430,11 @@ export function AdminServersPage() {
                 onClick={() => setSortBy((s) => (s === 'ping' ? 'country' : 'ping'))}
                 className="btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
               >
-                <ArrowUpDown className="h-3.5 w-3.5 text-zinc-400" />
+                <ArrowUpDown className="h-3.5 w-3.5 text-slate-300" />
                 <span>{sortBy === 'ping' ? a.servers.sortPing : a.servers.sortCountry}</span>
               </button>
 
-              <span className="font-mono-tech text-[11px] text-zinc-500">
+              <span className="font-mono-tech text-[11px] text-slate-400">
                 {a.servers.showing}{' '}
                 <strong className="text-zinc-200">{filteredServers.length}</strong> /{' '}
                 {servers.length}
@@ -445,20 +445,20 @@ export function AdminServersPage() {
       )}
 
       {/* Verified Servers Table */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.085] bg-[#0B0F17]">
+      <div className="overflow-hidden rounded-xl border border-slate-400/18 bg-[#121C33]">
         {loading ? (
           <div className="py-16 text-center">
             <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#06D6F2]" />
           </div>
         ) : servers.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.03] text-zinc-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.03] text-slate-300">
               <Server className="h-5 w-5" />
             </div>
             <h3 className="font-display mt-4 text-base font-semibold text-white">
               {a.servers.emptyTitle}
             </h3>
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-zinc-400">
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-300">
               {a.servers.emptyDesc}
             </p>
             <Link
@@ -474,7 +474,7 @@ export function AdminServersPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-start text-xs">
               <thead>
-                <tr className="border-b border-white/[0.08] bg-[#0E131E] font-mono-tech text-[10px] tracking-[0.12em] text-zinc-500 uppercase">
+                <tr className="border-b border-slate-400/16 bg-[#17233D] font-mono-tech text-[10px] tracking-[0.12em] text-slate-400 uppercase">
                   <th className="px-4 py-3 text-start">{a.servers.colCountry}</th>
                   <th className="px-4 py-3 text-start">{a.servers.colProtocol}</th>
                   <th className="px-4 py-3 text-start">{a.servers.colPing}</th>
@@ -515,14 +515,14 @@ export function AdminServersPage() {
                               <span className="truncate">{cleanTitle}</span>
                               <span
                                 dir="ltr"
-                                className="font-mono-tech rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-zinc-400"
+                                className="font-mono-tech rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-slate-300"
                               >
                                 {srv.country_code}
                               </span>
                             </div>
                             <div
                               dir="ltr"
-                              className="font-mono-tech mt-0.5 text-[11px] text-zinc-500"
+                              className="font-mono-tech mt-0.5 text-[11px] text-slate-400"
                             >
                               {srv.address}:{srv.port}
                             </div>
@@ -561,12 +561,12 @@ export function AdminServersPage() {
                           <span className="text-zinc-600">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-zinc-400">
+                      <td className="px-4 py-3.5 text-slate-300">
                         <span className="block max-w-[165px] truncate">
                           {srv.source_name || '—'}
                         </span>
                       </td>
-                      <td className="font-mono-tech px-4 py-3.5 text-[11px] text-zinc-400">
+                      <td className="font-mono-tech px-4 py-3.5 text-[11px] text-slate-300">
                         {formatTs(srv.checked_at)}
                       </td>
                       <td className="px-4 py-3.5 text-end" onClick={(e) => e.stopPropagation()}>
@@ -609,9 +609,9 @@ export function AdminServersPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-2xl flex-col border-s border-white/[0.1] bg-[#090D16] shadow-2xl"
+            className="flex h-full w-full max-w-2xl flex-col border-s border-white/[0.1] bg-[#121C33] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0D121E] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-slate-400/16 bg-[#17233D] px-6 py-4">
               <div className="flex items-center gap-3.5">
                 <CountryFlag
                   code={selectedServer.country_code}
@@ -633,20 +633,20 @@ export function AdminServersPage() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-300 hover:bg-white/[0.06] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex items-center gap-2 border-b border-white/[0.07] bg-[#06080D] px-6 py-2.5">
+            <div className="flex items-center gap-2 border-b border-slate-400/15 bg-[#0B1120] px-6 py-2.5">
               <button
                 type="button"
                 onClick={() => setDrawerTab('specs')}
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
                   drawerTab === 'specs'
                     ? 'bg-white/[0.1] text-white'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    : 'text-slate-300 hover:text-zinc-200'
                 }`}
               >
                 <Shield className="h-3.5 w-3.5 text-[#06D6F2]" />
@@ -658,7 +658,7 @@ export function AdminServersPage() {
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
                   drawerTab === 'json'
                     ? 'bg-white/[0.1] text-white'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    : 'text-slate-300 hover:text-zinc-200'
                 }`}
               >
                 <Code2 className="h-3.5 w-3.5 text-[#10B981]" />
@@ -669,7 +669,7 @@ export function AdminServersPage() {
             <div className="flex-1 overflow-y-auto p-6">
               {drawerTab === 'specs' ? (
                 <div className="space-y-5">
-                  <div className="grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.07] sm:grid-cols-2">
+                  <div className="grid gap-px overflow-hidden rounded-xl border border-slate-400/16 bg-white/[0.07] sm:grid-cols-2">
                     {[
                       { label: a.servers.specAddress, value: selectedServer.address },
                       { label: a.servers.specPort, value: String(selectedServer.port) },
@@ -680,8 +680,8 @@ export function AdminServersPage() {
                       { label: a.servers.specExit, value: String(parsedRawParams.exitIp || selectedServer.country_name) },
                       { label: a.servers.specSource, value: selectedServer.source_name || '—' },
                     ].map((row) => (
-                      <div key={row.label} className="bg-[#0B0F17] p-3.5">
-                        <div className="font-mono-tech text-[10px] tracking-[0.12em] text-zinc-500 uppercase">
+                      <div key={row.label} className="bg-[#121C33] p-3.5">
+                        <div className="font-mono-tech text-[10px] tracking-[0.12em] text-slate-400 uppercase">
                           {row.label}
                         </div>
                         <div dir="ltr" className="font-mono-tech mt-1 truncate text-xs font-medium text-white">
@@ -691,8 +691,8 @@ export function AdminServersPage() {
                     ))}
                   </div>
 
-                  <div className="rounded-xl border border-white/[0.08] bg-[#0B0F17] p-4">
-                    <div className="font-mono-tech text-[10px] tracking-[0.12em] text-zinc-500 uppercase">
+                  <div className="rounded-xl border border-slate-400/16 bg-[#121C33] p-4">
+                    <div className="font-mono-tech text-[10px] tracking-[0.12em] text-slate-400 uppercase">
                       {a.servers.specPbk}
                     </div>
                     <div dir="ltr" className="font-mono-tech mt-1 break-all text-xs text-[#06D6F2]">
@@ -705,16 +705,16 @@ export function AdminServersPage() {
                       {a.servers.finalmaskTitle}
                     </div>
                     <div dir="ltr" className="grid grid-cols-3 gap-2 font-mono-tech text-xs">
-                      <div className="rounded-lg border border-white/[0.08] bg-[#06080D] p-2.5">
-                        <span className="block text-[10px] text-zinc-500">packets</span>
+                      <div className="rounded-lg border border-slate-400/16 bg-[#0B1120] p-2.5">
+                        <span className="block text-[10px] text-slate-400">packets</span>
                         <span className="text-white">tlshello</span>
                       </div>
-                      <div className="rounded-lg border border-white/[0.08] bg-[#06080D] p-2.5">
-                        <span className="block text-[10px] text-zinc-500">length</span>
+                      <div className="rounded-lg border border-slate-400/16 bg-[#0B1120] p-2.5">
+                        <span className="block text-[10px] text-slate-400">length</span>
                         <span className="text-white">10-20</span>
                       </div>
-                      <div className="rounded-lg border border-white/[0.08] bg-[#06080D] p-2.5">
-                        <span className="block text-[10px] text-zinc-500">delay</span>
+                      <div className="rounded-lg border border-slate-400/16 bg-[#0B1120] p-2.5">
+                        <span className="block text-[10px] text-slate-400">delay</span>
                         <span className="text-white">0</span>
                       </div>
                     </div>
@@ -723,7 +723,7 @@ export function AdminServersPage() {
               ) : (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-tech text-xs text-zinc-400">
+                    <span className="font-mono-tech text-xs text-slate-300">
                       {a.servers.jsonCaption}
                     </span>
                     <button
@@ -734,7 +734,7 @@ export function AdminServersPage() {
                       {copiedJson ? (
                         <Check className="h-3.5 w-3.5 text-[#10B981]" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 text-zinc-400" />
+                        <Copy className="h-3.5 w-3.5 text-slate-300" />
                       )}
                       <span>{copiedJson ? a.servers.copiedJson : a.servers.copyJson}</span>
                     </button>
@@ -742,7 +742,7 @@ export function AdminServersPage() {
 
                   <pre
                     dir="ltr"
-                    className="font-mono-tech max-h-[68vh] overflow-auto rounded-xl border border-white/[0.08] bg-[#06080D] p-4 text-[11px] leading-relaxed text-[#a5f3fc]"
+                    className="font-mono-tech max-h-[68vh] overflow-auto rounded-xl border border-slate-400/16 bg-[#0B1120] p-4 text-[11px] leading-relaxed text-[#a5f3fc]"
                   >
                     {formattedXrayJson}
                   </pre>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, KeyRound, Loader2, X } from 'lucide-react';
 import { redeemActivationCode } from '../lib/api';
@@ -45,7 +45,7 @@ export function ActivationForm({ onSuccess, compact = false }: ActivationFormPro
     <form onSubmit={handleSubmit} className="w-full space-y-3">
       <div className={`flex flex-col gap-2.5 ${compact ? '' : 'sm:flex-row'}`}>
         <div className="relative flex-1">
-          <KeyRound className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <KeyRound className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             dir="ltr"
@@ -58,7 +58,7 @@ export function ActivationForm({ onSuccess, compact = false }: ActivationFormPro
             autoComplete="off"
             spellCheck={false}
             disabled={loading}
-            className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#050608] py-3 ps-10 pe-4 text-sm tracking-[0.14em] text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none disabled:opacity-60"
+            className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#0B1120] py-3 ps-10 pe-4 text-sm tracking-[0.14em] text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none disabled:opacity-60"
           />
         </div>
 
@@ -88,7 +88,7 @@ export function ActivationForm({ onSuccess, compact = false }: ActivationFormPro
         </div>
       )}
 
-      <p className="text-xs leading-relaxed text-zinc-500">{t.activation.hint}</p>
+      <p className="text-xs leading-relaxed text-slate-400">{t.activation.hint}</p>
     </form>
   );
 }
@@ -109,7 +109,7 @@ export function ActivationModal({ open, onClose }: ActivationModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/[0.12] bg-[#090B10] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/[0.12] bg-[#121C33] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
       >
         <div
           aria-hidden="true"
@@ -120,7 +120,7 @@ export function ActivationModal({ open, onClose }: ActivationModalProps) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 end-4 cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.06] hover:text-white"
+          className="absolute top-4 end-4 cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
@@ -133,7 +133,7 @@ export function ActivationModal({ open, onClose }: ActivationModalProps) {
             <h3 className="font-display text-base font-semibold text-white">
               {t.activation.modalTitle}
             </h3>
-            <p className="text-xs text-zinc-400">{t.activation.modalSubtitle}</p>
+            <p className="text-xs text-slate-300">{t.activation.modalSubtitle}</p>
           </div>
         </div>
 

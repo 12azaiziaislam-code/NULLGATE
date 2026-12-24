@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -110,7 +110,7 @@ export function AdminLayout() {
 
   if (authorized === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#06080D] text-zinc-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B1120] text-slate-300">
         <div className="flex items-center gap-2.5 text-xs">
           <Loader2 className="h-4 w-4 animate-spin text-[#06D6F2]" />
           <span className="font-mono-tech tracking-wider">{t.admin.verifying}</span>
@@ -162,10 +162,10 @@ export function AdminLayout() {
   const renderSidebarContent = (isMobile = false) => {
     const showLabels = isMobile || !collapsed;
     return (
-      <div className="flex h-full flex-col justify-between bg-[#080B12] text-zinc-200">
+      <div className="flex h-full flex-col justify-between bg-[#0E1629] text-zinc-200">
         <div>
           {/* Flush Brand Identity Header */}
-          <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
+          <div className="flex h-16 items-center justify-between border-b border-slate-400/16 px-4">
             <Link to="/admin/users" className="flex items-center gap-2.5 overflow-hidden">
               <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
                 <img
@@ -173,7 +173,7 @@ export function AdminLayout() {
                   alt="NULLGATE"
                   className="h-7 w-7 object-contain"
                 />
-                <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#080B12]" />
+                <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-[#10B981] ring-2 ring-[#0E1629]" />
               </div>
               {showLabels && (
                 <div className="min-w-0">
@@ -183,7 +183,7 @@ export function AdminLayout() {
                   >
                     NULLGATE <span className="font-mono-tech font-normal text-[#06D6F2]/80">// CMD</span>
                   </div>
-                  <div className="truncate text-[10px] text-zinc-500">
+                  <div className="truncate text-[10px] text-slate-400">
                     {t.admin.vaultSubtitle}
                   </div>
                 </div>
@@ -194,7 +194,7 @@ export function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="cursor-pointer rounded-lg p-1.5 text-zinc-500 hover:bg-white/[0.05] hover:text-white"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-white/[0.05] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -203,7 +203,7 @@ export function AdminLayout() {
                 type="button"
                 onClick={() => setCollapsed((v) => !v)}
                 aria-label="Collapse sidebar"
-                className="hidden cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.05] hover:text-white lg:inline-flex"
+                className="hidden cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.05] hover:text-white lg:inline-flex"
               >
                 {collapsed ? (
                   <ChevronRight className={`h-4 w-4 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
@@ -215,7 +215,7 @@ export function AdminLayout() {
           </div>
 
           {/* Sleek Portal-Accent Tactical Action: Run Scanner */}
-          <div className="border-b border-white/[0.07] p-3">
+          <div className="border-b border-slate-400/15 p-3">
             <button
               type="button"
               onClick={handleRunScanner}
@@ -257,7 +257,7 @@ export function AdminLayout() {
                     `group relative flex items-center justify-between rounded-lg px-2.5 py-2.5 text-[13px] font-medium transition ${
                       isActive
                         ? 'bg-white/[0.075] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                        : 'text-zinc-400 hover:bg-white/[0.035] hover:text-zinc-100'
+                        : 'text-slate-300 hover:bg-white/[0.035] hover:text-zinc-100'
                     }`
                   }
                 >
@@ -269,7 +269,7 @@ export function AdminLayout() {
                       <span className="flex items-center gap-2.5 overflow-hidden ps-1">
                         <Icon
                           className={`h-4 w-4 shrink-0 transition ${
-                            isActive ? 'text-[#06D6F2]' : 'text-zinc-500 group-hover:text-zinc-300'
+                            isActive ? 'text-[#06D6F2]' : 'text-slate-400 group-hover:text-slate-200'
                           }`}
                         />
                         {showLabels && <span className="truncate">{item.label}</span>}
@@ -282,7 +282,7 @@ export function AdminLayout() {
                               ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/35'
                               : isActive
                                 ? 'bg-[#06D6F2]/15 text-[#7ef0ff] ring-1 ring-[#06D6F2]/25'
-                                : 'bg-white/[0.045] text-zinc-400'
+                                : 'bg-white/[0.045] text-slate-300'
                           }`}
                         >
                           {item.badgeUrgent && (
@@ -300,22 +300,22 @@ export function AdminLayout() {
         </div>
 
         {/* Footer System Bar */}
-        <div className="space-y-0.5 border-t border-white/[0.07] p-2.5">
+        <div className="space-y-0.5 border-t border-slate-400/15 p-2.5">
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-slate-300 transition hover:bg-white/[0.04] hover:text-white"
           >
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             {showLabels && <span>{t.admin.publicSite}</span>}
           </a>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-400 transition hover:bg-rose-500/10 hover:text-rose-300"
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-slate-300 transition hover:bg-rose-500/10 hover:text-rose-300"
           >
-            <LogOut className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+            <LogOut className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             {showLabels && <span>{t.admin.signOut}</span>}
           </button>
         </div>
@@ -324,10 +324,10 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#06080D] text-zinc-100">
+    <div className="flex min-h-screen bg-[#0B1120] text-zinc-100">
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-e border-white/[0.08] transition-all duration-200 lg:block ${
+        className={`hidden shrink-0 border-e border-slate-400/16 transition-all duration-200 lg:block ${
           collapsed ? 'w-[68px]' : 'w-60'
         }`}
       >
@@ -341,7 +341,7 @@ export function AdminLayout() {
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="h-full w-64 border-e border-white/[0.08]"
+            className="h-full w-64 border-e border-slate-400/16"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarContent(true)}
@@ -364,7 +364,7 @@ export function AdminLayout() {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04] p-2 text-zinc-300 lg:hidden"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04] p-2 text-slate-200 lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>

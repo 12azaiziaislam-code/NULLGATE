@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+﻿import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
   Check,
@@ -175,7 +175,7 @@ export function AdminCodesPage() {
           <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             {a.codes.title}
           </h1>
-          <p className="mt-1 text-xs text-zinc-400 sm:text-sm">{a.codes.subtitle}</p>
+          <p className="mt-1 text-xs text-slate-300 sm:text-sm">{a.codes.subtitle}</p>
         </div>
 
         <button
@@ -183,7 +183,7 @@ export function AdminCodesPage() {
           onClick={loadCodes}
           className="btn-secondary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium"
         >
-          <RefreshCw className="h-3.5 w-3.5 text-zinc-400" />
+          <RefreshCw className="h-3.5 w-3.5 text-slate-300" />
           <span>{a.common.refresh}</span>
         </button>
       </div>
@@ -195,7 +195,7 @@ export function AdminCodesPage() {
       )}
 
       {/* Unified Architectural Inventory KPI Frame */}
-      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.07] sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-400/16 bg-white/[0.07] sm:grid-cols-3">
         {[
           { label: a.codes.kpiAvailable, val: counts.available ?? 0, icon: CheckCircle2, accent: 'text-[#10B981]' },
           { label: a.codes.kpiBound, val: counts.redeemed ?? 0, icon: Link2, accent: 'text-[#06D6F2]' },
@@ -205,8 +205,8 @@ export function AdminCodesPage() {
           return (
             <SpotlightCard key={card.label} className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">{card.label}</span>
-                <Icon className="h-4 w-4 text-zinc-500" />
+                <span className="text-xs font-medium text-slate-300">{card.label}</span>
+                <Icon className="h-4 w-4 text-slate-400" />
               </div>
               <div dir="ltr" className={`font-mono-tech mt-3 text-3xl font-semibold ${card.accent}`}>
                 {card.val}
@@ -219,23 +219,23 @@ export function AdminCodesPage() {
       {/* Batch Generator Studio Frame */}
       <form
         onSubmit={handleGenerate}
-        className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0B0F17] p-6 sm:p-7"
+        className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#121C33] p-6 sm:p-7"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
         />
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-400/15 pb-5">
           <div>
             <h2 className="font-display text-base font-semibold text-white">
               {a.codes.genTitle}
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-400">{a.codes.genSubtitle}</p>
+            <p className="mt-0.5 text-xs text-slate-300">{a.codes.genSubtitle}</p>
           </div>
 
-          <div className="rounded-lg border border-white/[0.08] bg-[#050608] px-3.5 py-2">
-            <div className="font-mono-tech text-[9px] tracking-[0.14em] text-zinc-500 uppercase">
+          <div className="rounded-lg border border-slate-400/16 bg-[#0B1120] px-3.5 py-2">
+            <div className="font-mono-tech text-[9px] tracking-[0.14em] text-slate-400 uppercase">
               {a.codes.previewFormat}
             </div>
             <div dir="ltr" className="font-mono-tech mt-0.5 text-xs font-semibold tracking-[0.14em] text-[#06D6F2]">
@@ -247,7 +247,7 @@ export function AdminCodesPage() {
         {/* Row 1: Plan & Quantity */}
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <label className="font-mono-tech mb-2 block text-[10px] font-medium tracking-[0.12em] text-zinc-500 uppercase">
+            <label className="font-mono-tech mb-2 block text-[10px] font-medium tracking-[0.12em] text-slate-400 uppercase">
               {a.codes.planPreset}
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -265,7 +265,7 @@ export function AdminCodesPage() {
                   className={`cursor-pointer rounded-lg px-2.5 py-2.5 text-xs font-medium transition ${
                     planType === p.id
                       ? 'border border-white/25 bg-white/[0.1] text-white'
-                      : 'border border-white/[0.08] bg-[#050608] text-zinc-400 hover:border-white/15 hover:text-zinc-200'
+                      : 'border border-slate-400/16 bg-[#0B1120] text-slate-300 hover:border-white/15 hover:text-zinc-200'
                   }`}
                 >
                   {p.label}
@@ -275,7 +275,7 @@ export function AdminCodesPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <label className="font-mono-tech mb-2 block text-[10px] font-medium tracking-[0.12em] text-zinc-500 uppercase">
+            <label className="font-mono-tech mb-2 block text-[10px] font-medium tracking-[0.12em] text-slate-400 uppercase">
               {a.codes.quantity}
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -287,7 +287,7 @@ export function AdminCodesPage() {
                   className={`font-mono-tech cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                     count === q
                       ? 'border border-white/25 bg-white/[0.1] text-white'
-                      : 'border border-white/[0.08] bg-[#050608] text-zinc-400 hover:text-zinc-200'
+                      : 'border border-slate-400/16 bg-[#0B1120] text-slate-300 hover:text-zinc-200'
                   }`}
                 >
                   {q}
@@ -300,7 +300,7 @@ export function AdminCodesPage() {
                 max={500}
                 value={count}
                 onChange={(e) => setCount(Math.min(500, Math.max(1, Number(e.target.value) || 1)))}
-                className="font-mono-tech w-24 rounded-lg border border-white/[0.1] bg-[#050608] px-3 py-2 text-xs font-semibold text-white focus:border-white/25 focus:outline-none"
+                className="font-mono-tech w-24 rounded-lg border border-white/[0.1] bg-[#0B1120] px-3 py-2 text-xs font-semibold text-white focus:border-white/25 focus:outline-none"
               />
             </div>
           </div>
@@ -308,14 +308,14 @@ export function AdminCodesPage() {
 
         {/* Custom Duration */}
         {planType === 'custom' && (
-          <div className="mt-4 grid max-w-md grid-cols-3 gap-3 rounded-xl border border-white/[0.08] bg-[#050608] p-4">
+          <div className="mt-4 grid max-w-md grid-cols-3 gap-3 rounded-xl border border-slate-400/16 bg-[#0B1120] p-4">
             {[
               { label: a.common.days, val: customDays, set: setCustomDays },
               { label: a.common.hours, val: customHours, set: setCustomHours },
               { label: a.common.minutes, val: customMinutes, set: setCustomMinutes },
             ].map((f) => (
               <div key={f.label}>
-                <label className="font-mono-tech mb-1 block text-[10px] text-zinc-500">
+                <label className="font-mono-tech mb-1 block text-[10px] text-slate-400">
                   {f.label}
                 </label>
                 <input
@@ -323,7 +323,7 @@ export function AdminCodesPage() {
                   min={0}
                   value={f.val}
                   onChange={(e) => f.set(Math.max(0, Number(e.target.value) || 0))}
-                  className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#0B0E14] px-3 py-2 text-xs text-white focus:border-white/25 focus:outline-none"
+                  className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#17233D] px-3 py-2 text-xs text-white focus:border-white/25 focus:outline-none"
                 />
               </div>
             ))}
@@ -331,9 +331,9 @@ export function AdminCodesPage() {
         )}
 
         {/* Row 2: Batch Label + Prefix + Generate CTA */}
-        <div className="mt-5 grid items-end gap-4 border-t border-white/[0.07] pt-5 sm:grid-cols-12">
+        <div className="mt-5 grid items-end gap-4 border-t border-slate-400/15 pt-5 sm:grid-cols-12">
           <div className="sm:col-span-5">
-            <label className="font-mono-tech mb-1.5 block text-[10px] font-medium tracking-[0.12em] text-zinc-500 uppercase">
+            <label className="font-mono-tech mb-1.5 block text-[10px] font-medium tracking-[0.12em] text-slate-400 uppercase">
               {a.codes.batchLabel}
             </label>
             <input
@@ -342,12 +342,12 @@ export function AdminCodesPage() {
               value={batchLabel}
               onChange={(e) => setBatchLabel(e.target.value)}
               placeholder="ggsel-dec-batch-1"
-              className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#050608] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+              className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#0B1120] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
             />
           </div>
 
           <div className="sm:col-span-3">
-            <label className="font-mono-tech mb-1.5 block text-[10px] font-medium tracking-[0.12em] text-zinc-500 uppercase">
+            <label className="font-mono-tech mb-1.5 block text-[10px] font-medium tracking-[0.12em] text-slate-400 uppercase">
               {a.codes.prefixOpt}
             </label>
             <input
@@ -357,7 +357,7 @@ export function AdminCodesPage() {
               onChange={(e) => setPrefix(e.target.value.toUpperCase())}
               placeholder={previewPrefix}
               maxLength={6}
-              className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#050608] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+              className="font-mono-tech w-full rounded-lg border border-white/[0.09] bg-[#0B1120] px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
             />
           </div>
 
@@ -379,7 +379,7 @@ export function AdminCodesPage() {
 
         {/* Last Generated Batch Output */}
         {lastBatch.length > 0 && (
-          <div className="mt-5 rounded-xl border border-[#10B981]/25 bg-[#050608] p-4">
+          <div className="mt-5 rounded-xl border border-[#10B981]/25 bg-[#0B1120] p-4">
             <div className="mb-2.5 flex items-center justify-between">
               <span className="font-mono-tech text-[11px] font-semibold text-[#10B981]">
                 {a.codes.lastBatchTitle} ({lastBatch.length})
@@ -405,23 +405,23 @@ export function AdminCodesPage() {
       </form>
 
       {/* Filter & Export Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#0B0F17] p-3.5 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-400/16 bg-[#121C33] p-3.5 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+            <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={a.codes.searchPlaceholder}
-              className="font-mono-tech w-full rounded-lg border border-white/[0.08] bg-[#050608] py-2 ps-9 pe-3 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+              className="font-mono-tech w-full rounded-lg border border-slate-400/16 bg-[#0B1120] py-2 ps-9 pe-3 text-xs text-white placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-white/[0.08] bg-[#050608] px-3 py-2 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
+            className="rounded-lg border border-slate-400/16 bg-[#0B1120] px-3 py-2 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
           >
             <option value="">{a.codes.allStatuses}</option>
             <option value="available">{a.common.available}</option>
@@ -432,7 +432,7 @@ export function AdminCodesPage() {
           <select
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
-            className="rounded-lg border border-white/[0.08] bg-[#050608] px-3 py-2 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
+            className="rounded-lg border border-slate-400/16 bg-[#0B1120] px-3 py-2 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
           >
             <option value="">{a.codes.allPlans}</option>
             <option value="1m">1M</option>
@@ -443,7 +443,7 @@ export function AdminCodesPage() {
           <select
             value={batchFilter}
             onChange={(e) => setBatchFilter(e.target.value)}
-            className="rounded-lg border border-white/[0.08] bg-[#050608] px-3 py-2 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
+            className="rounded-lg border border-slate-400/16 bg-[#0B1120] px-3 py-2 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
           >
             <option value="">{a.codes.allBatches}</option>
             {batches.map((b) => (
@@ -458,7 +458,7 @@ export function AdminCodesPage() {
           <select
             value={exportStatus}
             onChange={(e) => setExportStatus(e.target.value as 'available' | 'all')}
-            className="rounded-lg border border-white/[0.08] bg-[#050608] px-3 py-2 text-xs text-zinc-300"
+            className="rounded-lg border border-slate-400/16 bg-[#0B1120] px-3 py-2 text-xs text-slate-200"
           >
             <option value="available">{a.codes.exportAvailable}</option>
             <option value="all">{a.codes.exportAll}</option>
@@ -478,7 +478,7 @@ export function AdminCodesPage() {
             download
             className="btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold"
           >
-            <Download className="h-3.5 w-3.5 text-zinc-400" />
+            <Download className="h-3.5 w-3.5 text-slate-300" />
             <span>.CSV</span>
           </a>
 
@@ -490,7 +490,7 @@ export function AdminCodesPage() {
             {copiedKey === 'all-avail' ? (
               <Check className="h-3.5 w-3.5 text-[#10B981]" />
             ) : (
-              <Copy className="h-3.5 w-3.5 text-zinc-400" />
+              <Copy className="h-3.5 w-3.5 text-slate-300" />
             )}
             <span>{a.codes.copyAvailable}</span>
           </button>
@@ -498,20 +498,20 @@ export function AdminCodesPage() {
       </div>
 
       {/* Codes Registry Table */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0F17]">
+      <div className="overflow-hidden rounded-xl border border-slate-400/16 bg-[#121C33]">
         {loading ? (
           <div className="py-16 text-center">
-            <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />
+            <Loader2 className="mx-auto h-5 w-5 animate-spin text-slate-300" />
           </div>
         ) : codes.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.03] text-zinc-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.03] text-slate-300">
               <KeyRound className="h-5 w-5" />
             </div>
             <h3 className="font-display mt-4 text-base font-semibold text-white">
               {a.codes.emptyTitle}
             </h3>
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-zinc-400">
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-300">
               {a.codes.emptyDesc}
             </p>
           </div>
@@ -519,7 +519,7 @@ export function AdminCodesPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-start text-xs">
               <thead>
-                <tr className="border-b border-white/[0.07] bg-[#0B0E14] font-mono-tech text-[10px] tracking-[0.12em] text-zinc-500 uppercase">
+                <tr className="border-b border-slate-400/15 bg-[#17233D] font-mono-tech text-[10px] tracking-[0.12em] text-slate-400 uppercase">
                   <th className="px-4 py-3 text-start">{a.codes.colCode}</th>
                   <th className="px-4 py-3 text-start">{a.codes.colPlanDur}</th>
                   <th className="px-4 py-3 text-start">{a.codes.colBatch}</th>
@@ -539,7 +539,7 @@ export function AdminCodesPage() {
                         <button
                           type="button"
                           onClick={() => copyText(c.id, c.code)}
-                          className="cursor-pointer rounded p-1 text-zinc-500 hover:bg-white/[0.05] hover:text-white"
+                          className="cursor-pointer rounded p-1 text-slate-400 hover:bg-white/[0.05] hover:text-white"
                           title={a.common.copy}
                         >
                           {copiedKey === c.id ? (
@@ -551,14 +551,14 @@ export function AdminCodesPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="font-mono-tech rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[11px] font-medium uppercase text-zinc-200">
+                      <span className="font-mono-tech rounded border border-slate-400/16 bg-white/[0.03] px-2 py-0.5 text-[11px] font-medium uppercase text-zinc-200">
                         {c.plan_type}
                       </span>
-                      <span dir="ltr" className="font-mono-tech ms-2 text-[11px] text-zinc-500">
+                      <span dir="ltr" className="font-mono-tech ms-2 text-[11px] text-slate-400">
                         {formatDuration(c.duration_seconds)}
                       </span>
                     </td>
-                    <td dir="ltr" className="font-mono-tech px-4 py-3.5 text-[11px] text-zinc-400">
+                    <td dir="ltr" className="font-mono-tech px-4 py-3.5 text-[11px] text-slate-300">
                       {c.batch_label || '—'}
                     </td>
                     <td className="px-4 py-3.5">
@@ -584,14 +584,14 @@ export function AdminCodesPage() {
                               </Link>
                               <Link
                                 to={`/admin/users?focus=${encodeURIComponent(c.redeemed_by_user_id)}&chat=1`}
-                                className="rounded bg-white/[0.05] p-1 text-zinc-400 hover:text-white"
+                                className="rounded bg-white/[0.05] p-1 text-slate-300 hover:text-white"
                               >
                                 <MessageSquare className="h-3 w-3" />
                               </Link>
                             </div>
                           )}
                           {c.redeemed_at && (
-                            <span className="font-mono-tech text-[10px] text-zinc-500">
+                            <span className="font-mono-tech text-[10px] text-slate-400">
                               {formatTs(c.redeemed_at)}
                             </span>
                           )}
@@ -604,7 +604,7 @@ export function AdminCodesPage() {
                         </span>
                       )}
                     </td>
-                    <td className="font-mono-tech px-4 py-3.5 text-[11px] text-zinc-400">
+                    <td className="font-mono-tech px-4 py-3.5 text-[11px] text-slate-300">
                       {formatTs(c.created_at)}
                     </td>
                     <td className="px-4 py-3.5 text-end">

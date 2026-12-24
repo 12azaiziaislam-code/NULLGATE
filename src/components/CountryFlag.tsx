@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 
 interface CountryFlagProps {
   code?: string | null;
@@ -37,7 +37,7 @@ export function CountryFlag({
       <span
         dir="ltr"
         title={name || code || 'Unknown'}
-        className={`font-mono-tech inline-flex shrink-0 items-center justify-center border border-white/15 bg-white/[0.06] text-[9px] font-semibold uppercase text-zinc-300 ${SIZE_CLASSES[size]} ${className}`}
+        className={`font-mono-tech inline-flex shrink-0 items-center justify-center border border-white/15 bg-white/[0.06] text-[9px] font-semibold uppercase text-slate-200 ${SIZE_CLASSES[size]} ${className}`}
       >
         {(code || '??').slice(0, 2).toUpperCase()}
       </span>
@@ -46,7 +46,7 @@ export function CountryFlag({
 
   return (
     <span
-      className={`relative inline-flex shrink-0 overflow-hidden bg-[#0E131D] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-white/15 ${SIZE_CLASSES[size]} ${className}`}
+      className={`relative inline-flex shrink-0 overflow-hidden bg-[#17233D] shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-white/15 ${SIZE_CLASSES[size]} ${className}`}
     >
       <img
         src={`/flags/${normalized}.svg`}

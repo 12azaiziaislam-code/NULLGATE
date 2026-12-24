@@ -5,10 +5,10 @@
   --font-sans: "Inter", "Cairo", "Noto Sans SC", "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-obsidian: #06080D;
-  --color-surface: #0B0F17;
-  --color-surface-raised: #101622;
-  --color-arctic: #06D6F2;
+  --color-obsidian: #0B1120;
+  --color-surface: #111A2E;
+  --color-surface-raised: #17233D;
+  --color-arctic: #22D3EE;
   --color-emerald-signal: #10B981;
 }
 
@@ -18,7 +18,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #06080D;
+  background-color: #0B1120;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -32,8 +32,8 @@ html[dir="rtl"] body {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #06080D;
-  color: #f4f4f5;
+  background-color: #0B1120;
+  color: #f1f5f9;
   font-family: var(--font-sans);
   overflow-x: clip;
 }
@@ -52,80 +52,98 @@ html[dir="rtl"] .font-display {
   font-variant-numeric: tabular-nums;
 }
 
-/* Zero-blur atmospheric top horizon light (pure radial gradient, 60fps on weak GPUs) */
+/* Luminous multi-stop Arctic Studio atmospheric backdrop (ZERO CSS blur filter -> 60fps on weak devices) */
+.ambient-hero-aurora {
+  background:
+    radial-gradient(ellipse 65% 58% at 22% 12%, rgba(14, 165, 233, 0.22) 0%, rgba(30, 64, 175, 0.08) 45%, transparent 75%),
+    radial-gradient(ellipse 58% 55% at 78% 24%, rgba(6, 214, 242, 0.2) 0%, rgba(16, 185, 129, 0.1) 44%, transparent 76%),
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 72%);
+}
+
+/* Luminous top horizon wash for Profile & Admin */
 .ambient-horizon {
   background:
-    radial-gradient(ellipse 68% 42% at 50% -6%, rgba(6, 214, 242, 0.11) 0%, rgba(16, 185, 129, 0.04) 45%, transparent 78%);
+    radial-gradient(ellipse 75% 55% at 50% -8%, rgba(34, 211, 238, 0.19) 0%, rgba(16, 185, 129, 0.08) 46%, transparent 78%);
 }
 
-/* Layered obsidian architectural surface */
+/* Portal-harmonized Headline Gradient (matches NULLGATE Cyan -> Emerald ring) */
+.text-brand-gradient {
+  background: linear-gradient(95deg, #67E8F9 0%, #38BDF8 45%, #34D399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Elevated Midnight Glass Frame */
 .hairline-frame {
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  background: linear-gradient(180deg, rgba(13, 18, 28, 0.96) 0%, rgba(9, 13, 21, 0.99) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(148, 163, 184, 0.19);
+  background: linear-gradient(180deg, rgba(20, 30, 52, 0.94) 0%, rgba(14, 22, 39, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 24px 60px -24px rgba(2, 6, 23, 0.78);
 }
 
-/* Flush full-width studio header (Apple / Linear / Cloudflare Radar style) */
+/* Flush full-width luminous studio header */
 .studio-header {
-  background: rgba(6, 8, 13, 0.82);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(11, 17, 32, 0.84);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
 /* Crisp Studio Panel */
 .glass-card {
-  background: linear-gradient(180deg, rgba(14, 19, 30, 0.95) 0%, rgba(10, 14, 22, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: linear-gradient(180deg, rgba(21, 31, 54, 0.94) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 32px -20px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 14px 36px -18px rgba(2, 6, 23, 0.75);
   transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-nav {
-  background: rgba(11, 15, 23, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.92);
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 24px 60px -18px rgba(2, 6, 23, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
 .glass-card-hover:hover {
-  border-color: rgba(255, 255, 255, 0.17);
+  border-color: rgba(56, 189, 248, 0.35);
 }
 
-/* Elevated Highlighted Panel with brushed top specular edge */
+/* Elevated Highlighted Panel */
 .card-featured {
   position: relative;
-  background: linear-gradient(180deg, rgba(16, 22, 34, 0.98) 0%, rgba(10, 14, 22, 0.99) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(180deg, rgba(24, 37, 64, 0.97) 0%, rgba(15, 24, 43, 0.99) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 24px 64px -30px rgba(0, 0, 0, 0.95);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 64px -26px rgba(2, 6, 23, 0.85);
 }
 
-/* Flagship Primary Button — Soft Pearl High-Contrast (clean, zero glare) */
+/* Primary Action Button — Signature Luminous Arctic Cyan->Emerald Pill/Card Action */
 .btn-primary,
 .btn-arctic {
-  background: linear-gradient(180deg, #ffffff 0%, #e9edf4 100%);
-  color: #06080d;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, #38BDF8 0%, #22D3EE 52%, #34D399 100%);
+  color: #06131F;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 4px 16px -6px rgba(0, 0, 0, 0.65);
-  transition: background-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease, filter 160ms ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 10px 28px -10px rgba(34, 211, 238, 0.55);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease, filter 160ms ease;
 }
 
 .btn-primary:hover,
 .btn-arctic:hover {
-  filter: brightness(0.95);
+  filter: brightness(1.06);
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 10px 24px -10px rgba(255, 255, 255, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 14px 32px -10px rgba(34, 211, 238, 0.72);
 }
 
 .btn-primary:active,
@@ -133,49 +151,49 @@ html[dir="rtl"] .font-display {
   transform: translateY(0);
 }
 
-/* Tactical Portal-Accent Button (harmonizes with NULLGATE Cyan->Emerald ring, refined for Ops/Sidebar) */
+/* Tactical Portal-Accent Button (Refined frosted teal-cyan for Sidebar / Ops) */
 .btn-tactical {
-  background: linear-gradient(135deg, rgba(6, 214, 242, 0.14) 0%, rgba(16, 185, 129, 0.14) 100%);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.18) 0%, rgba(16, 185, 129, 0.18) 100%);
   color: #ecfeff;
-  border: 1px solid rgba(6, 214, 242, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
   transition: background 180ms ease, border-color 180ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
 }
 
 .btn-tactical:hover {
-  background: linear-gradient(135deg, rgba(6, 214, 242, 0.22) 0%, rgba(16, 185, 129, 0.22) 100%);
-  border-color: rgba(6, 214, 242, 0.55);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.28) 0%, rgba(16, 185, 129, 0.26) 100%);
+  border-color: rgba(56, 189, 248, 0.65);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 8px 22px -10px rgba(6, 214, 242, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px -10px rgba(34, 211, 238, 0.45);
 }
 
-/* Secondary architectural button */
+/* Secondary architectural glass button */
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.04);
-  color: #f4f4f5;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: background-color 160ms ease, border-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(51, 65, 85, 0.75);
+  border-color: rgba(148, 163, 184, 0.42);
 }
 
-/* Subtle metallic white text */
+/* Bright silver-white metallic headline */
 .text-metallic {
-  background: linear-gradient(180deg, #ffffff 35%, #b2bac7 100%);
+  background: linear-gradient(180deg, #ffffff 40%, #cbd5e1 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Cursor-tracking spotlight tile (pure CSS vars, GPU-composited) */
+/* Cursor-tracking luminous spotlight tile */
 .spotlight-cell {
   position: relative;
-  background: linear-gradient(180deg, #0C1019 0%, #090C13 100%);
+  background: linear-gradient(180deg, #131E36 0%, #0F172A 100%);
   overflow: hidden;
 }
 
@@ -187,8 +205,8 @@ html[dir="rtl"] .font-display {
   opacity: 0;
   transition: opacity 260ms ease;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(6, 214, 242, 0.11),
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.16),
     transparent 65%
   );
 }
@@ -199,10 +217,10 @@ html[dir="rtl"] .font-display {
   }
 }
 
-/* Fine architectural dot grid */
+/* Fine architectural dot grid (bright enough to add texture & depth) */
 .dot-matrix {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* Smooth CSS-only scroll reveal */
@@ -262,7 +280,6 @@ html[dir="rtl"] .font-display {
   animation: slowSpin 18s linear infinite;
 }
 
-/* Hide scrollbars cleanly for horizontal country flag ribbons */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -287,21 +304,21 @@ html[dir="rtl"] .font-display {
   }
 }
 
-/* Refined dark scrollbar */
+/* Refined midnight scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #06080D;
+  background: #0B1120;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(148, 163, 184, 0.26);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(148, 163, 184, 0.45);
 }

@@ -1,4 +1,4 @@
-import { ExternalLink, KeyRound, ShieldCheck, X } from 'lucide-react';
+﻿import { ExternalLink, KeyRound, ShieldCheck, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 
 export interface SelectedCheckoutPlan {
@@ -51,7 +51,7 @@ export function GgselCheckoutModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#090B10] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
+        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#121C33] p-6 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.95)] sm:p-7"
       >
         <div
           aria-hidden="true"
@@ -62,7 +62,7 @@ export function GgselCheckoutModal({
           type="button"
           onClick={onClose}
           aria-label={t.pricing.modal.close}
-          className="absolute top-4 end-4 cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.06] hover:text-white"
+          className="absolute top-4 end-4 cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
@@ -75,7 +75,7 @@ export function GgselCheckoutModal({
             <h3 className="font-display text-base font-semibold text-white">
               {t.pricing.modal.title}
             </h3>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-300">
               {t.pricing.modal.subtitle}{' '}
               <span className="font-medium text-zinc-200">
                 {plan.name} — {plan.price}
@@ -84,14 +84,14 @@ export function GgselCheckoutModal({
           </div>
         </div>
 
-        <div className="mb-5 flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#050608] px-4 py-3.5">
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-slate-400/16 bg-[#0B1120] px-4 py-3.5">
           <div>
-            <div className="font-mono-tech text-[10px] tracking-[0.14em] text-zinc-500 uppercase">
+            <div className="font-mono-tech text-[10px] tracking-[0.14em] text-slate-400 uppercase">
               NULLGATE SUBSCRIPTION
             </div>
             <div className="font-display mt-0.5 text-sm font-semibold text-white">
               {plan.name}{' '}
-              <span className="text-xs font-normal text-zinc-400">{plan.period}</span>
+              <span className="text-xs font-normal text-slate-300">{plan.period}</span>
             </div>
           </div>
           <div dir="ltr" className="font-mono-tech text-xl font-semibold text-white">
@@ -103,9 +103,9 @@ export function GgselCheckoutModal({
           href={plan.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-5 py-3 text-sm font-semibold text-[#050608] transition hover:bg-[#19c78c]"
+          className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-5 py-3 text-sm font-semibold text-[#0B1120] transition hover:bg-[#19c78c]"
         >
-          <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#050608]" />
+          <GgselHexIcon className="h-5 w-5 [&_path]:stroke-[#0B1120]" />
           <span>{t.pricing.modal.payBtn}</span>
           <ExternalLink className="h-4 w-4" />
         </a>
@@ -116,17 +116,17 @@ export function GgselCheckoutModal({
             alt="ggsel"
             className="h-5 rounded bg-white/95 px-2 py-0.5 object-contain"
           />
-          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+          <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
             <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
             SBP • Mir • Visa/MC • Crypto
           </span>
         </div>
 
-        <div className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4">
+        <div className="mt-5 rounded-xl border border-slate-400/16 bg-white/[0.025] p-4">
           <div className="mb-1 text-xs font-medium text-white">
             {t.pricing.modal.instructionTitle}
           </div>
-          <p className="text-xs leading-relaxed text-zinc-400">
+          <p className="text-xs leading-relaxed text-slate-300">
             {t.pricing.modal.instructionBody}
           </p>
         </div>
@@ -139,7 +139,7 @@ export function GgselCheckoutModal({
           }}
           className="btn-secondary mt-3.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-medium"
         >
-          <KeyRound className="h-3.5 w-3.5 text-zinc-400" />
+          <KeyRound className="h-3.5 w-3.5 text-slate-300" />
           <span>{t.pricing.modal.haveCodeBtn}</span>
         </button>
       </div>

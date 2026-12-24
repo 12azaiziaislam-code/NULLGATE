@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+﻿import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock } from 'lucide-react';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
@@ -40,14 +40,14 @@ export function AdminLoginPage() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#06080D]">
-        <Loader2 className="h-5 w-5 animate-spin text-zinc-400" />
+      <div className="flex min-h-screen items-center justify-center bg-[#0B1120]">
+        <Loader2 className="h-5 w-5 animate-spin text-slate-300" />
       </div>
     );
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#06080D] px-4 py-12 text-zinc-100">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0B1120] px-4 py-12 text-zinc-100">
       {/* Subtle architectural dot matrix (zero GPU blur cost) */}
       <div
         aria-hidden="true"
@@ -62,13 +62,13 @@ export function AdminLoginPage() {
         <LanguageSwitcher compact />
       </div>
 
-      <div className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0B0F17] p-7 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.95)] sm:p-8">
+      <div className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121C33] p-7 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.95)] sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
         />
 
-        <div className="mb-7 flex items-center justify-between border-b border-white/[0.07] pb-5">
+        <div className="mb-7 flex items-center justify-between border-b border-slate-400/15 pb-5">
           <div className="flex items-center gap-3">
             <img
               src="/icons/logo.png"
@@ -77,16 +77,16 @@ export function AdminLoginPage() {
             />
             <div>
               <div dir="ltr" className="font-display text-sm font-semibold tracking-[0.14em] text-white">
-                NULLGATE <span className="font-mono-tech text-xs font-normal text-zinc-500">// CMD</span>
+                NULLGATE <span className="font-mono-tech text-xs font-normal text-slate-400">// CMD</span>
               </div>
-              <div className="mt-0.5 text-[11px] text-zinc-500">
+              <div className="mt-0.5 text-[11px] text-slate-400">
                 {t.admin.vaultSubtitle}
               </div>
             </div>
           </div>
           <span
             dir="ltr"
-            className="font-mono-tech rounded border border-white/[0.09] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-zinc-400"
+            className="font-mono-tech rounded border border-white/[0.09] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-slate-300"
           >
             AUTH
           </span>
@@ -96,12 +96,12 @@ export function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-password"
-              className="font-mono-tech mb-2 block text-[10px] font-medium tracking-[0.14em] text-zinc-400 uppercase"
+              className="font-mono-tech mb-2 block text-[10px] font-medium tracking-[0.14em] text-slate-300 uppercase"
             >
               {t.admin.operatorPassword}
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <Lock className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 id="admin-password"
                 type={showPw ? 'text' : 'password'}
@@ -114,13 +114,13 @@ export function AdminLoginPage() {
                 placeholder={t.admin.passwordPlaceholder}
                 autoFocus
                 autoComplete="current-password"
-                className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#06080D] py-3 ps-10 pe-11 text-sm text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none"
+                className="font-mono-tech w-full rounded-lg border border-white/[0.11] bg-[#0B1120] py-3 ps-10 pe-11 text-sm text-white placeholder:text-zinc-600 transition focus:border-white/30 focus:ring-2 focus:ring-white/[0.07] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPw((v) => !v)}
                 aria-label="Toggle visibility"
-                className="absolute top-1/2 end-3 -translate-y-1/2 cursor-pointer text-zinc-500 transition hover:text-zinc-200"
+                className="absolute top-1/2 end-3 -translate-y-1/2 cursor-pointer text-slate-400 transition hover:text-zinc-200"
               >
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -153,7 +153,7 @@ export function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs text-zinc-500">
+        <div className="mt-6 flex items-center justify-between border-t border-slate-400/15 pt-4 text-xs text-slate-400">
           <Link to="/" className="transition hover:text-white">
             {t.admin.returnHome}
           </Link>
