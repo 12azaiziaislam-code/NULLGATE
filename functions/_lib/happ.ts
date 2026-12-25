@@ -1,8 +1,28 @@
 import { toBase64Utf8 } from './crypto';
 import type { Env } from './types';
 
-const HAPP_ANNOUNCE_TEXT =
-  'Unlimited devices supported. Speed decreases as more devices connect simultaneously.';
+export function buildDefaultActiveAnnounce(userId?: string, tierTag?: string): string {
+  const badge = tierTag === 'vip' ? '👑 VIP • ' : '';
+  const idPart = userId ? `🆔 ${userId} • ` : '';
+  return `${badge}${idPart}♾️ Без лимита устройств\n⚡ Больше устройств = ниже скорость • 🔄 Обновить`;
+}
+
+export function buildStatusAnnounce(
+  reason: 'expired' | 'banned' | 'paused' | 'invalid',
+  userId?: string
+): string {
+  const idSuffix = userId ? ` • 🆔 ${userId}` : '';
+  if (reason === 'banned') {
+    return `🚫 Доступ ограничен${idSuffix}\n💬 Напишите в поддержку по кнопке 🔗`;
+  }
+  if (reason === 'paused') {
+    return `❄️ Подписка на паузе${idSuffix}\n⏸ Время сохранено • Поддержка: кнопка 🔗`;
+  }
+  if (reason === 'invalid') {
+    return `⚠️ Подписка не найдена\n🔑 Оформите доступ на nullgate.pages.dev 🔗`;
+  }
+  return `⏳ Подписка истекла${idSuffix}\n💎 Продлить: нажмите 🔗 или nullgate.pages.dev`;
+}
 
 // Per-isolate memory cache for Happ encrypted deep links
 const happMemoryCache = new Map<string, string>();
@@ -131,7 +151,7 @@ export function buildHappHeaders(opts: {
   if (opts.customAnnounce) {
     headers['announce'] = `base64:${toBase64Utf8(opts.customAnnounce)}`;
   } else if (opts.includeAnnounce) {
-    headers['announce'] = `base64:${toBase64Utf8(HAPP_ANNOUNCE_TEXT)}`;
+    headers['announce'] = `base64:${toBase64Utf8(buildDefaultActiveAnnounce())}`;
   }
 
   return headers;
@@ -147,17 +167,17 @@ export function buildHappHeaders(opts: {
 export function buildExpiredNoticePayload(reason: 'expired' | 'banned' | 'paused'): string {
   const remark =
     reason === 'banned'
-      ? '🚫 Аккаунт заблокирован • nullgate.pages.dev'
+      ? '🚫 Доступ ограничен • Поддержка 🔗'
       : reason === 'paused'
-        ? '⏸ Подписка заморожена • nullgate.pages.dev'
-        : '⛔ Подписка истекла • Продлите на nullgate.pages.dev';
+        ? '❄️ Подписка на паузе • Время сохранено'
+        : '⏳ Подписка истекла • Продлить 🔗';
 
   const description =
     reason === 'banned'
-      ? 'Доступ ограничен. Напишите в поддержку на nullgate.pages.dev'
+      ? '🚫 Аккаунт заблокирован • Напишите в поддержку'
       : reason === 'paused'
-        ? 'Подписка на паузе. Время сохранено.'
-        : 'Срок действия истёк. Нажмите «Продлить» или откройте nullgate.pages.dev';
+        ? '❄️ Подписка заморожена • Время сохранено'
+        : '💎 Нажмите 🔗 чтобы продлить доступ на nullgate.pages.dev';
 
   const placeholder = {
     remarks: remark,
