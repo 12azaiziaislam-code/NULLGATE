@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { SiteBackdrop } from '../../components/SiteBackdrop';
 import { adminApi } from '../../lib/adminApi';
 import { useI18n } from '../../lib/i18n';
 import { useAdminT } from '../../lib/locales/adminDict';
@@ -110,9 +111,9 @@ export function AdminLayout() {
 
   if (authorized === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#111216] text-slate-300">
+      <div className="flex min-h-screen items-center justify-center bg-[#08090D] text-slate-300">
         <div className="flex items-center gap-2.5 text-xs">
-          <Loader2 className="h-4 w-4 animate-spin text-[#2DD4BF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-zinc-200" />
           <span className="font-mono-tech tracking-wider">{t.admin.verifying}</span>
         </div>
       </div>
@@ -324,10 +325,12 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#111216] text-zinc-100">
+    <div className="relative flex min-h-screen bg-[#08090D] text-zinc-100">
+      <SiteBackdrop subtle />
+
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-e border-white/[0.08] transition-all duration-200 lg:block ${
+        className={`relative z-20 hidden shrink-0 border-e border-white/[0.07] bg-[#090B10]/90 backdrop-blur-md transition-all duration-200 lg:block ${
           collapsed ? 'w-[68px]' : 'w-60'
         }`}
       >
@@ -341,7 +344,7 @@ export function AdminLayout() {
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="h-full w-64 border-e border-white/[0.08]"
+            className="h-full w-64 border-e border-white/[0.08] bg-[#090B10]"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarContent(true)}
@@ -350,12 +353,7 @@ export function AdminLayout() {
       )}
 
       {/* Main Operations Viewport */}
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        {/* Atmospheric zero-blur top horizon glow */}
-        <div
-          aria-hidden="true"
-          className="ambient-horizon pointer-events-none absolute inset-x-0 top-0 h-[380px]"
-        />
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
 
         {/* Flush Studio Telemetry Top Bar */}
         <header className="studio-header sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">

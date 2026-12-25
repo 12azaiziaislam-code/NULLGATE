@@ -23,6 +23,7 @@ import {
 import { BrandLogo } from '../components/BrandLogo';
 import { CountryFlag } from '../components/CountryFlag';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { SiteBackdrop } from '../components/SiteBackdrop';
 import {
   fetchProfile,
   fetchProfileChat,
@@ -197,20 +198,9 @@ export function ProfilePage() {
   const ggsel3m = stats?.ggsel_url_3m || 'https://ggsel.net/';
 
   return (
-    <div className="relative min-h-screen bg-[#111216] pb-20 text-zinc-100">
-      {/* Subtle atmospheric top horizon light + dot veil */}
-      <div
-        aria-hidden="true"
-        className="ambient-horizon pointer-events-none fixed inset-x-0 top-0 h-[400px]"
-      />
-      <div
-        aria-hidden="true"
-        className="dot-matrix pointer-events-none fixed inset-x-0 top-0 h-[360px] opacity-30"
-        style={{
-          maskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
-        }}
-      />
+    <div className="relative min-h-screen bg-[#08090D] pb-20 text-zinc-100">
+      {/* Cohesive Optical Aperture & Caustic Silk Backdrop */}
+      <SiteBackdrop subtle />
 
       {/* Flush Full-Width Studio Header */}
       <header className="studio-header sticky top-0 z-30">
@@ -324,10 +314,10 @@ export function ProfilePage() {
         )}
 
         {/* Architectural Subscription Countdown Frame */}
-        <section className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#181A20]">
+        <section className="hairline-frame relative overflow-hidden rounded-2xl">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
           />
 
           <div className="grid divide-y divide-white/[0.07] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
@@ -453,7 +443,7 @@ export function ProfilePage() {
         {/* Bottom 2-Column Workspace: Happ Vault + Live Support Chat */}
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Happ Connection Vault */}
-          <section className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#181A20] p-6 sm:p-7 lg:col-span-6">
+          <section className="hairline-frame flex flex-col justify-between rounded-2xl p-6 sm:p-7 lg:col-span-6">
             <div>
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-[#2DD4BF]">
@@ -547,8 +537,8 @@ export function ProfilePage() {
           </section>
 
           {/* Live Support Chat Panel */}
-          <section className="flex h-[540px] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#181A20] lg:col-span-6">
-            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1D2028] px-5 py-4">
+          <section className="hairline-frame flex h-[540px] flex-col overflow-hidden rounded-2xl lg:col-span-6">
+            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0F131C] px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03] text-zinc-200">
                   <MessageSquare className="h-4 w-4" />

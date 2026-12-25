@@ -17,15 +17,17 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      <img
-        src="/icons/logo.png"
-        alt="NULLGATE"
-        className={`${SIZE_MAP[size]} shrink-0 object-contain`}
-        loading="eager"
-        decoding="async"
-      />
+      <span className="relative inline-flex shrink-0 items-center justify-center rounded-lg border border-white/[0.11] bg-white/[0.03] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <img
+          src="/icons/logo.png"
+          alt="NULLGATE"
+          className={`${SIZE_MAP[size]} shrink-0 object-contain`}
+          loading="eager"
+          decoding="async"
+        />
+      </span>
       {showWordmark && (
-        <span className="font-display text-[15px] font-semibold tracking-[0.16em] text-white">
+        <span className="font-display text-[15.5px] font-bold tracking-[-0.025em] text-white">
           NULLGATE
         </span>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, ShieldAlert, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { Activity, ShieldAlert, ShieldCheck } from 'lucide-react';
 import type { PublicCountryStat } from '../lib/api';
 import { CountryFlag } from './CountryFlag';
 
@@ -67,7 +67,7 @@ const TARGETS: {
   { id: 'ru_bank', label: 'Sber / Ozon', host: 'sberbank.ru', lane: 'direct' },
 ];
 
-const SNI_MASKS = ['yahoo.com', 'microsoft.com', 'apple.com', 'cloudflare.com', 'dl.google.com'];
+const SNI_MASKS = ['yandex.ru', 'microsoft.com', 'apple.com', 'icloud.com', 'vk.com'];
 
 export function StealthTunnelCanvas({
   countries,
@@ -962,28 +962,34 @@ export function StealthTunnelCanvas({
                 : `TX 517B TLS → TSPU DPI → TCP RST [CONNECTION DROPPED]`;
 
   return (
-    <div dir="ltr" className="hairline-frame relative overflow-hidden rounded-2xl">
-      {/* Crisp subtle top specular edge */}
+    <div
+      dir="ltr"
+      className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0B0E15]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_32px_80px_-28px_rgba(0,0,0,0.92)]"
+    >
+      {/* Crisp subtle platinum-ice top specular edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2DD4BF]/50 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
       />
 
-      {/* Interactive Mode Switcher Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#191D26]/95 px-4 py-2.5">
-        <div className="flex items-center gap-2">
+      {/* Interactive Mode Switcher Header (macOS / Linear instrument chrome) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#0F131C] px-4 py-2.5">
+        <div className="flex items-center gap-2.5">
           <span
             className={`h-2 w-2 rounded-full ${
-              simMode === 'stealth' ? 'bg-[#2DD4BF]' : 'bg-rose-400'
+              simMode === 'stealth' ? 'bg-[#10B981]' : 'bg-rose-400'
             }`}
           />
-          <span className="font-mono-tech text-[11px] font-semibold tracking-wider text-[#E5E7EB]">
-            LIVE TOPOLOGY
+          <span className="font-sans text-xs font-medium text-zinc-200">
+            Stealth Packet Inspector
+          </span>
+          <span className="font-mono-tech hidden rounded bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-zinc-400 sm:inline">
+            :443
           </span>
         </div>
 
-        {/* Interactive Stealth vs Blocked Simulator Toggle */}
-        <div className="inline-flex rounded-lg border border-white/[0.09] bg-[#10131B] p-0.5 font-mono-tech text-[10px]">
+        {/* Clean Monochrome Segmented Simulator Toggle */}
+        <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#080A10] p-0.5 text-[11px]">
           <button
             type="button"
             onClick={() => {
@@ -991,13 +997,13 @@ export function StealthTunnelCanvas({
               pulseRippleRef.current = { zone: 'edge' };
               triggerBurst('stealth');
             }}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 font-medium transition ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
               simMode === 'stealth'
-                ? 'bg-[#2DD4BF]/15 text-[#5EEAD4] ring-1 ring-[#2DD4BF]/35'
-                : 'text-[#8C92A4] hover:text-white'
+                ? 'bg-white/[0.11] text-white shadow-xs'
+                : 'text-zinc-500 hover:text-zinc-200'
             }`}
           >
-            <ShieldCheck className="h-3 w-3" />
+            <ShieldCheck className="h-3 w-3 text-[#2DD4BF]" />
             <span>NULLGATE</span>
           </button>
           <button
@@ -1007,21 +1013,21 @@ export function StealthTunnelCanvas({
               pulseRippleRef.current = { zone: 'dpi' };
               triggerBurst('stealth');
             }}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 font-medium transition ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
               simMode === 'blocked'
-                ? 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/40'
-                : 'text-[#8C92A4] hover:text-white'
+                ? 'bg-rose-500/18 text-rose-200 ring-1 ring-rose-500/35'
+                : 'text-zinc-500 hover:text-zinc-200'
             }`}
           >
             <ShieldAlert className="h-3 w-3" />
-            <span>NO STEALTH</span>
+            <span>Unprotected</span>
           </button>
         </div>
       </div>
 
-      {/* Interactive Target Route Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#141821]/95 px-4 py-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* Quiet Segmented Target Route Bar (Zero repetitive Sparkles/Zap icon clutter) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0C0F17] px-4 py-2">
+        <div className="flex flex-wrap items-center gap-1">
           {TARGETS.map((tgt) => {
             const active = tgt.id === targetId;
             return (
@@ -1038,62 +1044,61 @@ export function StealthTunnelCanvas({
                   };
                   triggerBurst(tgt.lane);
                 }}
-                className={`font-mono-tech inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
                   active
-                    ? 'border-[#2DD4BF]/45 bg-[#2DD4BF]/12 text-white'
-                    : 'border-white/[0.07] bg-white/[0.02] text-[#9298A8] hover:border-white/15 hover:text-white'
+                    ? 'bg-white/[0.09] text-white ring-1 ring-white/[0.14]'
+                    : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
                 }`}
               >
-                {tgt.lane === 'stealth' ? (
-                  <Sparkles className="h-2.5 w-2.5 text-[#2DD4BF]" />
-                ) : (
-                  <Zap className="h-2.5 w-2.5 text-amber-300" />
-                )}
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    tgt.lane === 'stealth' ? 'bg-[#38BDF8]' : 'bg-zinc-400'
+                  }`}
+                />
                 <span>{tgt.label}</span>
               </button>
             );
           })}
         </div>
 
-        <span className="font-mono-tech hidden items-center gap-1.5 text-[10px] text-[#8C92A4] sm:inline-flex">
+        <span className="font-mono-tech hidden items-center gap-1.5 text-[11px] text-zinc-400 sm:inline-flex">
           <CountryFlag code={currentNode.cc} name={currentNode.name} size="xs" />
-          <span className="text-[#E5E7EB]">{currentNode.name}</span>
+          <span className="text-zinc-200">{currentNode.name}</span>
         </span>
       </div>
 
-      {/* Unobstructed Interactive Canvas Viewport (ZERO overlapping bottom bar!) */}
+      {/* Unobstructed Interactive Canvas Viewport */}
       <div
         ref={wrapRef}
-        className="dot-matrix relative h-[275px] w-full cursor-pointer bg-[#10141D] sm:h-[295px]"
+        className="dot-matrix relative h-[275px] w-full cursor-pointer bg-[#090C12] sm:h-[295px]"
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
 
-      {/* Dedicated Live Packet Telemetry + Oscilloscope Bar (Cleanly BELOW canvas) */}
-      <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] bg-[#141822] px-3.5 py-2 font-mono-tech text-[10px]">
+      {/* Live Packet Telemetry + Oscilloscope Bar */}
+      <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] bg-[#0D1018] px-4 py-2 font-mono-tech text-[10.5px]">
         <div className="flex min-w-0 items-center gap-2">
           <Activity
             className={`h-3.5 w-3.5 shrink-0 ${
-              simMode === 'stealth' ? 'text-[#2DD4BF]' : 'text-rose-400'
+              simMode === 'stealth' ? 'text-zinc-400' : 'text-rose-400'
             }`}
           />
           <span
             className={`truncate ${
-              simMode === 'blocked' && !hoveredZone ? 'text-rose-300' : 'text-[#CBD5E1]'
+              simMode === 'blocked' && !hoveredZone ? 'text-rose-300' : 'text-zinc-300'
             }`}
           >
             {hoverHint}
           </span>
         </div>
 
-        {/* Mini Live SVG Signal Oscilloscope */}
         <div className="hidden shrink-0 items-center gap-2 sm:flex">
-          <svg width="56" height="16" viewBox="0 0 56 16" fill="none" aria-hidden="true">
+          <svg width="52" height="14" viewBox="0 0 56 16" fill="none" aria-hidden="true">
             {simMode === 'stealth' ? (
               <path
                 d="M1 9 L8 9 L12 4 L16 12 L20 7 L25 9 L31 9 L35 3 L39 13 L43 8 L48 9 L55 9"
-                stroke="#2DD4BF"
-                strokeWidth="1.4"
+                stroke="#38BDF8"
+                strokeWidth="1.35"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className="oscilloscope-pulse"
@@ -1102,7 +1107,7 @@ export function StealthTunnelCanvas({
               <path
                 d="M1 8 L22 8 L25 3 L28 13 L31 8 L55 8"
                 stroke="#FB7185"
-                strokeWidth="1.4"
+                strokeWidth="1.35"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray="2 2"
@@ -1110,18 +1115,18 @@ export function StealthTunnelCanvas({
             )}
           </svg>
           <span
-            className={`text-[9px] font-semibold ${
-              simMode === 'stealth' ? 'text-[#5EEAD4]' : 'text-rose-300'
+            className={`text-[9.5px] font-medium ${
+              simMode === 'stealth' ? 'text-zinc-300' : 'text-rose-300'
             }`}
           >
-            {simMode === 'stealth' ? 'ENCRYPTED' : 'DROPPED'}
+            {simMode === 'stealth' ? 'VISION · TLS 1.3' : 'RST DROPPED'}
           </span>
         </div>
       </div>
 
-      {/* Interactive Country Exit Selector (Real SVG Flags) */}
-      <div className="border-t border-white/[0.08] bg-[#151923] px-3.5 py-2.5">
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+      {/* Interactive Country Exit Selector with Smooth Right-Edge Fade (no clipped flags!) */}
+      <div className="border-t border-white/[0.06] bg-[#0F131C] px-4 py-2.5">
+        <div className="edge-fade-x no-scrollbar flex items-center gap-1.5 overflow-x-auto pe-6">
           {nodes.map((node, idx) => {
             const isSelected = idx === activeIndex;
             return (
@@ -1134,44 +1139,45 @@ export function StealthTunnelCanvas({
                   pulseRippleRef.current = { zone: 'edge' };
                   triggerBurst('stealth');
                 }}
-                className={`font-mono-tech inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[10px] font-medium transition ${
+                className={`font-mono-tech inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[10.5px] font-medium transition ${
                   isSelected
-                    ? 'border-[#2DD4BF]/45 bg-[#2DD4BF]/12 text-white'
-                    : 'border-white/[0.07] bg-white/[0.02] text-[#A1A6B3] hover:border-white/15 hover:text-white'
+                    ? 'border-white/25 bg-white/[0.1] text-white'
+                    : 'border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:border-white/15 hover:text-zinc-100'
                 }`}
               >
                 <CountryFlag code={node.cc} name={node.name} size="xs" />
                 <span>{node.name}</span>
-                <span className="text-[#2DD4BF]">
+                <span className={isSelected ? 'text-[#34D399]' : 'text-zinc-500'}>
                   {node.ping >= 10 ? `${node.ping}ms` : `${node.count}×`}
                 </span>
               </button>
             );
           })}
           {countries && countries.length > 8 && (
-            <span className="font-mono-tech shrink-0 rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium text-[#A1A6B3]">
+            <span className="font-mono-tech shrink-0 rounded-md border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-zinc-400">
               +{countries.length - 8}
             </span>
           )}
         </div>
       </div>
 
-      {/* Bottom Precision Telemetry Strip */}
-      <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08] bg-[#191D26] font-mono-tech text-[10px]">
+      {/* Bottom Precision Spec Bar (Restrained monochrome typography) */}
+      <div className="grid grid-cols-3 divide-x divide-white/[0.06] border-t border-white/[0.07] bg-[#0B0E15] px-1 text-[11px]">
         <div className="px-3.5 py-2.5">
-          <div className="text-[#7E8494]">PROTOCOL</div>
-          <div className="mt-0.5 font-semibold text-[#F3F4F6]">VLESS REALITY</div>
+          <div className="text-[10px] text-zinc-500">Transport</div>
+          <div className="font-mono-tech mt-0.5 font-medium text-zinc-100">REALITY · Vision</div>
         </div>
         <div className="px-3.5 py-2.5">
-          <div className="text-[#7E8494]">ACTIVE POOL</div>
-          <div className="mt-0.5 font-semibold text-[#F3F4F6]">
-            {activeServers > 0 ? `${activeServers} verified` : '170+ nodes'}
+          <div className="text-[10px] text-zinc-500">Verified Fleet</div>
+          <div className="font-mono-tech mt-0.5 font-medium text-zinc-100">
+            {activeServers > 0 ? `${activeServers} online` : 'Live pool'}
           </div>
         </div>
         <div className="px-3.5 py-2.5">
-          <div className="text-[#7E8494]">AVG RU PING</div>
-          <div className="mt-0.5 font-semibold text-[#2DD4BF]">
-            {avgPing ? `${avgPing} ms` : '~70 ms'}
+          <div className="text-[10px] text-zinc-500">Russia RTT</div>
+          <div className="font-mono-tech mt-0.5 inline-flex items-center gap-1.5 font-medium text-zinc-100">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+            <span>{avgPing ? `${avgPing} ms` : '~110 ms'}</span>
           </div>
         </div>
       </div>

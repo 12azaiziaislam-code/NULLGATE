@@ -5,11 +5,11 @@
   --font-sans: "Inter", "Cairo", "Noto Sans SC", "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Architectural Carbon-Graphite Neutrals (Apple Pro / Linear / Stripe discipline) */
-  --color-obsidian: #111216;
-  --color-surface: #181A20;
-  --color-surface-raised: #1F222A;
-  --color-arctic: #2DD4BF;
+  /* Cinema-Obsidian & Machined Graphite Neutrals (Linear / Raycast / Resend craft) */
+  --color-obsidian: #08090D;
+  --color-surface: #0F1218;
+  --color-surface-raised: #151922;
+  --color-arctic: #38BDF8;
   --color-emerald-signal: #10B981;
 }
 
@@ -19,7 +19,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #111216;
+  background-color: #08090D;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -33,8 +33,8 @@ html[dir="rtl"] body {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #111216;
-  color: #f3f4f6;
+  background-color: #08090D;
+  color: #f4f5f8;
   font-family: var(--font-sans);
   overflow-x: clip;
 }
@@ -71,75 +71,81 @@ html[dir="rtl"] .font-mono-tech:not([dir="ltr"]) {
     radial-gradient(ellipse 65% 40% at 50% -12%, rgba(255, 255, 255, 0.04) 0%, rgba(45, 212, 191, 0.025) 45%, transparent 75%);
 }
 
-/* Brushed Titanium Silver headline contrast (mature, editorial — zero candy neon) */
+/* Luminous Brushed Platinum-Silver headline gradient */
 .text-brand-gradient {
-  background: linear-gradient(180deg, #d1d5df 0%, #868d9e 100%);
+  background: linear-gradient(180deg, #F8FAFC 0%, #CBD5E1 42%, #71717A 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Crisp Architectural Graphite Frame with subtle translucent depth */
+/* Machined Dark-Glass Instrument Frame */
 .hairline-frame {
-  border: 1px solid rgba(255, 255, 255, 0.095);
-  background: rgba(21, 25, 34, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: linear-gradient(180deg, rgba(19, 23, 32, 0.92) 0%, rgba(12, 15, 22, 0.94) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.065),
-    0 24px 60px -28px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.085),
+    0 28px 70px -28px rgba(0, 0, 0, 0.88);
 }
 
-/* 100% solid opaque flush studio header — zero text bleed-through & zero GPU blur lag */
+/* Translucent Obsidian Glass Header */
 .studio-header {
-  background-color: #14161B;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.75);
+  background-color: rgba(8, 10, 15, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
 }
 
 /* Elevated Graphite Panel */
 .glass-card {
-  background: rgba(22, 26, 35, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: rgba(16, 19, 27, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 14px 36px -22px rgba(0, 0, 0, 0.72);
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 40px -24px rgba(0, 0, 0, 0.8);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 .glass-nav {
-  background: #1B1E25;
+  background: #12151E;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.9);
 }
 
 .glass-card-hover:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
-/* Highlighted Studio Card — subtle crisp elevation without neon halos */
+/* Highlighted Studio Card */
 .card-featured {
   position: relative;
-  background: #1B1E25;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, #161B26 0%, #0E1118 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 24px 60px -28px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 28px 65px -28px rgba(0, 0, 0, 0.85);
 }
 
-/* Mature Primary Action — Crisp Solid Alabaster (Apple / Linear / Stripe standard) */
+/* Tactile Machined Platinum Primary CTA (Linear / Raycast finish) */
 .btn-primary,
 .btn-arctic {
-  background: #eff1f5;
-  color: #111216;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E4E8F0 100%);
+  color: #090B10;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2px 8px -2px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+  transition: filter 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .btn-primary:hover,
 .btn-arctic:hover {
-  background: #ffffff;
+  filter: brightness(1.04);
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 10px 24px -8px rgba(255, 255, 255, 0.22);
 }
 
 .btn-primary:active,
@@ -147,43 +153,50 @@ html[dir="rtl"] .font-mono-tech:not([dir="ltr"]) {
   transform: translateY(0);
 }
 
-/* Refined Graphite-Steel Tactical Button (calm, authoritative Ops button) */
+/* Refined Graphite-Steel Tactical Button */
 .btn-tactical {
-  background: #232630;
+  background: #1A1E28;
   color: #f3f4f6;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .btn-tactical:hover {
-  background: #2a2e3a;
+  background: #222734;
   border-color: rgba(255, 255, 255, 0.22);
 }
 
-/* Secondary architectural button */
+/* Secondary Smoked-Glass Button */
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.04);
-  color: #e2e5ec;
+  background: rgba(255, 255, 255, 0.035);
+  color: #e4e7ee;
   border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.19);
+  background: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
 /* Clean crisp metallic heading */
 .text-metallic {
-  color: #f3f4f6;
+  color: #f4f5f8;
 }
 
-/* Subtle cursor-tracking neutral spotlight tile */
+/* Smooth horizontal rail fade so country pills never clip mid-flag */
+.edge-fade-x {
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 32px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 32px), transparent 100%);
+}
+
+/* Cursor-tracking specular card surface */
 .spotlight-cell {
   position: relative;
-  background: #181A20;
+  background: linear-gradient(180deg, rgba(17, 20, 28, 0.94) 0%, rgba(12, 14, 20, 0.96) 100%);
   overflow: hidden;
 }
 
@@ -193,11 +206,11 @@ html[dir="rtl"] .font-mono-tech:not([dir="ltr"]) {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 260ms ease;
   background: radial-gradient(
-    340px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.05),
-    transparent 65%
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(186, 230, 253, 0.065),
+    transparent 62%
   );
 }
 
