@@ -10,9 +10,11 @@ Verification Gates:
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import os
 import shutil
+import socket
 import tempfile
 import time
 from dataclasses import dataclass
@@ -24,7 +26,7 @@ import aiohttp
 from aiohttp_socks import ProxyConnector
 
 from injector import build_batch_test_config, build_test_config
-from parser import ParsedNode
+from parser import ParsedNode, compute_fingerprint_hash
 
 ENGINE_DIR = Path(__file__).resolve().parent
 
@@ -221,11 +223,11 @@ async def _check_gemini(
                 if tok in final_url:
                     return False, ping_ms, f"blocked_url:{tok}"
 
-            # Read up to 160 KB of HTML body for strict geo-block & positive Gemini app detection
+            # Read up to 160 KB of HTML body for strict >24KB payload (>16KB anti-freeze) & Gemini app detection
             raw_bytes = await resp.content.read(163840)
+            if len(raw_bytes) < 24576:
+                return False, ping_ms, f"body_under_24kb:{len(raw_bytes)}"
             body_lower = raw_bytes.decode("utf-8", errors="ignore").lower()
-            if len(body_lower) < 2000:
-                return False, ping_ms, "empty_or_stub_body"
             for tok in GEMINI_BLOCK_BODY_TOKENS:
                 if tok in body_lower:
                     return False, ping_ms, f"blocked_body:{tok}"
@@ -381,36 +383,102 @@ async def _test_single_node(
             pass
 
 
+# Cloudflare CDN orange-cloud IPv4 ranges cannot terminate VLESS REALITY
+_CF_ANYCAST_NETS = (
+    ipaddress.ip_network("104.16.0.0/12"),
+    ipaddress.ip_network("172.64.0.0/13"),
+    ipaddress.ip_network("103.21.244.0/22"),
+    ipaddress.ip_network("141.101.64.0/18"),
+    ipaddress.ip_network("188.114.96.0/20"),
+)
+
+
+def _is_usable_public_ipv4(ip_str: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(ip_str)
+        if not isinstance(ip, ipaddress.IPv4Address):
+            return False
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_multicast
+            or ip.is_reserved
+            or ip.is_unspecified
+        ):
+            return False
+        if any(ip in net for net in _CF_ANYCAST_NETS):
+            return False
+        return True
+    except ValueError:
+        return False
+
+
 async def tcp_prefilter(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 140,
+    concurrency: int = 160,
     timeout_s: float = 1.8,
-    max_alive: int = 1400,
+    max_alive: int = 1600,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
-    """Fast async TCP reachability pre-filter to drop dead IPs before spawning Xray-core.
+    """Pre-resolve all domain addresses to raw public IPv4 & drop dead IPs via async TCP check.
 
-    Preserves round-robin source diversity instead of sorting strictly by Azure-US TCP RTT,
-    preventing US servers from crowding out low-latency European/Nordic nodes for Russia.
+    Why IPv4 pre-resolution is critical for Russian 4G Mobile:
+      When `outbounds[0].settings.address` is a domain name (e.g. `*.corvelin.icu`),
+      Happ must query the Russian 4G carrier's DNS BEFORE the VPN tunnel exists — and
+      Russian mobile carrier DNS poisons/drops VPN domains! Injecting the pre-resolved
+      raw IPv4 (while preserving the REALITY SNI) completely eliminates carrier DNS failures.
     """
+    loop = asyncio.get_running_loop()
     sem = asyncio.Semaphore(concurrency)
     alive: list[tuple[int, float, ParsedNode]] = []
+    seen_resolved_fps: set[str] = set()
     stop_event = asyncio.Event()
     lock = asyncio.Lock()
     probed = 0
+    resolved_domains = 0
 
     async def probe(idx: int, node: ParsedNode) -> None:
-        nonlocal probed
+        nonlocal probed, resolved_domains
         if stop_event.is_set():
             return
         async with sem:
             if stop_event.is_set():
                 return
+            host_clean = node.address.strip("[]")
+            ipv4_addr = ""
+            if _is_usable_public_ipv4(host_clean):
+                ipv4_addr = host_clean
+            else:
+                try:
+                    infos = await asyncio.wait_for(
+                        loop.getaddrinfo(
+                            host_clean,
+                            node.port,
+                            family=socket.AF_INET,
+                            type=socket.SOCK_STREAM,
+                        ),
+                        timeout=2.0,
+                    )
+                    for info in infos:
+                        cand_ip = str(info[4][0])
+                        if _is_usable_public_ipv4(cand_ip):
+                            ipv4_addr = cand_ip
+                            break
+                except Exception:
+                    ipv4_addr = ""
+
+            if not ipv4_addr:
+                async with lock:
+                    probed += 1
+                return
+
+            was_domain = ipv4_addr != host_clean
             started = time.perf_counter()
             ok = False
             try:
                 _, writer = await asyncio.wait_for(
-                    asyncio.open_connection(node.address.strip("[]"), node.port),
+                    asyncio.open_connection(ipv4_addr, node.port),
                     timeout=timeout_s,
                 )
                 ok = True
@@ -426,21 +494,33 @@ async def tcp_prefilter(
             async with lock:
                 probed += 1
                 if ok:
+                    if was_domain:
+                        resolved_domains += 1
+                        node.address = ipv4_addr
+                        node.fingerprint_hash = compute_fingerprint_hash(
+                            ipv4_addr, node.port, node.uuid, node.public_key
+                        )
+                    if node.fingerprint_hash in seen_resolved_fps:
+                        return
+                    seen_resolved_fps.add(node.fingerprint_hash)
                     alive.append((idx, elapsed_ms, node))
                     if len(alive) >= max_alive:
                         stop_event.set()
 
     await asyncio.gather(*(probe(i, n) for i, n in enumerate(candidates)))
-    # Preserve tier & REALITY + TCP + mobile-friendly port (443/8443) + source-interleaved order
     alive.sort(
         key=lambda item: (
-            item[2].priority_score[:4],
+            item[2].priority_score,
             0 if item[1] < 320 else 1,
             item[0],
         )
     )
     ordered = [node for _, _, node in alive]
-    return ordered, {"tcp_probed": probed, "tcp_alive": len(ordered)}
+    return ordered, {
+        "tcp_probed": probed,
+        "tcp_alive": len(ordered),
+        "domains_resolved_ipv4": resolved_domains,
+    }
 
 
 async def _probe_node_via_port(
@@ -466,12 +546,12 @@ async def _probe_node_via_port(
                 max_field_size=65536,
             ) as session:
                 gemini_task = asyncio.create_task(
-                    _check_gemini(session, run_stability_204=False)
+                    _check_gemini(session, run_stability_204=True)
                 )
                 geo_task = asyncio.create_task(_lookup_exit_geoip(session))
                 try:
                     ok_gemini, ping_ms, reason = await asyncio.wait_for(
-                        gemini_task, timeout=6.5
+                        gemini_task, timeout=7.5
                     )
                     if not ok_gemini:
                         geo_task.cancel()
@@ -587,7 +667,7 @@ async def run_gemini_pool(
     base_port: int = 20000,
     target_verified: int = 115,
     max_per_country: int = 20,
-    max_per_uuid: int = 4,
+    max_per_uuid: int = 3,
     batch_size: int = 96,
     max_duration_s: float = 75.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
@@ -762,6 +842,10 @@ def _select_diverse_shortlist(
 
 GLOBALPING_API_URL = "https://api.globalping.io/v1/measurements"
 
+# Hosting/VPS ASNs inside Russia tagged `eyeball-network` whose upstreams lack full
+# residential/mobile TSPU filtering (proven source of `1/2` false positives on phones).
+RU_LAX_DATACENTER_ASNS = {16262, 216334, 49505, 47764, 29182}
+
 
 async def _verify_via_globalping(
     session: aiohttp.ClientSession,
@@ -769,10 +853,14 @@ async def _verify_via_globalping(
     *,
     concurrency: int = 24,
 ) -> tuple[list[VerifiedServer], list[VerifiedServer], dict[str, Any]]:
-    """Primary Gate 3 verifier using Globalping's real Russian consumer/mobile ISP probes.
+    """Gate 3 v5: Strict Dual-Russian-Consumer-ISP HTTPS GET (TLS + SNI + Body) Verifier.
 
-    When candidate count <= 122 per shard (4-shard architecture), EVERY server is tested
-    across 2 INDEPENDENT Russian consumer ISPs simultaneously (230 <= 250 anonymous credits/hr).
+    Every candidate is tested via `HTTPS GET /` on port 443 with its exact REALITY SNI
+    across 2 independent Russian ISPs simultaneously.
+    STRICT PASS REQUIREMENT:
+      - BOTH independent Russian probes (`2/2`) must complete the TLS+HTTP handshake, AND
+      - At least 1 passing probe must be a true residential/mobile ISP (MTS, MGTS,
+        Rostelecom, Dom.ru/ER-Telecom, SkyNET, Tomsk, etc. — never Datacheap-only!).
     """
     headers = {
         "Content-Type": "application/json",
@@ -831,7 +919,7 @@ async def _verify_via_globalping(
                 "request": {
                     "host": sni_host,
                     "path": "/",
-                    "method": "HEAD",
+                    "method": "GET",
                 },
             },
         }
@@ -909,11 +997,13 @@ async def _verify_via_globalping(
 
             results = m_data.get("results") or []
             passed = 0
+            consumer_isp_passed = 0
             total = len(results) or probes_wanted
             best_ru_ms = 0
             for item in results:
                 probe = item.get("probe") or {}
                 city = probe.get("city")
+                probe_asn = int(probe.get("asn") or 0)
                 if isinstance(city, str) and city:
                     ru_cities_seen.add(f"RU-{city}")
                 res_obj = item.get("result") or {}
@@ -924,8 +1014,7 @@ async def _verify_via_globalping(
                 status_code = res_obj.get("statusCode")
                 raw_out = str(res_obj.get("rawOutput") or "").lower()
 
-                # Pass ONLY if real TLS handshake succeeded across Russian TSPU
-                # (or server returned an active TLS cert response rather than TSPU RST/blackhole)
+                # Pass ONLY if real TLS handshake + HTTP GET succeeded across Russian TSPU
                 tls_completed = st == "finished" and (tls_ms is not None or status_code is not None)
                 cert_reached = (
                     "certificate" in raw_out
@@ -934,11 +1023,13 @@ async def _verify_via_globalping(
                 )
                 if tls_completed or cert_reached:
                     passed += 1
+                    if probe_asn not in RU_LAX_DATACENTER_ASNS:
+                        consumer_isp_passed += 1
                     try:
                         combined = float(tcp_ms or 0) + float(tls_ms or 0)
                         if combined <= 0:
                             combined = float(timings.get("total") or srv.gemini_ping_ms or 150)
-                        rtt_int = max(10, int(round(combined)))
+                        rtt_int = max(12, int(round(combined)))
                         if best_ru_ms == 0 or rtt_int < best_ru_ms:
                             best_ru_ms = rtt_int
                     except (TypeError, ValueError):
@@ -946,7 +1037,8 @@ async def _verify_via_globalping(
 
             srv.ru_nodes_passed = passed
             srv.ru_nodes_total = total
-            if passed >= 1:
+            required_passes = 2 if total >= 2 else 1
+            if passed >= required_passes and consumer_isp_passed >= 1:
                 srv.ru_verified = 1
                 srv.ru_ping_ms = best_ru_ms
                 if best_ru_ms > 0:
@@ -1082,23 +1174,15 @@ async def verify_russia_reachability(
 
     connector = aiohttp.TCPConnector(limit=36, force_close=False)
     async with aiohttp.ClientSession(connector=connector) as session:
-        ru_verified_list, unchecked, gp_meta = await _verify_via_globalping(
+        ru_verified_list, _unchecked, gp_meta = await _verify_via_globalping(
             session,
             shortlist,
             concurrency=24,
         )
-
+        # Never fall back to TCP-only check-host.net: TCP SYN/ACK passes on TSPU-TLS-blocked
+        # nodes and pollutes the user fleet with `n/a` dead traps!
         ch_nodes: list[str] = []
         ch_submitted = 0
-        if unchecked and len(ru_verified_list) < max_final:
-            ch_verified, ch_nodes, ch_submitted = await _verify_via_check_host_chunked(
-                session,
-                unchecked,
-                chunk_size=8,
-                submit_delay_s=submit_delay_s,
-                max_checks=16,
-            )
-            ru_verified_list.extend(ch_verified)
 
     # Sort by: passed 2/2 Russian consumer ISPs TLS first -> mobile-friendly port -> TCP REALITY -> lowest RU TLS ping
     ru_verified_list.sort(

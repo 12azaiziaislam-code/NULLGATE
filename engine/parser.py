@@ -23,23 +23,35 @@ import aiohttp
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCES_PATH = ROOT_DIR / "data" / "sources.json"
 
-ALLOWED_TLS_NETWORKS = {"tcp", "raw", "ws", "grpc"}
-ALLOWED_REALITY_NETWORKS = {"tcp", "raw", "grpc", "ws"}
+# Gold-Standard Anti-TSPU Filter (proven on live Russian 4G Mobile + Wi-Fi):
+#   1) ONLY `security=reality` + `network=tcp` + `flow=xtls-rprx-vision`
+#      (0% of tls/ws, tls/tcp, grpc, or flow="" survived Russian TSPU TLS-in-TLS DPI)
+#   2) ONLY `port=443`
+#      (Russian 4G mobile carriers block 8443/7443/high ports even when Wi-Fi allows them)
+#   3) ZERO `*.cloudflare.com` SNIs anywhere (including port 443!)
+#      (Russian TSPU enforces a 16KB TCP stream freeze on all Cloudflare SNIs)
+ALLOWED_REALITY_NETWORKS = {"tcp"}
 UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
 VLESS_LINK_RE = re.compile(r"vless://[^\s<>\"'`]+", re.IGNORECASE)
 
-# Standard HTTPS / CDN TLS ports that pass Russian 4G mobile & Wi-Fi TSPU most reliably
-MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
+MOBILE_FRIENDLY_PORTS = {443}
 
-# Domains actively blocked/throttled by Russian RKN/TSPU as SNI -> never use as REALITY/TLS SNI
+# Domains actively blocked or 16KB-throttled by Russian RKN/TSPU as REALITY SNI
 RU_BLOCKED_SNI_SUFFIXES = (
+    "cloudflare.com",
+    "cloudflare.net",
+    "cloudflare-dns.com",
+    "workers.dev",
+    "pages.dev",
     "instagram.com",
+    "cdninstagram.com",
     "facebook.com",
     "fbcdn.net",
     "meta.com",
     "twitter.com",
+    "twimg.com",
     "x.com",
     "discord.com",
     "discord.gg",
@@ -47,8 +59,10 @@ RU_BLOCKED_SNI_SUFFIXES = (
     "youtube.com",
     "youtu.be",
     "googlevideo.com",
+    "ytimg.com",
     "openai.com",
     "chatgpt.com",
+    "oaistatic.com",
     "rutracker.org",
     "bbc.com",
     "bbc.co.uk",
@@ -58,15 +72,46 @@ RU_BLOCKED_SNI_SUFFIXES = (
     "whatsapp.com",
     "viber.com",
     "signal.org",
-    "pages.dev",
-    "workers.dev",
     "t.me",
     "telegram.org",
+    "torproject.org",
+    "proton.me",
+    "protonmail.com",
 )
 
-# Anti-clone cap: prevent any single public UUID farm (e.g. 180+ identical port-52014 clones)
-# from flooding our candidate queue or D1 fleet.
-MAX_CANDIDATES_PER_UUID = 12
+# Preferred Russian-whitelist / unthrottled enterprise SNIs ranked higher during harvesting
+RU_PREFERRED_SNI_TOKENS = (
+    "yandex.",
+    "vk.com",
+    "userapi.com",
+    "max.ru",
+    "x5.ru",
+    "ozon.ru",
+    "wb.ru",
+    "wildberries.ru",
+    "sber",
+    "gosuslugi.ru",
+    "mail.ru",
+    "dzen.ru",
+    "2gis.",
+    "apple.com",
+    "icloud.com",
+    "itunes.apple.com",
+    "microsoft.com",
+    "live.com",
+    "yahoo.com",
+    "amd.com",
+    "nvidia.com",
+    "intel.com",
+    "samsung.com",
+    "asus.com",
+    "logitech.com",
+    "mozilla.org",
+    "speedtest.net",
+)
+
+# Anti-clone cap: prevent any single public UUID farm from flooding the candidate queue
+MAX_CANDIDATES_PER_UUID = 8
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -104,14 +149,12 @@ class ParsedNode:
     original_remark: str = ""
 
     @property
-    def priority_score(self) -> tuple[int, int, int, int, int, int]:
+    def priority_score(self) -> tuple[int, int, int]:
         """Lower tuple sorts earlier (higher priority)."""
         tier_rank = 0 if self.source_tier == "russia_priority" else 1
-        sec_rank = 0 if self.security == "reality" else 1
-        net_rank = 0 if self.network == "tcp" else 1
-        port_rank = 0 if self.port in MOBILE_FRIENDLY_PORTS else 1
-        flow_rank = 0 if "xtls-rprx-vision" in self.flow.lower() else 1
-        return (tier_rank, sec_rank, net_rank, port_rank, flow_rank, self.source_priority)
+        sni_l = self.sni.lower()
+        sni_rank = 0 if any(tok in sni_l for tok in RU_PREFERRED_SNI_TOKENS) else 1
+        return (tier_rank, sni_rank, self.source_priority)
 
     @property
     def protocol_label(self) -> str:
@@ -240,7 +283,8 @@ def parse_vless_uri(
         port = parts.port
     except ValueError:
         return None
-    if port is None or not (1 <= port <= 65535):
+    # Strictly enforce port 443 so every server works on BOTH Russian 4G Mobile Data and Wi-Fi
+    if port != 443:
         return None
 
     qs = parse_qs(parts.query, keep_blank_values=True)
@@ -252,30 +296,24 @@ def parse_vless_uri(
         return unquote(vals[0]).strip()
 
     security = get_param("security", "").lower()
-    if security not in ("reality", "tls"):
+    if security != "reality":
         return None
 
     raw_net = get_param("type", "tcp").lower()
-    if raw_net == "raw":
-        network = "tcp"
-    elif raw_net == "splithttp":
-        network = "xhttp"
-    else:
-        network = raw_net
-
-    if security == "reality":
-        if network not in ALLOWED_REALITY_NETWORKS:
-            return None
-    else:
-        if network not in ALLOWED_TLS_NETWORKS:
-            return None
+    network = "tcp" if raw_net in ("tcp", "raw", "") else raw_net
+    if network not in ALLOWED_REALITY_NETWORKS:
+        return None
 
     sni = get_param("sni") or get_param("peer") or get_param("servername")
     public_key = get_param("pbk")
     short_id = get_param("sid")
     spider_x = get_param("spx", "/") or "/"
-    fingerprint = get_param("fp") or "firefox"
-    flow = get_param("flow")
+    fingerprint = get_param("fp") or "chrome"
+    flow = get_param("flow").lower()
+    # Strictly require xtls-rprx-vision to eliminate TLS-in-TLS DPI detection on Russian TSPU
+    if flow != "xtls-rprx-vision":
+        return None
+
     encryption = get_param("encryption", "none") or "none"
     host_header = get_param("host")
     path = get_param("path", "/")
@@ -283,36 +321,29 @@ def parse_vless_uri(
     grpc_mode = get_param("mode", "gun") or "gun"
     xhttp_mode = get_param("mode", "auto") or "auto"
     header_type = get_param("headerType", "none") or "none"
+    if header_type and header_type != "none":
+        return None
     alpn_raw = get_param("alpn")
     alpn = [a.strip() for a in alpn_raw.split(",") if a.strip()] if alpn_raw else []
 
-    if security == "reality":
-        # REALITY strictly requires publicKey (pbk) and SNI
-        if not public_key or len(public_key) < 32 or not sni:
-            return None
-        # ShortId must be valid hex (or empty) and <= 16 chars
-        if short_id and (len(short_id) > 16 or not re.fullmatch(r"[0-9a-fA-F]+", short_id)):
-            return None
-    else:
-        # TLS requires valid SNI or domain address
-        if not sni:
-            try:
-                ipaddress.ip_address(address.strip("[]"))
-                # Bare IP with TLS and no SNI -> reject
-                return None
-            except ValueError:
-                sni = address
+    # REALITY strictly requires publicKey (pbk) and non-IP domain SNI
+    if not public_key or len(public_key) < 32 or not sni:
+        return None
+    try:
+        ipaddress.ip_address(sni.strip("[]"))
+        return None
+    except ValueError:
+        pass
+    # ShortId must be valid hex (or empty) and <= 16 chars
+    if short_id and (len(short_id) > 16 or not re.fullmatch(r"[0-9a-fA-F]+", short_id)):
+        return None
 
-    # Reject SNIs actively blocked by Russian RKN/TSPU DPI and known blocked high-port cloudflare clones
+    # Reject SNIs actively blocked or 16KB-frozen by Russian RKN/TSPU DPI (including *.cloudflare.com!)
     sni_lower = sni.strip().lower().rstrip(".")
     if any(sni_lower == suf or sni_lower.endswith(f".{suf}") for suf in RU_BLOCKED_SNI_SUFFIXES):
         return None
-    if sni_lower in ("cloudflare.com", "www.cloudflare.com") and port not in MOBILE_FRIENDLY_PORTS:
+    if "cloudflare" in sni_lower:
         return None
-
-    # Flow xtls-rprx-vision is only valid for tcp
-    if flow and network != "tcp":
-        flow = ""
 
     fp_hash = compute_fingerprint_hash(address, port, uuid, public_key)
     remark = unquote(parts.fragment or "").strip()
