@@ -35,8 +35,8 @@ BLOCKED_EXIT_COUNTRIES = {"RU", "BY", "CN", "HK", "MO", "IR", "KP", "SY", "CU", 
 MAX_LATENCY_MS = 1800
 GEMINI_URL = "https://gemini.google.com/app"
 STABILITY_204_URL = "https://www.google.com/generate_204"
-GEMINI_TIMEOUT_S = 5.8
-GEOIP_TIMEOUT_S = 3.2
+GEMINI_TIMEOUT_S = 6.8
+GEOIP_TIMEOUT_S = 3.5
 
 # Ports that pass Russian 4G mobile TSPU far more reliably than random high ports
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
@@ -223,10 +223,19 @@ async def _check_gemini(
                 if tok in final_url:
                     return False, ping_ms, f"blocked_url:{tok}"
 
-            # Read up to 160 KB of HTML body for strict >24KB payload (>16KB anti-freeze) & Gemini app detection
-            raw_bytes = await resp.content.read(163840)
-            if len(raw_bytes) < 24576:
-                return False, ping_ms, f"body_under_24kb:{len(raw_bytes)}"
+            # Read across multiple TLS chunks up to 64 KB to defeat 16KB stream-freeze traps.
+            # NOTE: aiohttp's `resp.content.read(n)` returns at most ONE chunk per call!
+            chunks: list[bytes] = []
+            total_read = 0
+            while total_read < 65536:
+                chunk = await resp.content.read(32768)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                total_read += len(chunk)
+            raw_bytes = b"".join(chunks)
+            if total_read < 20480:
+                return False, ping_ms, "body_under_20kb"
             body_lower = raw_bytes.decode("utf-8", errors="ignore").lower()
             for tok in GEMINI_BLOCK_BODY_TOKENS:
                 if tok in body_lower:
@@ -508,10 +517,12 @@ async def tcp_prefilter(
                         stop_event.set()
 
     await asyncio.gather(*(probe(i, n) for i, n in enumerate(candidates)))
+    # Preserve round-robin multi-source interleaving (`item[0]`) within each tier!
+    # Do NOT sort by `source_priority` here or one large source will monopolize the test budget.
     alive.sort(
         key=lambda item: (
-            item[2].priority_score,
-            0 if item[1] < 320 else 1,
+            item[2].priority_score[0],
+            0 if item[1] < 380 else 1,
             item[0],
         )
     )
