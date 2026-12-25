@@ -278,6 +278,7 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         top_n=args.ru_candidates,
         max_final=args.max_servers,
         max_per_country=args.max_per_country,
+        shard_index=args.shard_index,
     )
     print(
         f"      RU nodes: {', '.join(ru_stats.get('ru_nodes_used', []))} | "

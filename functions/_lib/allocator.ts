@@ -121,11 +121,11 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     });
   }
 
-  // Prioritize: 2/2 RU-ISP verified -> mobile-friendly port (443/8443) -> TCP REALITY -> lowest RU ping
+  // Prioritize: highest 4G Mobile + multi-carrier RU score (4=3/3+Mobile, 3=2/3+Mobile, 2=2/3) -> port 443 -> TCP REALITY -> lowest RU ping
   nodes.sort((a, b) => {
-    const aDual = a.ru_nodes_passed >= 2 ? 0 : 1;
-    const bDual = b.ru_nodes_passed >= 2 ? 0 : 1;
-    if (aDual !== bDual) return aDual - bDual;
+    if (a.ru_nodes_passed !== b.ru_nodes_passed) {
+      return b.ru_nodes_passed - a.ru_nodes_passed;
+    }
     const aPort = MOBILE_FRIENDLY_PORTS.has(a.port) ? 0 : 1;
     const bPort = MOBILE_FRIENDLY_PORTS.has(b.port) ? 0 : 1;
     if (aPort !== bPort) return aPort - bPort;

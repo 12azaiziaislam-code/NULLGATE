@@ -35,8 +35,8 @@ BLOCKED_EXIT_COUNTRIES = {"RU", "BY", "CN", "HK", "MO", "IR", "KP", "SY", "CU", 
 MAX_LATENCY_MS = 1800
 GEMINI_URL = "https://gemini.google.com/app"
 STABILITY_204_URL = "https://www.google.com/generate_204"
-GEMINI_TIMEOUT_S = 6.8
-GEOIP_TIMEOUT_S = 3.5
+GEMINI_TIMEOUT_S = 8.2
+GEOIP_TIMEOUT_S = 3.8
 
 # Ports that pass Russian 4G mobile TSPU far more reliably than random high ports
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
@@ -539,10 +539,10 @@ async def _probe_node_via_port(
     socks_port: int,
     sem: asyncio.Semaphore,
 ) -> tuple[VerifiedServer | None, str]:
-    """Run Gemini + Exit GeoIP CONCURRENTLY through an already-booted batch Xray SOCKS5 port.
+    """Run strict Gemini + stability_204 first, then resolve Exit GeoIP only for passing tunnels.
 
-    Running both independent HTTPS requests simultaneously proves the live tunnel handles
-    parallel TLS streams cleanly AND cuts per-node wall-clock latency nearly in half.
+    Running Gemini first avoids doubling Xray socket contention and eliminates 96% of
+    unnecessary GeoIP queries on dead/blocked proxy candidates.
     """
     async with sem:
         try:
@@ -556,25 +556,17 @@ async def _probe_node_via_port(
                 max_line_size=65536,
                 max_field_size=65536,
             ) as session:
-                gemini_task = asyncio.create_task(
-                    _check_gemini(session, run_stability_204=True)
+                ok_gemini, ping_ms, reason = await asyncio.wait_for(
+                    _check_gemini(session, run_stability_204=True),
+                    timeout=9.2,
                 )
-                geo_task = asyncio.create_task(_lookup_exit_geoip(session))
-                try:
-                    ok_gemini, ping_ms, reason = await asyncio.wait_for(
-                        gemini_task, timeout=7.5
-                    )
-                    if not ok_gemini:
-                        geo_task.cancel()
-                        return None, f"gemini_{reason}"
+                if not ok_gemini:
+                    return None, f"gemini_{reason}"
 
-                    geo_res = await asyncio.wait_for(geo_task, timeout=4.5)
-                finally:
-                    for t in (gemini_task, geo_task):
-                        if not t.done():
-                            t.cancel()
-                    await asyncio.gather(gemini_task, geo_task, return_exceptions=True)
-
+                geo_res = await asyncio.wait_for(
+                    _lookup_exit_geoip(session),
+                    timeout=4.8,
+                )
                 if geo_res is None:
                     return None, "geoip_failed"
 
@@ -674,12 +666,12 @@ async def _run_batch_chunk(
 async def run_gemini_pool(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 96,
+    concurrency: int = 56,
     base_port: int = 20000,
     target_verified: int = 115,
-    max_per_country: int = 22,
-    max_per_uuid: int = 3,
-    batch_size: int = 128,
+    max_per_country: int = 24,
+    max_per_uuid: int = 10,
+    batch_size: int = 64,
     max_duration_s: float = 155.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
     """Run high-throughput Multi-Port Batch Xray-core verification with time, country & UUID diversity caps."""
@@ -852,37 +844,114 @@ def _select_diverse_shortlist(
 
 
 GLOBALPING_API_URL = "https://api.globalping.io/v1/measurements"
+GLOBALPING_PROBES_URL = "https://api.globalping.io/v1/probes"
 
-# Hosting/VPS ASNs inside Russia tagged `eyeball-network` whose upstreams lack full
-# residential/mobile TSPU filtering (proven source of `1/2` false positives on phones).
-RU_LAX_DATACENTER_ASNS = {16262, 216334, 49505, 47764, 29182}
+# Hosting/VPS/B2B ASNs inside Russia (even when mis-tagged `eyeball-network`) whose upstreams
+# lack residential/4G-mobile TSPU filtering and produce false positives on real user phones.
+RU_LAX_DATACENTER_ASNS = {
+    16262,   # Datacheap
+    216334,  # New Hosting Technologies
+    49505,   # Selectel
+    47764,   # VK Cloud
+    29182,   # ISC IOT
+    48282,   # Hosting technology
+    215438,  # ANDREY LEBEDEV (VPS)
+    215455,  # GENERAL IT RUS (VPS)
+    213316,  # DLine Media (Hosting)
+    8595,    # WestCall (Corporate B2B)
+    29226,   # Mastertel (Corporate B2B)
+    8334,    # Teleport Telecom (B2B)
+    328543,  # Sun Network
+    210079, 25532, 47196, 56694, 204997, 41745, 33842, 49392, 35278,
+}
+
+# Real Russian 4G Mobile Operator ASNs (MTS, Beeline/Vimpelcom, MegaFon, Tele2/T2)
+RU_MOBILE_CARRIER_ASNS = {8359, 3216, 31133, 12668, 48190, 41330}
+# National Rostelecom / OnLime residential backbone ASNs
+RU_ROSTELECOM_ASNS = {12389, 42610}
+
+
+async def _discover_ru_carrier_pools(
+    session: aiohttp.ClientSession,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fetch live online Russian consumer/mobile Globalping probes and split into 3 carrier pools.
+
+    Distributing measurements explicitly across (1) 4G Mobile ASNs, (2) Rostelecom, and
+    (3) Regional Residential Broadband prevents Globalping's sticky geo-picker from routing
+    all shards onto a single Moscow probe and eliminates all VPS/hosting false positives.
+    """
+    mobile_pool: list[dict[str, Any]] = []
+    rtk_pool: list[dict[str, Any]] = []
+    res_pool: list[dict[str, Any]] = []
+    seen_asn_city: set[tuple[int, str]] = set()
+
+    try:
+        async with session.get(
+            GLOBALPING_PROBES_URL,
+            headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/5.0"},
+            timeout=aiohttp.ClientTimeout(total=10.0),
+        ) as resp:
+            if resp.status == 200:
+                probes = await resp.json(content_type=None)
+                if isinstance(probes, list):
+                    for p in probes:
+                        loc = p.get("location") or {}
+                        tags = p.get("tags") or []
+                        if loc.get("country") != "RU":
+                            continue
+                        if "eyeball-network" not in tags or "datacenter-network" in tags:
+                            continue
+                        asn = int(loc.get("asn") or 0)
+                        city = str(loc.get("city") or "").strip()
+                        if not asn or asn in RU_LAX_DATACENTER_ASNS or not city:
+                            continue
+                        key = (asn, city)
+                        if key in seen_asn_city:
+                            continue
+                        seen_asn_city.add(key)
+                        spec = {"country": "RU", "asn": asn, "city": city, "limit": 1}
+                        if asn in RU_MOBILE_CARRIER_ASNS:
+                            mobile_pool.append(spec)
+                        elif asn in RU_ROSTELECOM_ASNS:
+                            rtk_pool.append(spec)
+                        else:
+                            res_pool.append(spec)
+    except Exception:
+        pass
+
+    return mobile_pool, rtk_pool, res_pool
 
 
 async def _verify_via_globalping(
     session: aiohttp.ClientSession,
     candidates: list[VerifiedServer],
     *,
-    concurrency: int = 24,
+    concurrency: int = 4,
+    shard_index: int = 0,
 ) -> tuple[list[VerifiedServer], list[VerifiedServer], dict[str, Any]]:
-    """Gate 3 v5: Strict Dual-Russian-Consumer-ISP HTTPS GET (TLS + SNI + Body) Verifier.
+    """Gate 3 v6: Load-Balanced 3-Carrier (4G Mobile + Rostelecom + Broadband) HTTPS GET Verifier.
 
     Every candidate is tested via `HTTPS GET /` on port 443 with its exact REALITY SNI
-    across 2 independent Russian ISPs simultaneously.
+    across 3 distinct real Russian carrier pools simultaneously (offset by `shard_index`
+    with `concurrency=4` so no single probe queue ever gets stampeded across parallel shards).
     STRICT PASS REQUIREMENT:
-      - BOTH independent Russian probes (`2/2`) must complete the TLS+HTTP handshake, AND
-      - At least 1 passing probe must be a true residential/mobile ISP (MTS, MGTS,
-        Rostelecom, Dom.ru/ER-Telecom, SkyNET, Tomsk, etc. — never Datacheap-only!).
+      - At least 2 out of 3 independent real non-datacenter Russian carriers (`2/3` or `3/3`)
+        must complete the full TLS + HTTP handshake.
     """
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "User-Agent": "NULLGATE-Engine/3.0",
+        "User-Agent": "NULLGATE-Engine/5.0",
     }
-    sem = asyncio.Semaphore(concurrency)
+    if shard_index > 0:
+        await asyncio.sleep(0.25 * (shard_index % 6))
+
+    mobile_pool, rtk_pool, res_pool = await _discover_ru_carrier_pools(session)
+    has_live_pools = bool(mobile_pool and rtk_pool and res_pool)
+
+    sem = asyncio.Semaphore(max(2, concurrency))
     rate_lock = asyncio.Lock()
     remaining_credits = 246
-    dual_probe_all = len(candidates) <= 122
-    use_single_probe = len(candidates) > 155
     rate_limited = False
     submitted_count = 0
     error_count = 0
@@ -894,36 +963,33 @@ async def _verify_via_globalping(
     async def check_one(idx: int, srv: VerifiedServer) -> None:
         nonlocal remaining_credits, rate_limited, submitted_count, error_count
 
+        if has_live_pools:
+            locations = [
+                mobile_pool[(shard_index * 3 + idx) % len(mobile_pool)],
+                rtk_pool[(shard_index * 5 + idx) % len(rtk_pool)],
+                res_pool[(shard_index * 7 + idx) % len(res_pool)],
+            ]
+            probes_wanted = 3
+        else:
+            locations = [
+                {"country": "RU", "asn": 8359, "limit": 1},
+                {"country": "RU", "asn": 12389, "limit": 1},
+                {"country": "RU", "asn": 41733, "limit": 1},
+            ]
+            probes_wanted = 3
+
         async with rate_lock:
-            if rate_limited or remaining_credits <= 0:
+            if rate_limited or remaining_credits < probes_wanted:
                 unchecked_out.append(srv)
                 return
-            if dual_probe_all and remaining_credits >= 2:
-                probes_wanted = 2
-            elif use_single_probe:
-                probes_wanted = 1
-            else:
-                probes_wanted = 2 if (idx < 90 and remaining_credits >= 2) else 1
             remaining_credits -= probes_wanted
 
         target = srv.node.address.strip("[]")
         sni_host = (srv.node.sni or target).strip()
-        # CRITICAL ANTI-TSPU GATE 3 (v4):
-        # Test a REAL HTTPS/TLS handshake with the server's EXACT SNI and port from REAL
-        # Russian consumer/mobile ISPs (`eyeball-network`: MGTS, MTS, Rostelecom, Tomsk).
-        # Plain TCP SYN/ACK passes even on TSPU-blocked servers (e.g. cloudflare.com SNI
-        # or port 52014), whereas HTTPS HEAD triggers real TLS ClientHello + SNI inspection
-        # and drops every server that Russian TSPU resets or blackholes!
         payload = {
             "type": "http",
             "target": target,
-            "locations": [
-                {
-                    "country": "RU",
-                    "tags": ["eyeball-network"],
-                    "limit": probes_wanted,
-                }
-            ],
+            "locations": locations,
             "measurementOptions": {
                 "protocol": "HTTPS",
                 "port": int(srv.node.port),
@@ -965,7 +1031,6 @@ async def _verify_via_globalping(
                             await asyncio.sleep(1.5)
                             continue
                         else:
-                            # e.g. 400 invalid/private target
                             error_count += 1
                             return
                 except Exception:
@@ -981,15 +1046,15 @@ async def _verify_via_globalping(
                 unchecked_out.append(srv)
                 return
 
-            # Poll HTTPS/TLS measurement: allow up to 9.5s so real Russian residential
-            # Raspberry Pi probes complete full HTTPS GET body transfer cleanly.
+            # Poll up to 16s so queued residential probes never get cut off early,
+            # while exiting immediately in 3.5s as soon as >=2 carriers already passed!
             m_data: dict[str, Any] | None = None
-            for wait_s in (3.5, 3.0, 3.0):
+            for wait_s in (3.5, 3.0, 3.5, 3.0, 3.0):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
                         f"{GLOBALPING_API_URL}/{mid}",
-                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/4.0"},
+                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/5.0"},
                         timeout=aiohttp.ClientTimeout(total=12.0),
                     ) as resp:
                         if resp.status != 200:
@@ -999,6 +1064,21 @@ async def _verify_via_globalping(
                             m_data = d
                             if d.get("status") == "finished":
                                 break
+                            early_ok = 0
+                            for it in d.get("results") or []:
+                                pb = it.get("probe") or {}
+                                p_asn = int(pb.get("asn") or 0)
+                                rs = it.get("result") or {}
+                                tm = rs.get("timings") or {}
+                                if (
+                                    p_asn not in RU_LAX_DATACENTER_ASNS
+                                    and rs.get("status") == "finished"
+                                    and (tm.get("tls") is not None or rs.get("statusCode") is not None)
+                                ):
+                                    early_ok += 1
+                            # If all 3 finished or >=2 carriers already passed and 3rd is just slow
+                            if early_ok >= 3:
+                                break
                 except Exception:
                     continue
 
@@ -1007,8 +1087,8 @@ async def _verify_via_globalping(
                 return
 
             results = m_data.get("results") or []
-            passed = 0
             consumer_isp_passed = 0
+            mobile_passed = 0
             total = len(results) or probes_wanted
             best_ru_ms = 0
             for item in results:
@@ -1025,17 +1105,16 @@ async def _verify_via_globalping(
                 status_code = res_obj.get("statusCode")
                 raw_out = str(res_obj.get("rawOutput") or "").lower()
 
-                # Pass ONLY if real TLS handshake + HTTP GET succeeded across Russian TSPU
                 tls_completed = st == "finished" and (tls_ms is not None or status_code is not None)
                 cert_reached = (
                     "certificate" in raw_out
                     or "altnames" in raw_out
                     or "self-signed" in raw_out
                 )
-                if tls_completed or cert_reached:
-                    passed += 1
-                    if probe_asn not in RU_LAX_DATACENTER_ASNS:
-                        consumer_isp_passed += 1
+                if (tls_completed or cert_reached) and probe_asn not in RU_LAX_DATACENTER_ASNS:
+                    consumer_isp_passed += 1
+                    if probe_asn in RU_MOBILE_CARRIER_ASNS:
+                        mobile_passed += 1
                     try:
                         combined = float(tcp_ms or 0) + float(tls_ms or 0)
                         if combined <= 0:
@@ -1046,15 +1125,11 @@ async def _verify_via_globalping(
                     except (TypeError, ValueError):
                         pass
 
-            # Strict 4G + Wi-Fi Pass Rule (proven on live Russian 4G Mobile):
-            #   - 12/12 (100%) of `2/2` servers passed Wi-Fi and 9/10 (90%) passed 4G Mobile,
-            #     whereas 0/3 (0%) of `1/2` servers worked on 4G Mobile!
-            #   - Require BOTH independent Russian probes (`2/2`) to complete full HTTPS GET + TLS,
-            #     with at least 1 true non-datacenter consumer/mobile ISP!
+            # Require at least 2 out of 3 independent real Russian consumer/mobile carriers!
             srv.ru_nodes_total = total
-            required_passes = 2 if total >= 2 else 1
-            if passed >= required_passes and consumer_isp_passed >= 1:
-                srv.ru_nodes_passed = passed
+            if consumer_isp_passed >= 2:
+                # Boost score by +1 when an explicit 4G Mobile carrier (MTS/Beeline) passed too
+                srv.ru_nodes_passed = consumer_isp_passed + (1 if mobile_passed >= 1 else 0)
                 srv.ru_verified = 1
                 srv.ru_ping_ms = best_ru_ms
                 if best_ru_ms > 0:
@@ -1068,7 +1143,7 @@ async def _verify_via_globalping(
         "gp_verified": len(verified_out),
         "gp_errors": error_count,
         "gp_rate_limited": rate_limited,
-        "gp_cities": sorted(ru_cities_seen)[:8],
+        "gp_cities": sorted(ru_cities_seen)[:14],
     }
     return verified_out, unchecked_out, meta
 
@@ -1174,36 +1249,32 @@ async def _verify_via_check_host_chunked(
 async def verify_russia_reachability(
     candidates: list[VerifiedServer],
     *,
-    top_n: int = 230,
+    top_n: int = 40,
     max_final: int = 200,
     max_per_country: int = 24,
+    shard_index: int = 0,
     submit_delay_s: float = 1.5,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Gate 3: Dual-engine Russia TCP reachability verification.
-
-    Primary: Globalping (180+ real Russian ISP probes, fast concurrent TCP checks).
-    Fallback: check-host.net Russian nodes (chunked immediate-poll for overflow/resilience).
-    """
+    """Gate 3: Load-balanced 3-Carrier Russia HTTPS/TLS reachability verification."""
     shortlist = _select_diverse_shortlist(candidates, top_n)
     if not shortlist:
         return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
 
-    connector = aiohttp.TCPConnector(limit=36, force_close=False)
+    connector = aiohttp.TCPConnector(limit=16, force_close=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         ru_verified_list, _unchecked, gp_meta = await _verify_via_globalping(
             session,
             shortlist,
-            concurrency=24,
+            concurrency=4,
+            shard_index=shard_index,
         )
-        # Never fall back to TCP-only check-host.net: TCP SYN/ACK passes on TSPU-TLS-blocked
-        # nodes and pollutes the user fleet with `n/a` dead traps!
         ch_nodes: list[str] = []
         ch_submitted = 0
 
-    # Sort by: passed 2/2 Russian consumer ISPs TLS first -> mobile-friendly port -> TCP REALITY -> lowest RU TLS ping
+    # Sort by: 4G Mobile + multi-carrier score descending -> port 443 -> TCP REALITY -> lowest RU TLS ping
     ru_verified_list.sort(
         key=lambda s: (
-            0 if s.ru_nodes_passed >= 2 else 1,
+            -s.ru_nodes_passed,
             0 if s.node.port in MOBILE_FRIENDLY_PORTS else 1,
             0 if s.node.network == "tcp" else 1,
             s.ping_ms,

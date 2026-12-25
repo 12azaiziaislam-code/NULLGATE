@@ -59,20 +59,20 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/10 (150 Sources Gold 443 + 2/2 RU Consumer TLS)
+      - name: Run NULLGATE shard ${{ matrix.shard }}/10 (Gold 443 + 3-Carrier RU Mobile/ISP TLS)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
           python engine/main.py
           --shard-index ${{ matrix.shard }}
           --shard-total 10
-          --concurrency 96
-          --max-gate2-seconds 165
-          --target-gemini 120
+          --concurrency 56
+          --max-gate2-seconds 150
+          --target-gemini 80
           --max-per-country-pool 26
-          --ru-candidates 120
-          --max-servers 120
-          --max-per-country 22
+          --ru-candidates 42
+          --max-servers 80
+          --max-per-country 24
           --output-json /tmp/shard_${{ matrix.shard }}.json
           --skip-sync
 

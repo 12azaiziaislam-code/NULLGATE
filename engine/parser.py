@@ -110,8 +110,9 @@ RU_PREFERRED_SNI_TOKENS = (
     "speedtest.net",
 )
 
-# Anti-clone cap: prevent any single public UUID farm from flooding the candidate queue
-MAX_CANDIDATES_PER_UUID = 8
+# Anti-clone cap across DISTINCT hosts: allow multi-node Marzban/Remnawave panels (up to 45 servers)
+# while preventing single-provider mega-dumps from monopolizing the test queue
+MAX_CANDIDATES_PER_UUID = 45
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -408,6 +409,7 @@ async def harvest_sources(
     sources = load_sources(sources_path)
     source_stats: list[dict[str, Any]] = []
     seen_fingerprints: dict[str, ParsedNode] = {}
+    seen_host_sni: set[str] = set()
     total_raw_links = 0
 
     connector = aiohttp.TCPConnector(limit=35, ssl=False)
@@ -464,6 +466,11 @@ async def harvest_sources(
                 if node.priority_score < existing.priority_score:
                     seen_fingerprints[node.fingerprint_hash] = node
                 continue
+
+            host_sni_key = f"{node.address.strip().lower()}:{node.port}:{node.sni.strip().lower()}"
+            if host_sni_key in seen_host_sni:
+                continue
+            seen_host_sni.add(host_sni_key)
 
             seen_fingerprints[node.fingerprint_hash] = node
             added_count += 1
