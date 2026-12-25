@@ -1483,5 +1483,77 @@
     "enabled": true,
     "priority": 165,
     "notes": "Verified 5 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "youfoundamin-v2raycollector-main-vless-ira",
+    "name": "youfoundamin vless_iran",
+    "url": "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/vless_iran.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 166,
+    "notes": "Verified 370 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "barabama-freenodes-refs-heads-main-nodes-n",
+    "name": "Barabama nodev2ray",
+    "url": "https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/nodev2ray.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 167,
+    "notes": "Verified 58 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "barabama-freenodes-refs-heads-main-nodes-c",
+    "name": "Barabama clashmeta",
+    "url": "https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/clashmeta.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 168,
+    "notes": "Verified 42 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "yasserdivar-pr0xy-main-shadowsocks2021-txt",
+    "name": "YasserDivaR ShadowSocks2021",
+    "url": "https://raw.githubusercontent.com/YasserDivaR/pr0xy/main/ShadowSocks2021.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 169,
+    "notes": "Verified 41 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "youfoundamin-v2raycollector-main-mixed-ira",
+    "name": "youfoundamin mixed_iran",
+    "url": "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/mixed_iran.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 170,
+    "notes": "Verified 34 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "aliilapro-v2rayng-config-main-sub-txt",
+    "name": "ALIILAPRO sub",
+    "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 171,
+    "notes": "Verified 27 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "10ium-free-config-refs-heads-main-highspee",
+    "name": "10ium HighSpeed",
+    "url": "https://raw.githubusercontent.com/10ium/free-config/refs/heads/main/HighSpeed.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 172,
+    "notes": "Verified 26 Gold-443 VLESS REALITY Vision nodes"
+  },
+  {
+    "id": "ermaozi-get-subscribe-main-subscribe-v2ray",
+    "name": "ermaozi v2ray",
+    "url": "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 173,
+    "notes": "Verified 8 Gold-443 VLESS REALITY Vision nodes"
   }
 ]
