@@ -25,16 +25,32 @@ LAST_SCAN_PATH = ROOT_DIR / "data" / "last_scan.json"
 
 
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
+MAX_PER_UUID_FLEET = 3
 
 
-def _record_rank(rec: dict[str, Any]) -> tuple[int, int, int]:
-    """Rank dual-ISP RU verified + mobile-friendly port + lowest RU ping first."""
+def _extract_uuid(rec: dict[str, Any]) -> str:
+    raw = rec.get("raw_params_json")
+    if isinstance(raw, str):
+        try:
+            return str(json.loads(raw).get("uuid") or "").strip().lower()
+        except Exception:
+            return ""
+    if isinstance(raw, dict):
+        return str(raw.get("uuid") or "").strip().lower()
+    return ""
+
+
+def _record_rank(rec: dict[str, Any]) -> tuple[int, int, int, int]:
+    """Rank 2/2 RU-ISP TLS-verified + mobile-friendly port + TCP REALITY + lowest RU TLS ping first."""
     ru_passed = int(rec.get("ru_nodes_passed") or 0)
     port = int(rec.get("port") or 0)
+    proto = str(rec.get("protocol") or "").upper()
+    is_tcp_reality = 0 if ("TCP" in proto and "REALITY" in proto) else 1
     ping = int(rec.get("ping_ms") or 9999)
     return (
         0 if ru_passed >= 2 else 1,
         0 if port in MOBILE_FRIENDLY_PORTS else 1,
+        is_tcp_reality,
         ping,
     )
 
@@ -148,20 +164,29 @@ async def run_merge(args: argparse.Namespace) -> int:
     # Sort all verified records: 2/2 Russian consumer ISPs -> mobile-friendly port -> lowest RU ping
     all_records.sort(key=_record_rank)
 
-    # Deduplicate strictly by exit_ip AND fingerprint_hash, with balanced country quota
+    # Deduplicate strictly by exit_ip, address:port, fingerprint_hash, AND cap per-UUID clones
     seen_exit_ips: set[str] = set()
+    seen_endpoints: set[str] = set()
     seen_fps: set[str] = set()
+    per_uuid: dict[str, int] = {}
     per_country: dict[str, int] = {}
     merged: list[dict[str, Any]] = []
     overflow: list[dict[str, Any]] = []
 
     for rec in all_records:
         fp = str(rec.get("fingerprint_hash") or "")
-        exit_ip = str(rec.get("exit_ip") or f"{rec.get('address')}:{rec.get('port')}")
-        if not fp or fp in seen_fps or exit_ip in seen_exit_ips:
+        endpoint = f"{str(rec.get('address') or '').strip().lower()}:{rec.get('port')}"
+        exit_ip = str(rec.get("exit_ip") or endpoint)
+        if not fp or fp in seen_fps or exit_ip in seen_exit_ips or endpoint in seen_endpoints:
+            continue
+        ukey = _extract_uuid(rec)
+        if ukey and per_uuid.get(ukey, 0) >= MAX_PER_UUID_FLEET:
             continue
         seen_fps.add(fp)
         seen_exit_ips.add(exit_ip)
+        seen_endpoints.add(endpoint)
+        if ukey:
+            per_uuid[ukey] = per_uuid.get(ukey, 0) + 1
 
         cc = str(rec.get("country_code") or "XX").upper()
         if per_country.get(cc, 0) < args.max_per_country:

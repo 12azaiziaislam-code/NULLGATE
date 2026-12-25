@@ -102,9 +102,14 @@ export function buildHappHeaders(opts: {
   exhausted?: boolean;
   supportUrl?: string;
 }): Record<string, string> {
+  const rawExpire = Math.max(0, Math.floor(opts.expiresAt));
+  // In Happ/Clash Subscription-Userinfo, expire=0 means "unlimited / never expires".
+  // When exhausted/expired/banned, always send a positive past timestamp (min 1) so
+  // Happ's `sub-expire: 1` native expiration banner triggers reliably!
+  const safeExpire = opts.exhausted && rawExpire === 0 ? 1 : rawExpire;
   const userinfo = opts.exhausted
-    ? `upload=1; download=0; total=1; expire=${Math.max(0, Math.floor(opts.expiresAt))}`
-    : `upload=0; download=0; total=0; expire=${Math.max(0, Math.floor(opts.expiresAt))}`;
+    ? `upload=1; download=0; total=1; expire=${safeExpire}`
+    : `upload=0; download=0; total=0; expire=${safeExpire}`;
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -112,12 +117,15 @@ export function buildHappHeaders(opts: {
     'profile-update-interval': '1',
     'Hide-Settings': '1',
     'Subscription-Userinfo': userinfo,
+    'sub-expire': '1',
     'Cache-Control': 'no-store, no-cache, must-revalidate',
   };
 
   if (opts.supportUrl) {
     headers['support-url'] = opts.supportUrl;
     headers['profile-web-page-url'] = opts.supportUrl;
+    headers['sub-expire-button-link'] = opts.supportUrl;
+    headers['announce-url'] = opts.supportUrl;
   }
 
   if (opts.customAnnounce) {
@@ -130,21 +138,38 @@ export function buildHappHeaders(opts: {
 }
 
 /**
- * Returns a single non-functional placeholder Xray JSON config so Happ reliably
- * overwrites & clears all previously cached working servers (many Happ builds
- * ignore empty `[]` responses and keep stale servers).
+ * Returns a single 100% schema-valid non-connectable VLESS JSON config (127.0.0.1:1)
+ * so Happ NEVER throws a parse error (unlike `blackhole`-only JSON which Happ rejects,
+ * keeping stale working servers cached!). Happ cleanly accepts this VLESS placeholder,
+ * immediately wipes all previously cached servers, applies the EXPIRED title/announce/
+ * sub-expire banners, and leaves only this non-functional renewal notice card.
  */
 export function buildExpiredNoticePayload(reason: 'expired' | 'banned' | 'paused'): string {
   const remark =
     reason === 'banned'
       ? '🚫 Аккаунт заблокирован • nullgate.pages.dev'
       : reason === 'paused'
-        ? '⏸ Подписка заморожена • Возобновите через поддержку nullgate.pages.dev'
+        ? '⏸ Подписка заморожена • nullgate.pages.dev'
         : '⛔ Подписка истекла • Продлите на nullgate.pages.dev';
+
+  const description =
+    reason === 'banned'
+      ? 'Доступ ограничен. Напишите в поддержку на nullgate.pages.dev'
+      : reason === 'paused'
+        ? 'Подписка на паузе. Время сохранено.'
+        : 'Срок действия истёк. Нажмите «Продлить» или откройте nullgate.pages.dev';
 
   const placeholder = {
     remarks: remark,
+    meta: {
+      serverDescription: description,
+    },
     log: { loglevel: 'none' },
+    dns: {
+      tag: 'dns-in',
+      servers: ['8.8.8.8', '1.1.1.1'],
+      queryStrategy: 'UseIPv4',
+    },
     inbounds: [
       {
         tag: 'socks',
@@ -155,6 +180,24 @@ export function buildExpiredNoticePayload(reason: 'expired' | 'banned' | 'paused
       },
     ],
     outbounds: [
+      {
+        tag: 'proxy',
+        protocol: 'vless',
+        settings: {
+          address: '127.0.0.1',
+          port: 1,
+          id: '00000000-0000-0000-0000-000000000000',
+          encryption: 'none',
+        },
+        streamSettings: {
+          network: 'tcp',
+          security: 'none',
+        },
+      },
+      {
+        tag: 'direct',
+        protocol: 'freedom',
+      },
       {
         tag: 'block',
         protocol: 'blackhole',

@@ -12,6 +12,21 @@ export interface CachedServerNode {
   protocol: string;
   ping_ms: number;
   injected_xray_json: string;
+  cluster_key: string;
+  ru_nodes_passed: number;
+  network: string;
+}
+
+interface RawServerDbRow {
+  id: string;
+  country_code: string;
+  country_name: string;
+  remark: string;
+  port: number;
+  protocol: string;
+  ping_ms: number;
+  raw_params_json: string | null;
+  injected_xray_json: string;
 }
 
 // Short-lived per-isolate cache of the active verified server pool (15s TTL)
@@ -56,23 +71,67 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
 
   const rows = await db
     .prepare(
-      `SELECT id, country_code, country_name, remark, port, protocol, ping_ms, injected_xray_json
+      `SELECT id, country_code, country_name, remark, port, protocol, ping_ms, raw_params_json, injected_xray_json
        FROM servers
        WHERE is_active = 1
        ORDER BY ping_ms ASC`
     )
-    .all<CachedServerNode>();
+    .all<RawServerDbRow>();
 
-  const nodes = (rows.results ?? []).filter((r) => {
+  const nodes: CachedServerNode[] = [];
+  for (const r of rows.results ?? []) {
     const raw = (r.injected_xray_json || '').trim();
-    return raw.startsWith('{') && raw.endsWith('}');
-  });
+    if (!raw.startsWith('{') || !raw.endsWith('}')) continue;
+    let clusterKey = r.id;
+    let ruNodesPassed = 1;
+    let network = 'tcp';
+    if (r.raw_params_json) {
+      try {
+        const rp = JSON.parse(r.raw_params_json) as {
+          uuid?: string;
+          publicKey?: string;
+          ruNodesPassed?: number;
+          network?: string;
+        };
+        if (rp.uuid) {
+          clusterKey = `${rp.uuid.toLowerCase()}:${(rp.publicKey || '').slice(0, 12)}`;
+        }
+        if (typeof rp.ruNodesPassed === 'number') {
+          ruNodesPassed = rp.ruNodesPassed;
+        }
+        if (typeof rp.network === 'string' && rp.network) {
+          network = rp.network.toLowerCase();
+        }
+      } catch {
+        // non-fatal
+      }
+    }
+    nodes.push({
+      id: r.id,
+      country_code: r.country_code,
+      country_name: r.country_name,
+      remark: r.remark,
+      port: r.port,
+      protocol: r.protocol,
+      ping_ms: r.ping_ms,
+      injected_xray_json: raw,
+      cluster_key: clusterKey,
+      ru_nodes_passed: ruNodesPassed,
+      network,
+    });
+  }
 
-  // Prioritize mobile-friendly TSPU ports (443/8443) + REALITY + lowest Russia Eyeball ping
+  // Prioritize: 2/2 RU-ISP verified -> mobile-friendly port (443/8443) -> TCP REALITY -> lowest RU ping
   nodes.sort((a, b) => {
+    const aDual = a.ru_nodes_passed >= 2 ? 0 : 1;
+    const bDual = b.ru_nodes_passed >= 2 ? 0 : 1;
+    if (aDual !== bDual) return aDual - bDual;
     const aPort = MOBILE_FRIENDLY_PORTS.has(a.port) ? 0 : 1;
     const bPort = MOBILE_FRIENDLY_PORTS.has(b.port) ? 0 : 1;
     if (aPort !== bPort) return aPort - bPort;
+    const aNet = a.network === 'tcp' ? 0 : a.network === 'grpc' ? 1 : 2;
+    const bNet = b.network === 'tcp' ? 0 : b.network === 'grpc' ? 1 : 2;
+    if (aNet !== bNet) return aNet - bNet;
     const aRel = a.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
     const bRel = b.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
     if (aRel !== bRel) return aRel - bRel;
@@ -86,6 +145,7 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
 /**
  * Deterministic, per-user load-balanced server allocator shared by both
  * live Happ delivery (`/api/sub/:token`) and Admin Live Preview (`/api/admin/users/:id/preview-sub`).
+ * Enforces anti-clone cluster diversity so one single upstream provider can never flood a user's list.
  */
 export async function selectServersForUser(
   db: D1Database,
@@ -124,8 +184,10 @@ export async function selectServersForUser(
   const userSlot = fnv1aHash(`${user.id}:${salt}`);
   const selected: CachedServerNode[] = [];
   const pickedIds = new Set<string>();
+  const clusterCounts = new Map<string, number>();
   const maxRounds = Math.max(12, Math.ceil(targetCount / Math.max(1, countryGroups.length)) + 6);
 
+  // Pass 1: strict max 1 server per upstream cluster/UUID so user gets maximum independent providers
   for (let round = 0; round < maxRounds && selected.length < targetCount; round++) {
     let addedInRound = false;
     for (let cIdx = 0; cIdx < countryGroups.length && selected.length < targetCount; cIdx++) {
@@ -134,8 +196,9 @@ export async function selectServersForUser(
       if (round >= sliceLen) continue;
       const pickIdx = (userSlot + cIdx + round) % sliceLen;
       const candidate = grp[pickIdx];
-      if (!pickedIds.has(candidate.id)) {
+      if (!pickedIds.has(candidate.id) && (clusterCounts.get(candidate.cluster_key) ?? 0) < 1) {
         pickedIds.add(candidate.id);
+        clusterCounts.set(candidate.cluster_key, (clusterCounts.get(candidate.cluster_key) ?? 0) + 1);
         selected.push(candidate);
         addedInRound = true;
       }
@@ -143,10 +206,15 @@ export async function selectServersForUser(
     if (!addedInRound) break;
   }
 
-  for (const node of pool) {
+  // Pass 2: if still under targetCount, allow up to 2 per cluster before general fallback
+  for (const maxCluster of [2, 999]) {
     if (selected.length >= targetCount) break;
-    if (!pickedIds.has(node.id)) {
+    for (const node of pool) {
+      if (selected.length >= targetCount) break;
+      if (pickedIds.has(node.id)) continue;
+      if ((clusterCounts.get(node.cluster_key) ?? 0) >= maxCluster) continue;
       pickedIds.add(node.id);
+      clusterCounts.set(node.cluster_key, (clusterCounts.get(node.cluster_key) ?? 0) + 1);
       selected.push(node);
     }
   }

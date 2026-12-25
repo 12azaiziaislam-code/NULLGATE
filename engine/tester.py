@@ -431,11 +431,10 @@ async def tcp_prefilter(
                         stop_event.set()
 
     await asyncio.gather(*(probe(i, n) for i, n in enumerate(candidates)))
-    # Preserve tier & REALITY + mobile-friendly port (443/8443) + source-interleaved order
+    # Preserve tier & REALITY + TCP + mobile-friendly port (443/8443) + source-interleaved order
     alive.sort(
         key=lambda item: (
-            item[2].priority_score[:2],
-            0 if item[2].port in MOBILE_FRIENDLY_PORTS else 1,
+            item[2].priority_score[:4],
             0 if item[1] < 320 else 1,
             item[0],
         )
@@ -588,13 +587,15 @@ async def run_gemini_pool(
     base_port: int = 20000,
     target_verified: int = 115,
     max_per_country: int = 20,
+    max_per_uuid: int = 4,
     batch_size: int = 96,
     max_duration_s: float = 75.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Run high-throughput Multi-Port Batch Xray-core verification with time & diversity caps."""
+    """Run high-throughput Multi-Port Batch Xray-core verification with time, country & UUID diversity caps."""
     xray_bin = resolve_xray_binary()
     seen_exit_ips: dict[str, VerifiedServer] = {}
     country_counts: dict[str, int] = {}
+    uuid_counts: dict[str, int] = {}
     tested_count = 0
     failure_reasons: dict[str, int] = {}
     sem = asyncio.Semaphore(max(8, concurrency))
@@ -619,23 +620,35 @@ async def run_gemini_pool(
                 tested_count += 1
                 if res is not None:
                     res.gemini_ping_ms = res.ping_ms
+                    ukey = res.node.uuid.lower()
                     existing = seen_exit_ips.get(res.exit_ip)
                     if existing is not None:
                         if res.ping_ms < existing.ping_ms:
+                            old_u = existing.node.uuid.lower()
+                            if old_u != ukey:
+                                uuid_counts[old_u] = max(0, uuid_counts.get(old_u, 1) - 1)
+                                uuid_counts[ukey] = uuid_counts.get(ukey, 0) + 1
                             seen_exit_ips[res.exit_ip] = res
                     else:
+                        if uuid_counts.get(ukey, 0) >= max_per_uuid:
+                            failure_reasons["uuid_cluster_cap"] = failure_reasons.get("uuid_cluster_cap", 0) + 1
+                            continue
                         cc = res.country_code
                         if country_counts.get(cc, 0) < max_per_country:
                             seen_exit_ips[res.exit_ip] = res
                             country_counts[cc] = country_counts.get(cc, 0) + 1
+                            uuid_counts[ukey] = uuid_counts.get(ukey, 0) + 1
                         else:
                             slowest = max(
                                 (s for s in seen_exit_ips.values() if s.country_code == cc),
                                 key=lambda s: s.ping_ms,
                             )
                             if res.ping_ms < slowest.ping_ms:
+                                old_u = slowest.node.uuid.lower()
+                                uuid_counts[old_u] = max(0, uuid_counts.get(old_u, 1) - 1)
                                 del seen_exit_ips[slowest.exit_ip]
                                 seen_exit_ips[res.exit_ip] = res
+                                uuid_counts[ukey] = uuid_counts.get(ukey, 0) + 1
                 else:
                     failure_reasons[reason] = failure_reasons.get(reason, 0) + 1
 
@@ -795,10 +808,15 @@ async def _verify_via_globalping(
             remaining_credits -= probes_wanted
 
         target = srv.node.address.strip("[]")
-        # CRITICAL: Test from REAL Russian consumer/mobile ISPs (`eyeball-network`: MTS, Rostelecom,
-        # MGTS, Dom.ru, SkyNET, WestCall) behind real TSPU — NOT datacenters!
+        sni_host = (srv.node.sni or target).strip()
+        # CRITICAL ANTI-TSPU GATE 3 (v4):
+        # Test a REAL HTTPS/TLS handshake with the server's EXACT SNI and port from REAL
+        # Russian consumer/mobile ISPs (`eyeball-network`: MGTS, MTS, Rostelecom, Tomsk).
+        # Plain TCP SYN/ACK passes even on TSPU-blocked servers (e.g. cloudflare.com SNI
+        # or port 52014), whereas HTTPS HEAD triggers real TLS ClientHello + SNI inspection
+        # and drops every server that Russian TSPU resets or blackholes!
         payload = {
-            "type": "ping",
+            "type": "http",
             "target": target,
             "locations": [
                 {
@@ -808,9 +826,13 @@ async def _verify_via_globalping(
                 }
             ],
             "measurementOptions": {
-                "protocol": "TCP",
+                "protocol": "HTTPS",
                 "port": int(srv.node.port),
-                "packets": 2,
+                "request": {
+                    "host": sni_host,
+                    "path": "/",
+                    "method": "HEAD",
+                },
             },
         }
 
@@ -860,14 +882,15 @@ async def _verify_via_globalping(
                 unchecked_out.append(srv)
                 return
 
-            # Poll measurement quickly (TCP pings from Russian ISPs finish in ~1.2-2.5s)
+            # Poll HTTPS/TLS measurement: genuine unblocked servers finish in 2.5-5s;
+            # TSPU-blackholed servers stay `in-progress` until timeout and fail cleanly.
             m_data: dict[str, Any] | None = None
-            for wait_s in (1.8, 1.5, 1.8):
+            for wait_s in (3.0, 2.5, 2.5):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
                         f"{GLOBALPING_API_URL}/{mid}",
-                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/2.0"},
+                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/4.0"},
                         timeout=aiohttp.ClientTimeout(total=12.0),
                     ) as resp:
                         if resp.status != 200:
@@ -894,13 +917,28 @@ async def _verify_via_globalping(
                 if isinstance(city, str) and city:
                     ru_cities_seen.add(f"RU-{city}")
                 res_obj = item.get("result") or {}
-                stats_obj = res_obj.get("stats") or {}
-                rcv = int(stats_obj.get("rcv") or 0)
-                min_rtt = stats_obj.get("min")
-                if res_obj.get("status") == "finished" and rcv >= 1 and min_rtt is not None:
+                st = res_obj.get("status")
+                timings = res_obj.get("timings") or {}
+                tcp_ms = timings.get("tcp")
+                tls_ms = timings.get("tls")
+                status_code = res_obj.get("statusCode")
+                raw_out = str(res_obj.get("rawOutput") or "").lower()
+
+                # Pass ONLY if real TLS handshake succeeded across Russian TSPU
+                # (or server returned an active TLS cert response rather than TSPU RST/blackhole)
+                tls_completed = st == "finished" and (tls_ms is not None or status_code is not None)
+                cert_reached = (
+                    "certificate" in raw_out
+                    or "altnames" in raw_out
+                    or "self-signed" in raw_out
+                )
+                if tls_completed or cert_reached:
                     passed += 1
                     try:
-                        rtt_int = max(1, int(round(float(min_rtt))))
+                        combined = float(tcp_ms or 0) + float(tls_ms or 0)
+                        if combined <= 0:
+                            combined = float(timings.get("total") or srv.gemini_ping_ms or 150)
+                        rtt_int = max(10, int(round(combined)))
                         if best_ru_ms == 0 or rtt_int < best_ru_ms:
                             best_ru_ms = rtt_int
                     except (TypeError, ValueError):
@@ -1062,11 +1100,12 @@ async def verify_russia_reachability(
             )
             ru_verified_list.extend(ch_verified)
 
-    # Sort by: passed 2/2 Russian consumer ISPs first -> mobile-friendly port (443/8443) -> lowest RU ping
+    # Sort by: passed 2/2 Russian consumer ISPs TLS first -> mobile-friendly port -> TCP REALITY -> lowest RU TLS ping
     ru_verified_list.sort(
         key=lambda s: (
             0 if s.ru_nodes_passed >= 2 else 1,
             0 if s.node.port in MOBILE_FRIENDLY_PORTS else 1,
+            0 if s.node.network == "tcp" else 1,
             s.ping_ms,
         )
     )

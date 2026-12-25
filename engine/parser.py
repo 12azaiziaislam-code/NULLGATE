@@ -23,12 +23,50 @@ import aiohttp
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCES_PATH = ROOT_DIR / "data" / "sources.json"
 
-ALLOWED_TLS_NETWORKS = {"tcp", "raw", "ws", "grpc", "xhttp", "splithttp"}
-ALLOWED_REALITY_NETWORKS = {"tcp", "raw", "grpc", "xhttp", "splithttp", "ws"}
+ALLOWED_TLS_NETWORKS = {"tcp", "raw", "ws", "grpc"}
+ALLOWED_REALITY_NETWORKS = {"tcp", "raw", "grpc", "ws"}
 UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
 VLESS_LINK_RE = re.compile(r"vless://[^\s<>\"'`]+", re.IGNORECASE)
+
+# Standard HTTPS / CDN TLS ports that pass Russian 4G mobile & Wi-Fi TSPU most reliably
+MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
+
+# Domains actively blocked/throttled by Russian RKN/TSPU as SNI -> never use as REALITY/TLS SNI
+RU_BLOCKED_SNI_SUFFIXES = (
+    "instagram.com",
+    "facebook.com",
+    "fbcdn.net",
+    "meta.com",
+    "twitter.com",
+    "x.com",
+    "discord.com",
+    "discord.gg",
+    "discordapp.com",
+    "youtube.com",
+    "youtu.be",
+    "googlevideo.com",
+    "openai.com",
+    "chatgpt.com",
+    "rutracker.org",
+    "bbc.com",
+    "bbc.co.uk",
+    "dw.com",
+    "meduza.io",
+    "svoboda.org",
+    "whatsapp.com",
+    "viber.com",
+    "signal.org",
+    "pages.dev",
+    "workers.dev",
+    "t.me",
+    "telegram.org",
+)
+
+# Anti-clone cap: prevent any single public UUID farm (e.g. 180+ identical port-52014 clones)
+# from flooding our candidate queue or D1 fleet.
+MAX_CANDIDATES_PER_UUID = 12
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -66,12 +104,14 @@ class ParsedNode:
     original_remark: str = ""
 
     @property
-    def priority_score(self) -> tuple[int, int, int, int]:
+    def priority_score(self) -> tuple[int, int, int, int, int, int]:
         """Lower tuple sorts earlier (higher priority)."""
         tier_rank = 0 if self.source_tier == "russia_priority" else 1
         sec_rank = 0 if self.security == "reality" else 1
+        net_rank = 0 if self.network == "tcp" else 1
+        port_rank = 0 if self.port in MOBILE_FRIENDLY_PORTS else 1
         flow_rank = 0 if "xtls-rprx-vision" in self.flow.lower() else 1
-        return (tier_rank, sec_rank, flow_rank, self.source_priority)
+        return (tier_rank, sec_rank, net_rank, port_rank, flow_rank, self.source_priority)
 
     @property
     def protocol_label(self) -> str:
@@ -263,6 +303,13 @@ def parse_vless_uri(
             except ValueError:
                 sni = address
 
+    # Reject SNIs actively blocked by Russian RKN/TSPU DPI and known blocked high-port cloudflare clones
+    sni_lower = sni.strip().lower().rstrip(".")
+    if any(sni_lower == suf or sni_lower.endswith(f".{suf}") for suf in RU_BLOCKED_SNI_SUFFIXES):
+        return None
+    if sni_lower in ("cloudflare.com", "www.cloudflare.com") and port not in MOBILE_FRIENDLY_PORTS:
+        return None
+
     # Flow xtls-rprx-vision is only valid for tcp
     if flow and network != "tcp":
         flow = ""
@@ -401,8 +448,10 @@ async def harvest_sources(
         )
 
     # Order by tier (russia_priority first, then global_pool), round-robin across
-    # sources within each tier while prioritizing REALITY + xtls-rprx-vision first.
+    # sources within each tier while prioritizing TCP REALITY + port 443/8443 first,
+    # and strictly capping any single upstream UUID cluster to MAX_CANDIDATES_PER_UUID.
     nodes: list[ParsedNode] = []
+    uuid_counts: dict[str, int] = {}
     for tier in ("russia_priority", "global_pool"):
         tier_buckets: dict[str, list[ParsedNode]] = {}
         for node in seen_fingerprints.values():
@@ -420,8 +469,12 @@ async def harvest_sources(
             added_any = False
             for bucket in ordered_buckets:
                 if idx < len(bucket):
-                    nodes.append(bucket[idx])
+                    cand = bucket[idx]
                     added_any = True
+                    ukey = cand.uuid.lower()
+                    if uuid_counts.get(ukey, 0) < MAX_CANDIDATES_PER_UUID:
+                        uuid_counts[ukey] = uuid_counts.get(ukey, 0) + 1
+                        nodes.append(cand)
             if not added_any:
                 break
             idx += 1

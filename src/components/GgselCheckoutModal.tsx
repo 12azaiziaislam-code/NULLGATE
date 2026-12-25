@@ -1,4 +1,4 @@
-﻿import { ExternalLink, KeyRound, ShieldCheck, X } from 'lucide-react';
+import { ExternalLink, KeyRound, ShieldCheck, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n';
 
 export interface SelectedCheckoutPlan {
