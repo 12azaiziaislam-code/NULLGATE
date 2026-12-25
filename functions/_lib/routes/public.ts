@@ -13,6 +13,12 @@ import {
   verifyJwt,
 } from '../crypto';
 import {
+  attachHappFallbackParam,
+  getUserGistFallbackUrl,
+  syncUsersToSecretGist,
+  triggerBackgroundGistSync,
+} from '../gistMirror';
+import {
   buildDefaultActiveAnnounce,
   buildExpiredNoticePayload,
   buildHappHeaders,
@@ -222,6 +228,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
           USER_SESSION_TTL
         );
         setSessionCookie(c, USER_COOKIE_NAME, jwt, USER_SESSION_TTL);
+        triggerBackgroundGistSync(c, c.env);
 
         return c.json({
           success: true,
@@ -313,6 +320,8 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         ? relayBase
         : origin;
     const rawSubUrl = `${subBase}/api/sub/${user.sub_token}`;
+    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, user.sub_token);
+    const happSourceUrl = attachHappFallbackParam(rawSubUrl, fallbackUrl);
 
     const [serverCountRow, unreadRow, encryptedHappUrl] = await Promise.all([
       c.env.DB.prepare('SELECT COUNT(*) AS count FROM servers WHERE is_active = 1').first<{
@@ -324,7 +333,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       )
         .bind(user.id)
         .first<{ count: number }>(),
-      getEncryptedHappUrl(c.env, rawSubUrl),
+      getEncryptedHappUrl(c.env, happSourceUrl),
     ]);
 
     return c.json({
@@ -492,6 +501,8 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       c.executionCtx.waitUntil(updatePromise);
     }
 
+    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, user.sub_token);
+
     if (user.is_banned === 1) {
       return new Response(buildExpiredNoticePayload('banned'), {
         status: 200,
@@ -500,6 +511,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
           expiresAt: user.expires_at,
           exhausted: true,
           supportUrl: renewUrl,
+          fallbackUrl,
           customAnnounce: buildStatusAnnounce('banned', user.id),
         }),
       });
@@ -513,6 +525,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
           expiresAt: now + Math.max(0, Number(user.paused_remaining_seconds) || 0),
           exhausted: true,
           supportUrl: renewUrl,
+          fallbackUrl,
           customAnnounce: buildStatusAnnounce('paused', user.id),
         }),
       });
@@ -526,6 +539,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
           expiresAt: user.expires_at,
           exhausted: true,
           supportUrl: renewUrl,
+          fallbackUrl,
           customAnnounce: buildStatusAnnounce('expired', user.id),
         }),
       });
@@ -545,6 +559,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         includeAnnounce: true,
         customAnnounce,
         supportUrl: renewUrl,
+        fallbackUrl,
       }),
     });
   });
@@ -677,14 +692,16 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       ]);
     }
 
-    // Invalidate per-isolate server pool cache immediately after sync
+    // Invalidate per-isolate server pool cache & refresh Russia-unblocked Secret Gist mirrors
     invalidateActivePoolCache();
+    const gistSync = await syncUsersToSecretGist(c.env);
 
     return c.json({
       success: true,
       replaced,
       synced_count: replaced ? validServers.length : 0,
       scanned_at: now,
+      gist_mirror: gistSync,
     });
   });
 
@@ -739,9 +756,13 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       invalidateActivePoolCache();
     }
 
+    // Refresh Russia-unblocked Secret Gist mirrors on every 20m prune tick (also enforces newly expired users!)
+    const gistSync = await syncUsersToSecretGist(c.env);
+
     return c.json({
       success: true,
       pruned_count: deadIds.length,
+      gist_mirror: gistSync,
     });
   });
 

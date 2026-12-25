@@ -1046,13 +1046,14 @@ async def _verify_via_globalping(
                     except (TypeError, ValueError):
                         pass
 
-            # Require at least 1 TRUE non-datacenter Russian consumer/mobile ISP (MTS, MGTS,
-            # Rostelecom, Dom.ru, SkyNET, Tomsk — NEVER Datacheap-only!) to complete full
-            # HTTPS GET + TLS + SNI. Store `consumer_isp_passed + passed` score in
-            # `ru_nodes_passed` (2..3 for dual-ISP, 1 for single true consumer ISP) so
-            # 2/2 dual-consumer-ISP diamonds always rank at the very top of every user's 30!
+            # Strict 4G + Wi-Fi Pass Rule (proven on live Russian 4G Mobile):
+            #   - 12/12 (100%) of `2/2` servers passed Wi-Fi and 9/10 (90%) passed 4G Mobile,
+            #     whereas 0/3 (0%) of `1/2` servers worked on 4G Mobile!
+            #   - Require BOTH independent Russian probes (`2/2`) to complete full HTTPS GET + TLS,
+            #     with at least 1 true non-datacenter consumer/mobile ISP!
             srv.ru_nodes_total = total
-            if consumer_isp_passed >= 1:
+            required_passes = 2 if total >= 2 else 1
+            if passed >= required_passes and consumer_isp_passed >= 1:
                 srv.ru_nodes_passed = passed
                 srv.ru_verified = 1
                 srv.ru_ping_ms = best_ru_ms

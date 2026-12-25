@@ -16,6 +16,11 @@ import {
   toBase64Utf8,
   verifyJwt,
 } from '../crypto';
+import {
+  attachHappFallbackParam,
+  getUserGistFallbackUrl,
+  triggerBackgroundGistSync,
+} from '../gistMirror';
 import { getEncryptedHappUrl } from '../happ';
 import type {
   AdminSessionPayload,
@@ -95,6 +100,14 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
   });
 
   // --- Users Management ---
+  // Automatically sync the Russia-unblocked Secret GitHub Gist mirror after any user mutation
+  router.use('/users*', async (c, next) => {
+    await next();
+    if (c.req.method !== 'GET' && c.res.status < 400) {
+      triggerBackgroundGistSync(c, c.env);
+    }
+  });
+
   const ALLOWED_TIERS = new Set(['standard', 'vip', 'trial', 'reseller']);
 
   function normalizeCountryList(input: unknown): string[] {
@@ -321,7 +334,11 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
         ? relayBase
         : origin;
     const rawSubUrl = `${subBase}/api/sub/${subToken}`;
-    const encryptedHappUrl = await getEncryptedHappUrl(c.env, rawSubUrl);
+    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, subToken);
+    const encryptedHappUrl = await getEncryptedHappUrl(
+      c.env,
+      attachHappFallbackParam(rawSubUrl, fallbackUrl)
+    );
 
     return c.json(
       {
@@ -759,10 +776,11 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
         ? relayBase
         : origin;
     const rawSubUrl = `${subBase}/api/sub/${user.sub_token}`;
+    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, user.sub_token);
 
     const [servers, encryptedHappUrl] = await Promise.all([
       selectServersForUser(c.env.DB, user),
-      getEncryptedHappUrl(c.env, rawSubUrl),
+      getEncryptedHappUrl(c.env, attachHappFallbackParam(rawSubUrl, fallbackUrl)),
     ]);
 
     return c.json({

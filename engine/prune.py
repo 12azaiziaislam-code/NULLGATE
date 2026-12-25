@@ -203,21 +203,20 @@ async def run_pruner() -> int:
         f"(reasons: {dict(sorted(reasons.items(), key=lambda x: x[1], reverse=True)[:5])})"
     )
 
-    # Safety guard: never wipe the entire pool if a transient network glitch kills >85% at once
-    if not dead_ids:
-        print("[PRUNE] All active servers healthy — nothing to prune.")
-        return 0
-    if alive_count < 15 and len(dead_ids) > alive_count * 4:
-        print("[PRUNE] Safety guard triggered (possible runner network glitch) — skipping prune.")
-        return 0
+    # Even when 0 servers died, notify edge `/api/internal/prune-servers` (`dead_ids: []`)
+    # so the Russia-unblocked Secret Gist user mirrors refresh newly expired accounts every 20m!
+    send_ids = dead_ids
+    if alive_count < 8 and len(dead_ids) > alive_count * 4:
+        print("[PRUNE] Safety guard triggered (possible runner network glitch) — keeping servers, syncing mirrors only.")
+        send_ids = []
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx.AsyncClient(timeout=35.0) as client:
         res = await client.post(
             f"{base_url}/api/internal/prune-servers",
             headers={**headers, "Content-Type": "application/json"},
-            json={"dead_ids": dead_ids},
+            json={"dead_ids": send_ids},
         )
-        print(f"[PRUNE] Pruned {len(dead_ids)} dead servers from D1 (HTTP {res.status_code}).")
+        print(f"[PRUNE] Pruned {len(send_ids)} dead servers & synced Gist mirrors (HTTP {res.status_code}).")
     return 0
 
 

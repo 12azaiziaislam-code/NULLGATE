@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -59,15 +59,15 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/8 (Gold 443 Reality Vision + Consumer RU TLS)
+      - name: Run NULLGATE shard ${{ matrix.shard }}/10 (150 Sources Gold 443 + 2/2 RU Consumer TLS)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
           python engine/main.py
           --shard-index ${{ matrix.shard }}
-          --shard-total 8
+          --shard-total 10
           --concurrency 96
-          --max-gate2-seconds 160
+          --max-gate2-seconds 165
           --target-gemini 120
           --max-per-country-pool 26
           --ru-candidates 120

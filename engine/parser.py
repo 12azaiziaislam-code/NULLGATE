@@ -308,7 +308,10 @@ def parse_vless_uri(
     public_key = get_param("pbk")
     short_id = get_param("sid")
     spider_x = get_param("spx", "/") or "/"
-    fingerprint = get_param("fp") or "chrome"
+    raw_fp = (get_param("fp") or "chrome").lower()
+    # Normalize exotic/blocked TLS uTLS fingerprints (`qq`, `360`, `random`, etc.) to `chrome`
+    # Proven on live Russian 4G Mobile: `fp=qq` failed 2/2 on 4G while `chrome`/`firefox` passed 9/10!
+    fingerprint = raw_fp if raw_fp in ("chrome", "firefox", "safari", "ios", "edge") else "chrome"
     flow = get_param("flow").lower()
     # Strictly require xtls-rprx-vision to eliminate TLS-in-TLS DPI detection on Russian TSPU
     if flow != "xtls-rprx-vision":

@@ -121,6 +121,7 @@ export function buildHappHeaders(opts: {
   customAnnounce?: string;
   exhausted?: boolean;
   supportUrl?: string;
+  fallbackUrl?: string | null;
 }): Record<string, string> {
   const rawExpire = Math.max(0, Math.floor(opts.expiresAt));
   // In Happ/Clash Subscription-Userinfo, expire=0 means "unlimited / never expires".
@@ -140,6 +141,10 @@ export function buildHappHeaders(opts: {
     'sub-expire': '1',
     'Cache-Control': 'no-store, no-cache, must-revalidate',
   };
+
+  if (opts.fallbackUrl) {
+    headers['fallback-url'] = opts.fallbackUrl;
+  }
 
   if (opts.supportUrl) {
     headers['support-url'] = opts.supportUrl;

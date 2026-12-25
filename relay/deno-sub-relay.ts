@@ -23,6 +23,8 @@ const FORWARDED_RESP_HEADERS = [
   "subscription-userinfo",
   "sub-expire",
   "sub-expire-button-link",
+  "fallback-url",
+  "new-url",
   "announce",
   "announce-url",
   "support-url",
