@@ -70,7 +70,7 @@ jobs:
           --max-gate2-seconds 150
           --target-gemini 80
           --max-per-country-pool 26
-          --ru-candidates 36
+          --ru-candidates 38
           --max-servers 80
           --max-per-country 24
           --output-json /tmp/shard_${{ matrix.shard }}.json
