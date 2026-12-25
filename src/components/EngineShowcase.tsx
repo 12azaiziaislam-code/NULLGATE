@@ -105,8 +105,16 @@ export function EngineShowcase({ activeServers, avgPing }: EngineShowcaseProps) 
   return (
     <section
       id="engine"
-      className="scroll-mt-24 border-t border-white/[0.065] py-24 sm:py-32"
+      className="relative scroll-mt-24 py-24 sm:py-32"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/[0.12] to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_48%_100%_at_50%_0%,rgba(16,185,129,0.05),transparent_76%)]"
+      />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -236,12 +244,15 @@ export function EngineShowcase({ activeServers, avgPing }: EngineShowcaseProps) 
           <Reveal delayMs={90} className="lg:col-span-5">
             <div className="hairline-frame flex h-full flex-col justify-between rounded-2xl p-6 sm:p-8">
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-3">
                   <h3 className="font-display text-lg font-semibold text-white">
                     {t.engine.frame1Heading}
                   </h3>
-                  <span dir="ltr" className="font-mono-tech text-[10.5px] text-zinc-500">
-                    8 Shards · 1h
+                  <span
+                    dir="ltr"
+                    className="font-mono-tech shrink-0 whitespace-nowrap rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] text-zinc-400"
+                  >
+                    10 Shards · 1h
                   </span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">

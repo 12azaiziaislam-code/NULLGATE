@@ -6,7 +6,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Cinema-Obsidian & Machined Graphite Neutrals (Linear / Raycast / Resend craft) */
-  --color-obsidian: #08090D;
+  --color-obsidian: #06080E;
   --color-surface: #0F1218;
   --color-surface-raised: #151922;
   --color-arctic: #38BDF8;
@@ -19,7 +19,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #08090D;
+  background-color: #06080E;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -33,7 +33,7 @@ html[dir="rtl"] body {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #08090D;
+  background-color: #06080E;
   color: #f4f5f8;
   font-family: var(--font-sans);
   overflow-x: clip;

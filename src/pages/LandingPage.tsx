@@ -135,8 +135,8 @@ export function LandingPage() {
   const arrowFlip = dir === 'rtl' ? 'rotate-180' : '';
 
   return (
-    <div className="relative min-h-screen bg-[#08090D] text-zinc-100">
-      {/* Optical Horizon Aperture & Volumetric Caustic Silk Backdrop */}
+    <div className="relative min-h-screen bg-[#06080E] text-zinc-100">
+      {/* Architectural Fiber-Optic Matrix & Photonic Circuit Backdrop */}
       <SiteBackdrop />
 
       {/* 1. Translucent Obsidian Glass Header */}
@@ -322,8 +322,8 @@ export function LandingPage() {
                     {t.hero.metricPing}
                   </div>
                 </div>
-                <div className="border-s border-white/[0.07] ps-4 sm:ps-6">
-                  <div className="font-display truncate text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                <div className="border-s border-white/[0.07] ps-3 sm:ps-6">
+                  <div className="font-display whitespace-nowrap text-lg font-semibold tracking-tight text-white sm:text-xl lg:text-2xl">
                     {t.hero.metricRotationVal}
                   </div>
                   <div className="mt-1 text-xs text-zinc-500">
@@ -620,8 +620,16 @@ export function LandingPage() {
       {/* 5. PRICING — Centered Editorial Header + Asymmetric Machined-Glass Comparison */}
       <section
         id="pricing"
-        className="relative z-10 scroll-mt-24 border-t border-white/[0.065] py-24 sm:py-32"
+        className="relative z-10 scroll-mt-24 py-24 sm:py-32"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/[0.12] to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_48%_100%_at_50%_0%,rgba(56,189,248,0.06),transparent_76%)]"
+        />
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
@@ -776,8 +784,12 @@ export function LandingPage() {
       {/* 6. APPS — Cross-Platform Happ Client Deployment */}
       <section
         id="apps"
-        className="relative z-10 scroll-mt-24 border-t border-white/[0.065] py-24 sm:py-32"
+        className="relative z-10 scroll-mt-24 py-24 sm:py-32"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/[0.11] to-transparent"
+        />
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -862,8 +874,12 @@ export function LandingPage() {
       {/* 7. FAQ — Two-Column Swiss Editorial Split */}
       <section
         id="faq"
-        className="relative z-10 scroll-mt-24 border-t border-white/[0.065] py-24 sm:py-32"
+        className="relative z-10 scroll-mt-24 py-24 sm:py-32"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/[0.11] to-transparent"
+        />
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
