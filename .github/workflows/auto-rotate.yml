@@ -59,19 +59,19 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/8 (Gold 443 Reality Vision + 2/2 RU Consumer TLS)
+      - name: Run NULLGATE shard ${{ matrix.shard }}/8 (Gold 443 Reality Vision + Consumer RU TLS)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
           python engine/main.py
           --shard-index ${{ matrix.shard }}
           --shard-total 8
-          --concurrency 72
-          --max-gate2-seconds 115
-          --target-gemini 118
+          --concurrency 96
+          --max-gate2-seconds 160
+          --target-gemini 120
           --max-per-country-pool 26
-          --ru-candidates 118
-          --max-servers 118
+          --ru-candidates 120
+          --max-servers 120
           --max-per-country 22
           --output-json /tmp/shard_${{ matrix.shard }}.json
           --skip-sync

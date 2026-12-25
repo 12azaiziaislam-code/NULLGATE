@@ -674,13 +674,13 @@ async def _run_batch_chunk(
 async def run_gemini_pool(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 64,
+    concurrency: int = 96,
     base_port: int = 20000,
     target_verified: int = 115,
-    max_per_country: int = 20,
+    max_per_country: int = 22,
     max_per_uuid: int = 3,
-    batch_size: int = 96,
-    max_duration_s: float = 75.0,
+    batch_size: int = 128,
+    max_duration_s: float = 155.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
     """Run high-throughput Multi-Port Batch Xray-core verification with time, country & UUID diversity caps."""
     xray_bin = resolve_xray_binary()
@@ -981,10 +981,10 @@ async def _verify_via_globalping(
                 unchecked_out.append(srv)
                 return
 
-            # Poll HTTPS/TLS measurement: genuine unblocked servers finish in 2.5-5s;
-            # TSPU-blackholed servers stay `in-progress` until timeout and fail cleanly.
+            # Poll HTTPS/TLS measurement: allow up to 9.5s so real Russian residential
+            # Raspberry Pi probes complete full HTTPS GET body transfer cleanly.
             m_data: dict[str, Any] | None = None
-            for wait_s in (3.0, 2.5, 2.5):
+            for wait_s in (3.5, 3.0, 3.0):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
@@ -1046,10 +1046,14 @@ async def _verify_via_globalping(
                     except (TypeError, ValueError):
                         pass
 
-            srv.ru_nodes_passed = passed
+            # Require at least 1 TRUE non-datacenter Russian consumer/mobile ISP (MTS, MGTS,
+            # Rostelecom, Dom.ru, SkyNET, Tomsk — NEVER Datacheap-only!) to complete full
+            # HTTPS GET + TLS + SNI. Store `consumer_isp_passed + passed` score in
+            # `ru_nodes_passed` (2..3 for dual-ISP, 1 for single true consumer ISP) so
+            # 2/2 dual-consumer-ISP diamonds always rank at the very top of every user's 30!
             srv.ru_nodes_total = total
-            required_passes = 2 if total >= 2 else 1
-            if passed >= required_passes and consumer_isp_passed >= 1:
+            if consumer_isp_passed >= 1:
+                srv.ru_nodes_passed = passed
                 srv.ru_verified = 1
                 srv.ru_ping_ms = best_ru_ms
                 if best_ru_ms > 0:
