@@ -1,7 +1,7 @@
 {
-  "started_at": 1798239042,
-  "finished_at": 1798239222,
-  "duration_seconds": 180,
+  "started_at": 1798253868,
+  "finished_at": 1798254021,
+  "duration_seconds": 153,
   "trigger": "schedule",
   "shards_merged": 10,
   "status": "ok",
@@ -9,13 +9,13 @@
   "stats": {
     "sources_total": 173,
     "sources_ok": 167,
-    "raw_vless_links": 219201,
-    "unique_candidates": 7349,
-    "tested": 2872,
-    "gemini_verified": 94,
-    "ru_checked": 94,
-    "ru_verified": 37,
-    "active": 37,
+    "raw_vless_links": 239827,
+    "unique_candidates": 7371,
+    "tested": 2689,
+    "gemini_verified": 111,
+    "ru_checked": 111,
+    "ru_verified": 40,
+    "active": 40,
     "countries": 14
   },
   "ru_nodes_used": [
@@ -31,19 +31,20 @@
     "globalping:RU-Rostov-on-Don",
     "globalping:RU-Saint Petersburg",
     "globalping:RU-Tomsk",
-    "globalping:RU-Ufa"
+    "globalping:RU-Ufa",
+    "globalping:RU-Yoshkar-Ola"
   ],
   "failure_breakdown": {
-    "gemini_timeout": 1530,
-    "gemini_error:ClientOSError": 1031,
-    "gemini_hard_timeout": 167,
-    "gemini_error:TooManyRedirects": 18,
-    "gemini_http_403": 5,
-    "gemini_http_429": 3,
+    "gemini_timeout": 1443,
+    "gemini_error:ClientOSError": 947,
+    "gemini_hard_timeout": 121,
+    "gemini_error:TooManyRedirects": 31,
+    "gemini_http_429": 6,
+    "gemini_http_403": 4,
     "xray_boot_failed": 2,
-    "gemini_latency_too_high:1861ms": 1,
-    "gemini_latency_too_high:2063ms": 1,
-    "gemini_latency_too_high:4172ms": 1
+    "gemini_latency_too_high:2068ms": 1,
+    "gemini_latency_too_high:1934ms": 1,
+    "gemini_latency_too_high:2036ms": 1
   },
   "sources": [
     {
@@ -52,9 +53,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 302,
-      "parsed": 3,
-      "added": 3
+      "raw_vless": 3546,
+      "parsed": 2,
+      "added": 2
     },
     {
       "id": "igareck-ru-mobile-whitelist",
@@ -62,9 +63,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 15,
-      "parsed": 10,
-      "added": 2
+      "raw_vless": 10,
+      "parsed": 0,
+      "added": 0
     },
     {
       "id": "splatedk-ai-ru",
@@ -72,9 +73,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 25,
-      "parsed": 0,
-      "added": 0
+      "raw_vless": 48,
+      "parsed": 16,
+      "added": 16
     },
     {
       "id": "zieng2-wl-lite",
@@ -82,7 +83,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 43,
+      "raw_vless": 33,
       "parsed": 6,
       "added": 1
     },
@@ -93,8 +94,8 @@
       "ok": true,
       "error": null,
       "raw_vless": 20,
-      "parsed": 0,
-      "added": 0
+      "parsed": 6,
+      "added": 6
     },
     {
       "id": "kort0881-ru-sni-local",
@@ -112,9 +113,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 216,
-      "parsed": 10,
-      "added": 4
+      "raw_vless": 192,
+      "parsed": 6,
+      "added": 5
     },
     {
       "id": "radikal-eu-finland",
@@ -123,7 +124,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 30,
-      "parsed": 5,
+      "parsed": 8,
       "added": 5
     },
     {
@@ -132,9 +133,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 38,
-      "parsed": 1,
-      "added": 1
+      "raw_vless": 48,
+      "parsed": 7,
+      "added": 5
     },
     {
       "id": "radikal-eu-germany",
@@ -142,9 +143,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 161,
-      "parsed": 24,
-      "added": 22
+      "raw_vless": 205,
+      "parsed": 22,
+      "added": 20
     },
     {
       "id": "radikal-eu-france",
@@ -152,9 +153,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 168,
-      "parsed": 6,
-      "added": 6
+      "raw_vless": 202,
+      "parsed": 9,
+      "added": 9
     },
     {
       "id": "radikal-eu-uk",
@@ -162,9 +163,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 97,
-      "parsed": 4,
-      "added": 3
+      "raw_vless": 113,
+      "parsed": 7,
+      "added": 6
     },
     {
       "id": "radikal-eu-poland",
@@ -172,9 +173,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 51,
-      "parsed": 11,
-      "added": 11
+      "raw_vless": 63,
+      "parsed": 14,
+      "added": 12
     },
     {
       "id": "radikal-eu-switzerland",
@@ -182,7 +183,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 36,
+      "raw_vless": 33,
       "parsed": 0,
       "added": 0
     },
@@ -192,8 +193,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 249,
-      "parsed": 29,
+      "raw_vless": 259,
+      "parsed": 36,
       "added": 14
     },
     {
@@ -202,7 +203,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 121,
+      "raw_vless": 117,
       "parsed": 6,
       "added": 6
     },
@@ -212,7 +213,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 52,
+      "raw_vless": 51,
       "parsed": 7,
       "added": 4
     },
@@ -223,8 +224,8 @@
       "ok": true,
       "error": null,
       "raw_vless": 47,
-      "parsed": 9,
-      "added": 7
+      "parsed": 8,
+      "added": 6
     },
     {
       "id": "solispirit-eu-uk",
@@ -232,9 +233,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 259,
-      "parsed": 34,
-      "added": 28
+      "raw_vless": 241,
+      "parsed": 32,
+      "added": 27
     },
     {
       "id": "solispirit-eu-switzerland",
@@ -242,8 +243,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 35,
-      "parsed": 6,
+      "raw_vless": 36,
+      "parsed": 5,
       "added": 4
     },
     {
@@ -264,7 +265,7 @@
       "error": null,
       "raw_vless": 7578,
       "parsed": 614,
-      "added": 540
+      "added": 529
     },
     {
       "id": "aviamastersgh-ru-all",
@@ -272,8 +273,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 644,
-      "parsed": 36,
+      "raw_vless": 628,
+      "parsed": 25,
       "added": 15
     },
     {
@@ -282,9 +283,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 2607,
-      "parsed": 241,
-      "added": 84
+      "raw_vless": 5595,
+      "parsed": 590,
+      "added": 272
     },
     {
       "id": "igareck-black-mobile-ru",
@@ -292,8 +293,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 138,
-      "parsed": 2,
+      "raw_vless": 142,
+      "parsed": 0,
       "added": 0
     },
     {
@@ -304,7 +305,7 @@
       "error": null,
       "raw_vless": 8639,
       "parsed": 863,
-      "added": 363
+      "added": 307
     },
     {
       "id": "nikita29a-ru-mirror-14",
@@ -314,7 +315,7 @@
       "error": null,
       "raw_vless": 10360,
       "parsed": 862,
-      "added": 552
+      "added": 536
     },
     {
       "id": "hotdrify-ru-vless-pool",
@@ -324,7 +325,7 @@
       "error": null,
       "raw_vless": 9015,
       "parsed": 1606,
-      "added": 456
+      "added": 445
     },
     {
       "id": "solispirit-eu-spain",
@@ -332,9 +333,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 35,
+      "raw_vless": 31,
       "parsed": 2,
-      "added": 1
+      "added": 0
     },
     {
       "id": "solispirit-eu-italy",
@@ -343,7 +344,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 9,
-      "parsed": 3,
+      "parsed": 2,
       "added": 0
     },
     {
@@ -374,7 +375,7 @@
       "error": null,
       "raw_vless": 1000,
       "parsed": 316,
-      "added": 286
+      "added": 284
     },
     {
       "id": "kort0881-subs-vless-040",
@@ -384,7 +385,7 @@
       "error": null,
       "raw_vless": 1000,
       "parsed": 312,
-      "added": 244
+      "added": 243
     },
     {
       "id": "kort0881-subs-vless-029",
@@ -404,7 +405,7 @@
       "error": null,
       "raw_vless": 1000,
       "parsed": 267,
-      "added": 246
+      "added": 243
     },
     {
       "id": "kort0881-subs-vless-034",
@@ -414,7 +415,7 @@
       "error": null,
       "raw_vless": 1000,
       "parsed": 248,
-      "added": 193
+      "added": 191
     },
     {
       "id": "splatedk-web-subscriptions-whitelist",
@@ -422,9 +423,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 725,
-      "parsed": 240,
-      "added": 121
+      "raw_vless": 726,
+      "parsed": 236,
+      "added": 115
     },
     {
       "id": "kort0881-subs-vless-031",
@@ -444,7 +445,7 @@
       "error": null,
       "raw_vless": 7578,
       "parsed": 597,
-      "added": 19
+      "added": 21
     },
     {
       "id": "rusingineer-subs-vless-043",
@@ -612,9 +613,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 87,
+      "raw_vless": 89,
       "parsed": 17,
-      "added": 7
+      "added": 0
     },
     {
       "id": "hidashimora-configs-22",
@@ -632,8 +633,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 302,
-      "parsed": 3,
+      "raw_vless": 3546,
+      "parsed": 2,
       "added": 0
     },
     {
@@ -642,9 +643,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 26,
-      "parsed": 1,
-      "added": 0
+      "raw_vless": 57,
+      "parsed": 18,
+      "added": 1
     },
     {
       "id": "0xradikal-tunnels-russia",
@@ -652,9 +653,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 62,
-      "parsed": 14,
-      "added": 1
+      "raw_vless": 77,
+      "parsed": 17,
+      "added": 0
     },
     {
       "id": "morpheusadam-vless-bundle",
@@ -662,9 +663,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 33495,
-      "parsed": 3409,
-      "added": 2092
+      "raw_vless": 33301,
+      "parsed": 3395,
+      "added": 2036
     },
     {
       "id": "morpheusadam-reality-bundle",
@@ -672,8 +673,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 11295,
-      "parsed": 3409,
+      "raw_vless": 11249,
+      "parsed": 3395,
       "added": 0
     },
     {
@@ -682,9 +683,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 10449,
-      "parsed": 860,
-      "added": 0
+      "raw_vless": 13321,
+      "parsed": 1306,
+      "added": 18
     },
     {
       "id": "hamedcode-port-vless",
@@ -692,9 +693,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 6414,
-      "parsed": 675,
-      "added": 7
+      "raw_vless": 3207,
+      "parsed": 264,
+      "added": 2
     },
     {
       "id": "mustafabaqer-vestranet-vless",
@@ -702,9 +703,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 950,
-      "parsed": 193,
-      "added": 43
+      "raw_vless": 1264,
+      "parsed": 334,
+      "added": 39
     },
     {
       "id": "mustafabaqer-vestranet-mix",
@@ -712,8 +713,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 950,
-      "parsed": 193,
+      "raw_vless": 1264,
+      "parsed": 334,
       "added": 0
     },
     {
@@ -734,7 +735,7 @@
       "error": null,
       "raw_vless": 3517,
       "parsed": 470,
-      "added": 64
+      "added": 58
     },
     {
       "id": "sakha1370-openray-valid",
@@ -742,8 +743,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 4404,
-      "parsed": 437,
+      "raw_vless": 4713,
+      "parsed": 445,
       "added": 34
     },
     {
@@ -752,9 +753,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 5688,
-      "parsed": 827,
-      "added": 24
+      "raw_vless": 5699,
+      "parsed": 829,
+      "added": 4
     },
     {
       "id": "solispirit-vless-all",
@@ -762,9 +763,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 3998,
-      "parsed": 516,
-      "added": 3
+      "raw_vless": 3987,
+      "parsed": 512,
+      "added": 2
     },
     {
       "id": "dukemehdi-freelist",
@@ -782,8 +783,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 189,
-      "parsed": 12,
+      "raw_vless": 4662,
+      "parsed": 707,
       "added": 0
     },
     {
@@ -792,8 +793,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 4433,
-      "parsed": 665,
+      "raw_vless": 4464,
+      "parsed": 694,
       "added": 0
     },
     {
@@ -802,7 +803,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 42,
+      "raw_vless": 54,
       "parsed": 8,
       "added": 0
     },
@@ -812,8 +813,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 28,
-      "parsed": 7,
+      "raw_vless": 66,
+      "parsed": 13,
       "added": 0
     },
     {
@@ -822,7 +823,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 25,
+      "raw_vless": 24,
       "parsed": 3,
       "added": 0
     },
@@ -832,7 +833,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 19,
+      "raw_vless": 22,
       "parsed": 2,
       "added": 0
     },
@@ -852,8 +853,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 221,
-      "parsed": 10,
+      "raw_vless": 222,
+      "parsed": 11,
       "added": 1
     },
     {
@@ -862,8 +863,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 160,
-      "parsed": 15,
+      "raw_vless": 192,
+      "parsed": 22,
       "added": 0
     },
     {
@@ -872,8 +873,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 45,
-      "parsed": 1,
+      "raw_vless": 47,
+      "parsed": 0,
       "added": 0
     },
     {
@@ -882,8 +883,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 142,
-      "parsed": 17,
+      "raw_vless": 0,
+      "parsed": 0,
       "added": 0
     },
     {
@@ -893,8 +894,8 @@
       "ok": true,
       "error": null,
       "raw_vless": 2000,
-      "parsed": 526,
-      "added": 1
+      "parsed": 357,
+      "added": 0
     },
     {
       "id": "au1rxx-vless-reality-2",
@@ -903,8 +904,8 @@
       "ok": true,
       "error": null,
       "raw_vless": 2000,
-      "parsed": 533,
-      "added": 1
+      "parsed": 660,
+      "added": 2
     },
     {
       "id": "au1rxx-vless-reality-3",
@@ -913,7 +914,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 2000,
-      "parsed": 40,
+      "parsed": 64,
       "added": 0
     },
     {
@@ -923,7 +924,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 2000,
-      "parsed": 36,
+      "parsed": 32,
       "added": 0
     },
     {
@@ -933,8 +934,8 @@
       "ok": true,
       "error": null,
       "raw_vless": 2000,
-      "parsed": 116,
-      "added": 2
+      "parsed": 51,
+      "added": 1
     },
     {
       "id": "looomix-vless-reality",
@@ -952,7 +953,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 322,
+      "raw_vless": 292,
       "parsed": 0,
       "added": 0
     },
@@ -962,8 +963,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 115,
-      "parsed": 6,
+      "raw_vless": 110,
+      "parsed": 5,
       "added": 0
     },
     {
@@ -972,8 +973,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 266,
-      "parsed": 32,
+      "raw_vless": 263,
+      "parsed": 33,
       "added": 0
     },
     {
@@ -982,9 +983,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 316,
-      "parsed": 50,
-      "added": 1
+      "raw_vless": 309,
+      "parsed": 41,
+      "added": 0
     },
     {
       "id": "mohamadfg-tcp-vless",
@@ -992,8 +993,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 127,
-      "parsed": 10,
+      "raw_vless": 129,
+      "parsed": 11,
       "added": 0
     },
     {
@@ -1022,8 +1023,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 64,
-      "parsed": 4,
+      "raw_vless": 55,
+      "parsed": 5,
       "added": 0
     },
     {
@@ -1086,8 +1087,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 2607,
-      "parsed": 241,
+      "raw_vless": 5595,
+      "parsed": 590,
       "added": 0
     },
     {
@@ -1096,8 +1097,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 4404,
-      "parsed": 437,
+      "raw_vless": 4713,
+      "parsed": 445,
       "added": 0
     },
     {
@@ -1106,8 +1107,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 4433,
-      "parsed": 665,
+      "raw_vless": 4464,
+      "parsed": 694,
       "added": 0
     },
     {
@@ -1116,8 +1117,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 2364,
-      "parsed": 221,
+      "raw_vless": 3353,
+      "parsed": 283,
       "added": 0
     },
     {
@@ -1136,8 +1137,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 1582,
-      "parsed": 126,
+      "raw_vless": 1872,
+      "parsed": 177,
       "added": 0
     },
     {
@@ -1146,8 +1147,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 1551,
-      "parsed": 126,
+      "raw_vless": 1840,
+      "parsed": 177,
       "added": 0
     },
     {
@@ -1176,8 +1177,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 623,
-      "parsed": 155,
+      "raw_vless": 616,
+      "parsed": 147,
       "added": 0
     },
     {
@@ -1186,7 +1187,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 1251,
+      "raw_vless": 1388,
       "parsed": 87,
       "added": 0
     },
@@ -1196,8 +1197,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 510,
-      "parsed": 99,
+      "raw_vless": 508,
+      "parsed": 92,
       "added": 0
     },
     {
@@ -1206,8 +1207,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 1027,
-      "parsed": 101,
+      "raw_vless": 1089,
+      "parsed": 103,
       "added": 0
     },
     {
@@ -1256,8 +1257,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 500,
-      "parsed": 50,
+      "raw_vless": 489,
+      "parsed": 41,
       "added": 0
     },
     {
@@ -1266,8 +1267,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 1011,
-      "parsed": 32,
+      "raw_vless": 1211,
+      "parsed": 63,
       "added": 0
     },
     {
@@ -1276,8 +1277,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 403,
-      "parsed": 41,
+      "raw_vless": 358,
+      "parsed": 39,
       "added": 0
     },
     {
@@ -1296,8 +1297,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 187,
-      "parsed": 44,
+      "raw_vless": 186,
+      "parsed": 47,
       "added": 0
     },
     {
@@ -1316,7 +1317,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 344,
+      "raw_vless": 369,
       "parsed": 37,
       "added": 0
     },
@@ -1327,7 +1328,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 187,
-      "parsed": 26,
+      "parsed": 28,
       "added": 0
     },
     {
@@ -1346,8 +1347,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 187,
-      "parsed": 26,
+      "raw_vless": 186,
+      "parsed": 25,
       "added": 0
     },
     {
@@ -1356,8 +1357,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 187,
-      "parsed": 32,
+      "raw_vless": 186,
+      "parsed": 26,
       "added": 0
     },
     {
@@ -1367,7 +1368,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 187,
-      "parsed": 25,
+      "parsed": 29,
       "added": 0
     },
     {
@@ -1376,8 +1377,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 128,
-      "parsed": 17,
+      "raw_vless": 203,
+      "parsed": 34,
       "added": 0
     },
     {
@@ -1386,8 +1387,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 141,
-      "parsed": 25,
+      "raw_vless": 145,
+      "parsed": 27,
       "added": 0
     },
     {
@@ -1426,7 +1427,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 186,
+      "raw_vless": 187,
       "parsed": 15,
       "added": 0
     },
@@ -1438,7 +1439,7 @@
       "error": null,
       "raw_vless": 115,
       "parsed": 15,
-      "added": 4
+      "added": 5
     },
     {
       "id": "sakha1370-output-country-nl",
@@ -1446,7 +1447,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 82,
+      "raw_vless": 86,
       "parsed": 12,
       "added": 0
     },
@@ -1466,7 +1467,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 103,
+      "raw_vless": 106,
       "parsed": 25,
       "added": 0
     },
@@ -1516,7 +1517,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 56,
+      "raw_vless": 59,
       "parsed": 10,
       "added": 0
     },
@@ -1526,7 +1527,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 66,
+      "raw_vless": 67,
       "parsed": 6,
       "added": 0
     },
@@ -1576,7 +1577,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 53,
+      "raw_vless": 57,
       "parsed": 2,
       "added": 0
     },
@@ -1596,8 +1597,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 165,
-      "parsed": 5,
+      "raw_vless": 180,
+      "parsed": 4,
       "added": 0
     },
     {
@@ -1607,7 +1608,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 2000,
-      "parsed": 163,
+      "parsed": 150,
       "added": 3
     },
     {
@@ -1616,8 +1617,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 1301,
-      "parsed": 79,
+      "raw_vless": 1545,
+      "parsed": 132,
       "added": 0
     },
     {
@@ -1626,8 +1627,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 120,
-      "parsed": 47,
+      "raw_vless": 143,
+      "parsed": 59,
       "added": 0
     },
     {
@@ -1636,9 +1637,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 546,
+      "raw_vless": 1060,
       "parsed": 31,
-      "added": 5
+      "added": 3
     },
     {
       "id": "cbusifabcap-z",
@@ -1646,8 +1647,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 647,
-      "parsed": 28,
+      "raw_vless": 714,
+      "parsed": 33,
       "added": 0
     },
     {
@@ -1656,8 +1657,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 79,
-      "parsed": 13,
+      "raw_vless": 80,
+      "parsed": 20,
       "added": 0
     },
     {
@@ -1666,8 +1667,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 672,
-      "parsed": 47,
+      "raw_vless": 670,
+      "parsed": 58,
       "added": 0
     },
     {
@@ -1676,8 +1677,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 52,
-      "parsed": 3,
+      "raw_vless": 82,
+      "parsed": 9,
       "added": 0
     },
     {
@@ -1686,8 +1687,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 16,
-      "parsed": 7,
+      "raw_vless": 61,
+      "parsed": 5,
       "added": 0
     },
     {
@@ -1698,7 +1699,7 @@
       "error": null,
       "raw_vless": 2748,
       "parsed": 478,
-      "added": 155
+      "added": 154
     },
     {
       "id": "barabama-freenodes-refs-heads-main-nodes-n",
@@ -1746,7 +1747,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 366,
+      "raw_vless": 364,
       "parsed": 40,
       "added": 0
     },
@@ -1766,89 +1767,24 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 109,
-      "parsed": 8,
+      "raw_vless": 100,
+      "parsed": 4,
       "added": 0
     }
   ],
   "servers": [
     {
-      "remark": "🇫🇮 Finland",
-      "country_code": "FI",
-      "country_name": "Finland",
-      "flag": "🇫🇮",
+      "remark": "🇳🇱 Netherlands",
+      "country_code": "NL",
+      "country_name": "Netherlands",
+      "flag": "🇳🇱",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 63,
+      "ping_ms": 12,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 6,
       "ru_nodes_total": 6,
-      "source_name": "kort0881 vless 035"
-    },
-    {
-      "remark": "🇵🇱 Poland",
-      "country_code": "PL",
-      "country_name": "Poland",
-      "flag": "🇵🇱",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 122,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 6,
-      "ru_nodes_total": 6,
-      "source_name": "Igareck RU Mobile Whitelist"
-    },
-    {
-      "remark": "🇺🇸 United States",
-      "country_code": "US",
-      "country_name": "United States",
-      "flag": "🇺🇸",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 273,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 6,
-      "ru_nodes_total": 6,
-      "source_name": "Igareck RU Mobile Whitelist"
-    },
-    {
-      "remark": "🇺🇸 United States #2",
-      "country_code": "US",
-      "country_name": "United States",
-      "flag": "🇺🇸",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 371,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 6,
-      "ru_nodes_total": 6,
-      "source_name": "Kasesm Free VLESS Raw"
-    },
-    {
-      "remark": "🇫🇷 France",
-      "country_code": "FR",
-      "country_name": "France",
-      "flag": "🇫🇷",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 67,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 5,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU France"
-    },
-    {
-      "remark": "🇱🇹 Lithuania",
-      "country_code": "LT",
-      "country_name": "Lithuania",
-      "flag": "🇱🇹",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 75,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 5,
-      "ru_nodes_total": 6,
-      "source_name": "Igareck Black VLESS RU"
+      "source_name": "Splate AI & Gemini RU"
     },
     {
       "remark": "🇬🇧 United Kingdom",
@@ -1856,12 +1792,25 @@
       "country_name": "United Kingdom",
       "flag": "🇬🇧",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 278,
+      "ping_ms": 28,
       "gemini_verified": 1,
       "ru_verified": 1,
-      "ru_nodes_passed": 5,
+      "ru_nodes_passed": 6,
       "ru_nodes_total": 6,
-      "source_name": "Kort0881 RU Clean VLESS"
+      "source_name": "0xRadikal EU UK"
+    },
+    {
+      "remark": "🇫🇮 Finland",
+      "country_code": "FI",
+      "country_name": "Finland",
+      "flag": "🇫🇮",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 82,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 6,
+      "ru_nodes_total": 6,
+      "source_name": "kort0881 vless 035"
     },
     {
       "remark": "🇩🇪 Germany",
@@ -1869,12 +1818,77 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 13,
+      "ping_ms": 157,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 6,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU Germany"
+    },
+    {
+      "remark": "🇺🇸 United States",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 382,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 6,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal VLESS Pool"
+    },
+    {
+      "remark": "🇺🇸 United States #2",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 386,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 6,
+      "ru_nodes_total": 6,
+      "source_name": "Splate AI & Gemini RU"
+    },
+    {
+      "remark": "🇬🇧 United Kingdom #2",
+      "country_code": "GB",
+      "country_name": "United Kingdom",
+      "flag": "🇬🇧",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 120,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 5,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU UK"
+    },
+    {
+      "remark": "🇫🇷 France",
+      "country_code": "FR",
+      "country_name": "France",
+      "flag": "🇫🇷",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 14,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "Kort0881 RU Clean VLESS"
+      "source_name": "0xRadikal EU France"
+    },
+    {
+      "remark": "🇬🇧 United Kingdom #3",
+      "country_code": "GB",
+      "country_name": "United Kingdom",
+      "flag": "🇬🇧",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 16,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "Zieng2 RU Whitelist Lite"
     },
     {
       "remark": "🇩🇪 Germany #2",
@@ -1882,25 +1896,38 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 13,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Germany"
-    },
-    {
-      "remark": "🇫🇮 Finland #2",
-      "country_code": "FI",
-      "country_name": "Finland",
-      "flag": "🇫🇮",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 48,
+      "ping_ms": 24,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
       "source_name": "Kort0881 RU Clean VLESS"
+    },
+    {
+      "remark": "🇱🇹 Lithuania",
+      "country_code": "LT",
+      "country_name": "Lithuania",
+      "flag": "🇱🇹",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 35,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "Kort0881 RU Clean VLESS"
+    },
+    {
+      "remark": "🇸🇪 Sweden",
+      "country_code": "SE",
+      "country_name": "Sweden",
+      "flag": "🇸🇪",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 38,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU Sweden"
     },
     {
       "remark": "🇩🇪 Germany #3",
@@ -1908,12 +1935,38 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 50,
+      "ping_ms": 39,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Germany"
+      "source_name": "Kort0881 RU SNI Local"
+    },
+    {
+      "remark": "🇸🇪 Sweden #2",
+      "country_code": "SE",
+      "country_name": "Sweden",
+      "flag": "🇸🇪",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 42,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU Sweden"
+    },
+    {
+      "remark": "🇸🇪 Sweden #3",
+      "country_code": "SE",
+      "country_name": "Sweden",
+      "flag": "🇸🇪",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 44,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU Sweden"
     },
     {
       "remark": "🇱🇹 Lithuania #2",
@@ -1921,12 +1974,25 @@
       "country_name": "Lithuania",
       "flag": "🇱🇹",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 54,
+      "ping_ms": 44,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
       "source_name": "Kort0881 RU Clean VLESS"
+    },
+    {
+      "remark": "🇳🇱 Netherlands #2",
+      "country_code": "NL",
+      "country_name": "Netherlands",
+      "flag": "🇳🇱",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 45,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU Finland"
     },
     {
       "remark": "🇩🇪 Germany #4",
@@ -1934,20 +2000,33 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 54,
+      "ping_ms": 46,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "Kort0881 RU Clean VLESS"
+      "source_name": "0xRadikal EU Germany"
     },
     {
-      "remark": "🇱🇹 Lithuania #3",
-      "country_code": "LT",
-      "country_name": "Lithuania",
-      "flag": "🇱🇹",
+      "remark": "🇳🇱 Netherlands #3",
+      "country_code": "NL",
+      "country_name": "Netherlands",
+      "flag": "🇳🇱",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 56,
+      "ping_ms": 47,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "Kort0881 RU SNI Local"
+    },
+    {
+      "remark": "🇫🇮 Finland #2",
+      "country_code": "FI",
+      "country_name": "Finland",
+      "flag": "🇫🇮",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 47,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
@@ -1960,7 +2039,7 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 58,
+      "ping_ms": 56,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
@@ -1973,7 +2052,7 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 59,
+      "ping_ms": 58,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
@@ -1981,17 +2060,17 @@
       "source_name": "0xRadikal EU Germany"
     },
     {
-      "remark": "🇵🇱 Poland #2",
-      "country_code": "PL",
-      "country_name": "Poland",
-      "flag": "🇵🇱",
+      "remark": "🇱🇹 Lithuania #3",
+      "country_code": "LT",
+      "country_name": "Lithuania",
+      "flag": "🇱🇹",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 63,
+      "ping_ms": 59,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Poland"
+      "source_name": "Kort0881 RU Clean VLESS"
     },
     {
       "remark": "🇩🇪 Germany #7",
@@ -1999,25 +2078,25 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 63,
+      "ping_ms": 60,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "SoliSpirit EU Germany"
+      "source_name": "Nikita29a RU Proxy Mirror #10"
     },
     {
-      "remark": "🇩🇪 Germany #8",
-      "country_code": "DE",
-      "country_name": "Germany",
-      "flag": "🇩🇪",
+      "remark": "🇫🇷 France #2",
+      "country_code": "FR",
+      "country_name": "France",
+      "flag": "🇫🇷",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 65,
+      "ping_ms": 64,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "Kasesm Free VLESS Raw"
+      "source_name": "0xRadikal EU France"
     },
     {
       "remark": "🇫🇮 Finland #3",
@@ -2030,7 +2109,59 @@
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Finland"
+      "source_name": "Andrejewild RU REALITY"
+    },
+    {
+      "remark": "🇫🇷 France #3",
+      "country_code": "FR",
+      "country_name": "France",
+      "flag": "🇫🇷",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 78,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU France"
+    },
+    {
+      "remark": "🇸🇪 Sweden #4",
+      "country_code": "SE",
+      "country_name": "Sweden",
+      "flag": "🇸🇪",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 83,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal VLESS Pool"
+    },
+    {
+      "remark": "🇩🇪 Germany #8",
+      "country_code": "DE",
+      "country_name": "Germany",
+      "flag": "🇩🇪",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 84,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal EU Germany"
+    },
+    {
+      "remark": "🇨🇿 Czechia",
+      "country_code": "CZ",
+      "country_name": "Czechia",
+      "flag": "🇨🇿",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 92,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal VLESS Pool"
     },
     {
       "remark": "🇩🇪 Germany #9",
@@ -2038,64 +2169,12 @@
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 67,
+      "ping_ms": 94,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
       "source_name": "0xRadikal EU Germany"
-    },
-    {
-      "remark": "🇬🇧 United Kingdom #2",
-      "country_code": "GB",
-      "country_name": "United Kingdom",
-      "flag": "🇬🇧",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 70,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "Kasesm Free VLESS Raw"
-    },
-    {
-      "remark": "🇩🇪 Germany #10",
-      "country_code": "DE",
-      "country_name": "Germany",
-      "flag": "🇩🇪",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 71,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Germany"
-    },
-    {
-      "remark": "🇳🇱 Netherlands",
-      "country_code": "NL",
-      "country_name": "Netherlands",
-      "flag": "🇳🇱",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 72,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "Au1rxx v2ray-base64-0006"
-    },
-    {
-      "remark": "🇩🇰 Denmark",
-      "country_code": "DK",
-      "country_name": "Denmark",
-      "flag": "🇩🇰",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 72,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "SoliSpirit EU Germany"
     },
     {
       "remark": "🇰🇿 Kazakhstan",
@@ -2103,7 +2182,7 @@
       "country_name": "Kazakhstan",
       "flag": "🇰🇿",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 74,
+      "ping_ms": 101,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
@@ -2111,56 +2190,30 @@
       "source_name": "Kort0881 RU Clean VLESS"
     },
     {
-      "remark": "🇩🇪 Germany #11",
-      "country_code": "DE",
-      "country_name": "Germany",
-      "flag": "🇩🇪",
+      "remark": "🇷🇴 Romania",
+      "country_code": "RO",
+      "country_name": "Romania",
+      "flag": "🇷🇴",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 75,
+      "ping_ms": 106,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Germany"
+      "source_name": "0xRadikal VLESS Pool"
     },
     {
-      "remark": "🇵🇱 Poland #3",
-      "country_code": "PL",
-      "country_name": "Poland",
-      "flag": "🇵🇱",
+      "remark": "🇪🇪 Estonia",
+      "country_code": "EE",
+      "country_name": "Estonia",
+      "flag": "🇪🇪",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 76,
+      "ping_ms": 114,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Poland"
-    },
-    {
-      "remark": "🇸🇪 Sweden",
-      "country_code": "SE",
-      "country_name": "Sweden",
-      "flag": "🇸🇪",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 80,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU UK"
-    },
-    {
-      "remark": "🇩🇪 Germany #12",
-      "country_code": "DE",
-      "country_name": "Germany",
-      "flag": "🇩🇪",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 82,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal EU Germany"
+      "source_name": "Kort0881 RU Clean VLESS"
     },
     {
       "remark": "🇺🇸 United States #3",
@@ -2168,7 +2221,7 @@
       "country_name": "United States",
       "flag": "🇺🇸",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 127,
+      "ping_ms": 140,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
@@ -2176,38 +2229,25 @@
       "source_name": "Kort0881 RU SNI Local"
     },
     {
-      "remark": "🇨🇦 Canada",
-      "country_code": "CA",
-      "country_name": "Canada",
-      "flag": "🇨🇦",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 139,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal VLESS Pool"
-    },
-    {
-      "remark": "🇨🇦 Canada #2",
-      "country_code": "CA",
-      "country_name": "Canada",
-      "flag": "🇨🇦",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 158,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal VLESS Pool"
-    },
-    {
       "remark": "🇺🇸 United States #4",
       "country_code": "US",
       "country_name": "United States",
       "flag": "🇺🇸",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 172,
+      "ping_ms": 142,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "0xRadikal VLESS Pool"
+    },
+    {
+      "remark": "🇨🇦 Canada",
+      "country_code": "CA",
+      "country_name": "Canada",
+      "flag": "🇨🇦",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 150,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
@@ -2220,12 +2260,25 @@
       "country_name": "Singapore",
       "flag": "🇸🇬",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 202,
+      "ping_ms": 193,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
       "ru_nodes_total": 6,
       "source_name": "0xRadikal VLESS Pool"
+    },
+    {
+      "remark": "🇺🇸 United States #5",
+      "country_code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "protocol": "VLESS / TCP / REALITY + Fragment",
+      "ping_ms": 193,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 4,
+      "ru_nodes_total": 6,
+      "source_name": "Nikita29a RU Proxy Mirror #10"
     },
     {
       "remark": "🇸🇬 Singapore #2",
@@ -2233,20 +2286,7 @@
       "country_name": "Singapore",
       "flag": "🇸🇬",
       "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 202,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 4,
-      "ru_nodes_total": 6,
-      "source_name": "0xRadikal VLESS Pool"
-    },
-    {
-      "remark": "🇯🇵 Japan",
-      "country_code": "JP",
-      "country_name": "Japan",
-      "flag": "🇯🇵",
-      "protocol": "VLESS / TCP / REALITY + Fragment",
-      "ping_ms": 255,
+      "ping_ms": 200,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 4,
