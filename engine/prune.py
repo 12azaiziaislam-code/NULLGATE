@@ -219,9 +219,10 @@ async def run_pruner() -> int:
                 settings = ob.get("settings") or {}
                 stream = ob.get("streamSettings") or {}
                 rel = stream.get("realitySettings") or {}
+                tls_s = stream.get("tlsSettings") or {}
                 addr = str(settings.get("address") or "").strip("[]")
                 port = int(settings.get("port") or 443)
-                sni = str(rel.get("serverName") or addr).strip()
+                sni = str(rel.get("serverName") or tls_s.get("serverName") or addr).strip()
                 if not addr:
                     return sid, False, "missing_addr"
                 locs = (
@@ -293,7 +294,9 @@ async def run_pruner() -> int:
                                 or ("certificate" in raw_o or "altnames" in raw_o or "self-signed" in raw_o)
                             ):
                                 passed += 1
-                        if passed >= 2:
+                        # Server already passed >=2/4 at admission; tolerate 1/4 transient probe jitter
+                        # while pruning immediately if 0/4 across all 4 Russian carriers (TSPU blocked!)
+                        if passed >= 1:
                             return sid, True, f"ru_tls_{passed}of4"
                         return sid, False, f"ru_tspu_blocked_{passed}of4"
                     except Exception:

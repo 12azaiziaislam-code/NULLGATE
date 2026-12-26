@@ -30,7 +30,8 @@ DEFAULT_SOURCES_PATH = ROOT_DIR / "data" / "sources.json"
 #      (Russian 4G mobile carriers block 8443/7443/high ports even when Wi-Fi allows them)
 #   3) ZERO `*.cloudflare.com` SNIs anywhere (including port 443!)
 #      (Russian TSPU enforces a 16KB TCP stream freeze on all Cloudflare SNIs)
-ALLOWED_REALITY_NETWORKS = {"tcp"}
+ALLOWED_REALITY_NETWORKS = {"tcp", "xhttp", "grpc"}
+ALLOWED_TLS_NETWORKS = {"tcp", "ws", "xhttp", "grpc"}
 UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
@@ -150,14 +151,14 @@ class ParsedNode:
     original_remark: str = ""
 
     @property
-    def priority_score(self) -> tuple[int, int, int, int, int]:
+    def priority_score(self) -> tuple[int, int, int, int, int, int]:
         """Lower tuple sorts earlier (higher priority)."""
         tier_rank = 0 if self.source_tier == "russia_priority" else 1
+        sec_rank = 0 if self.security == "reality" else 1
+        net_rank = {"tcp": 0, "xhttp": 1, "grpc": 2, "ws": 3}.get(self.network, 4)
         port_rank = 0 if self.port == 443 else (1 if self.port in MOBILE_FRIENDLY_PORTS else 2)
         flow_rank = 0 if self.flow == "xtls-rprx-vision" else 1
-        sni_l = self.sni.lower()
-        sni_rank = 0 if any(tok in sni_l for tok in RU_PREFERRED_SNI_TOKENS) else 1
-        return (tier_rank, port_rank, flow_rank, sni_rank, self.source_priority)
+        return (tier_rank, sec_rank, net_rank, port_rank, flow_rank, self.source_priority)
 
     @property
     def protocol_label(self) -> str:
@@ -298,28 +299,31 @@ def parse_vless_uri(
         return unquote(vals[0]).strip()
 
     security = get_param("security", "").lower()
-    if security != "reality":
+    if security not in ("reality", "tls"):
         return None
 
     raw_net = get_param("type", "tcp").lower()
-    network = "tcp" if raw_net in ("tcp", "raw", "") else raw_net
-    if network not in ALLOWED_REALITY_NETWORKS:
+    network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
+    if security == "reality" and network not in ALLOWED_REALITY_NETWORKS:
+        return None
+    if security == "tls" and network not in ALLOWED_TLS_NETWORKS:
         return None
 
-    sni = get_param("sni") or get_param("peer") or get_param("servername")
+    host_header = get_param("host")
+    sni = get_param("sni") or get_param("peer") or get_param("servername") or host_header
     public_key = get_param("pbk")
     short_id = get_param("sid")
     spider_x = get_param("spx", "/") or "/"
     raw_fp = (get_param("fp") or "chrome").lower()
     # Normalize exotic/blocked TLS uTLS fingerprints (`qq`, `360`, `random`, etc.) to `chrome`
-    # Proven on live Russian 4G Mobile: `fp=qq` failed 2/2 on 4G while `chrome`/`firefox` passed 9/10!
     fingerprint = raw_fp if raw_fp in ("chrome", "firefox", "safari", "ios", "edge") else "chrome"
     flow = get_param("flow").lower()
-    if flow not in ("xtls-rprx-vision", "xtls-rprx-vision-udp443", ""):
+    if network != "tcp":
+        flow = ""
+    elif flow not in ("xtls-rprx-vision", "xtls-rprx-vision-udp443", ""):
         return None
 
     encryption = get_param("encryption", "none") or "none"
-    host_header = get_param("host")
     path = get_param("path", "/")
     service_name = get_param("serviceName") or get_param("servicename")
     grpc_mode = get_param("mode", "gun") or "gun"
@@ -330,17 +334,22 @@ def parse_vless_uri(
     alpn_raw = get_param("alpn")
     alpn = [a.strip() for a in alpn_raw.split(",") if a.strip()] if alpn_raw else []
 
-    # REALITY strictly requires publicKey (pbk) and non-IP domain SNI
-    if not public_key or len(public_key) < 32 or not sni:
+    if not sni or "." not in sni:
         return None
     try:
         ipaddress.ip_address(sni.strip("[]"))
         return None
     except ValueError:
         pass
-    # ShortId must be valid hex (or empty) and <= 16 chars
-    if short_id and (len(short_id) > 16 or not re.fullmatch(r"[0-9a-fA-F]+", short_id)):
-        return None
+
+    if security == "reality":
+        if not public_key or len(public_key) < 32:
+            return None
+        if short_id and (len(short_id) > 16 or not re.fullmatch(r"[0-9a-fA-F]+", short_id)):
+            return None
+    else:
+        public_key = ""
+        short_id = ""
 
     # Reject SNIs actively blocked or 16KB-frozen by Russian RKN/TSPU DPI (including *.cloudflare.com!)
     sni_lower = sni.strip().lower().rstrip(".")
@@ -403,7 +412,7 @@ async def _fetch_source(
 
 async def harvest_sources(
     sources_path: Path = DEFAULT_SOURCES_PATH,
-    max_per_source: int = 3500,
+    max_per_source: int = 6000,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
     """Fetch all enabled sources concurrently, parse, filter, deduplicate, and prioritize."""
     sources = load_sources(sources_path)

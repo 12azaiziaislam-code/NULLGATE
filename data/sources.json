@@ -6,7 +6,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 1,
-    "notes": "Flagship 10k-star curated VLESS REALITY configs engineered for Russian ISPs and TSPU bypass."
+    "notes": "Live verified (+166 unique / 166 total REALITY+TLS)"
   },
   {
     "id": "igareck-ru-mobile-whitelist",
@@ -15,7 +15,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 2,
-    "notes": "Curated VLESS REALITY configs optimized for Russian mobile carriers and TSPU whitelists."
+    "notes": "Live verified (+5 unique / 5 total REALITY+TLS)"
   },
   {
     "id": "splatedk-ai-ru",
@@ -24,7 +24,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 3,
-    "notes": "Russia-accessible VLESS REALITY nodes pre-filtered specifically for AI services and Google Gemini."
+    "notes": "Live verified (+59 unique / 64 total REALITY+TLS)"
   },
   {
     "id": "zieng2-wl-lite",
@@ -33,7 +33,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 4,
-    "notes": "Lightweight Russian mobile carrier whitelist VLESS REALITY endpoints."
+    "notes": "Live verified (+9 unique / 9 total REALITY+TLS)"
   },
   {
     "id": "andrejewild-ru-reality",
@@ -42,7 +42,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 5,
-    "notes": "100% VLESS REALITY Russia-tested subscription feed."
+    "notes": "Live verified (+13 unique / 16 total REALITY+TLS)"
   },
   {
     "id": "kort0881-ru-sni-local",
@@ -51,7 +51,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 6,
-    "notes": "VLESS REALITY configs utilizing RU-compatible SNI camouflage targets."
+    "notes": "Live verified (+99 unique / 99 total REALITY+TLS)"
   },
   {
     "id": "aviamastersgh-ru-verified",
@@ -60,7 +60,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 7,
-    "notes": "Pre-verified Russia-accessible VLESS REALITY/TLS endpoints."
+    "notes": "Live verified (+120 unique / 155 total REALITY+TLS)"
   },
   {
     "id": "radikal-eu-finland",
@@ -69,7 +69,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 8,
-    "notes": "Ultra-low latency Finnish VLESS REALITY egress nodes (~17-35ms to Russia)."
+    "notes": "Live verified (+16 unique / 18 total REALITY+TLS)"
   },
   {
     "id": "radikal-eu-sweden",
@@ -78,7 +78,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 9,
-    "notes": "Low-latency Swedish VLESS REALITY egress nodes (~20-40ms to Russia)."
+    "notes": "Live verified (+26 unique / 31 total REALITY+TLS)"
   },
   {
     "id": "radikal-eu-germany",
@@ -87,7 +87,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 10,
-    "notes": "Dedicated German VLESS REALITY nodes (~33ms from Russia)."
+    "notes": "Live verified (+67 unique / 78 total REALITY+TLS)"
   },
   {
     "id": "radikal-eu-france",
@@ -96,7 +96,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 11,
-    "notes": "High-yield French VLESS REALITY/TLS pool (160+ endpoints)."
+    "notes": "Live verified (+13 unique / 53 total REALITY+TLS)"
   },
   {
     "id": "radikal-eu-uk",
@@ -105,7 +105,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 12,
-    "notes": "UK London VLESS REALITY/TLS endpoints with clean Gemini access."
+    "notes": "Live verified (+14 unique / 16 total REALITY+TLS)"
   },
   {
     "id": "radikal-eu-poland",
@@ -114,7 +114,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 13,
-    "notes": "Central European Polish VLESS nodes (~40-50ms from Russia)."
+    "notes": "Live verified (+54 unique / 61 total REALITY+TLS)"
   },
   {
     "id": "radikal-eu-switzerland",
@@ -123,7 +123,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 14,
-    "notes": "Swiss privacy-jurisdiction VLESS REALITY nodes."
+    "notes": "Live verified (+5 unique / 5 total REALITY+TLS)"
   },
   {
     "id": "solispirit-eu-germany",
@@ -132,7 +132,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 15,
-    "notes": "German multi-ISP VLESS REALITY/TLS pool for fast European routing."
+    "notes": "Live verified (+85 unique / 103 total REALITY+TLS)"
   },
   {
     "id": "solispirit-eu-france",
@@ -141,7 +141,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 16,
-    "notes": "French VLESS REALITY/TLS nodes (140+ endpoints)."
+    "notes": "Live verified (+17 unique / 22 total REALITY+TLS)"
   },
   {
     "id": "solispirit-eu-finland",
@@ -150,7 +150,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 17,
-    "notes": "Nordic Finland VLESS REALITY nodes with clean Gemini IP reputation."
+    "notes": "Live verified (+16 unique / 20 total REALITY+TLS)"
   },
   {
     "id": "solispirit-eu-sweden",
@@ -159,7 +159,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 18,
-    "notes": "Nordic Sweden VLESS REALITY nodes with strong TSPU bypass stability."
+    "notes": "Live verified (+14 unique / 20 total REALITY+TLS)"
   },
   {
     "id": "solispirit-eu-uk",
@@ -168,7 +168,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 19,
-    "notes": "UK London VLESS REALITY/TLS pool with reliable Google Gemini access."
+    "notes": "Live verified (+55 unique / 67 total REALITY+TLS)"
   },
   {
     "id": "solispirit-eu-switzerland",
@@ -177,7 +177,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 20,
-    "notes": "Swiss VLESS REALITY/TLS endpoints."
+    "notes": "Live verified (+13 unique / 17 total REALITY+TLS)"
   },
   {
     "id": "solispirit-eu-poland",
@@ -186,7 +186,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 21,
-    "notes": "Polish VLESS REALITY/TLS endpoints."
+    "notes": "Live verified (+8 unique / 8 total REALITY+TLS)"
   },
   {
     "id": "kort0881-ru-clean-vless",
@@ -195,7 +195,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 22,
-    "notes": "High-volume 5,700+ clean, deduplicated VLESS configurations maintained for Russian ISP access."
+    "notes": "Live verified (+3569 unique / 3961 total REALITY+TLS)"
   },
   {
     "id": "aviamastersgh-ru-all",
@@ -204,7 +204,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 23,
-    "notes": "High-volume 4,000+ Russia-focused VLESS REALITY/TLS feed."
+    "notes": "Live verified (+1042 unique / 1833 total REALITY+TLS)"
   },
   {
     "id": "radikal-vless-pool",
@@ -213,16 +213,7 @@
     "tier": "russia_priority",
     "enabled": true,
     "priority": 24,
-    "notes": "1k-star continuously updated Russian-maintained VLESS REALITY/TLS pool."
-  },
-  {
-    "id": "igareck-black-mobile-ru",
-    "name": "Igareck Black Mobile RU",
-    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS_mobile.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 25,
-    "notes": "Curated VLESS REALITY configs specifically tuned for Russian 4G mobile carriers."
+    "notes": "Live verified (+331 unique / 2424 total REALITY+TLS)"
   },
   {
     "id": "nikita29a-ru-mirror-10",
@@ -230,8 +221,8 @@
     "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/10.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 26,
-    "notes": "Massive 8,600+ Russia-accessible VLESS pool with 3,800+ REALITY nodes."
+    "priority": 25,
+    "notes": "Live verified (+2121 unique / 4062 total REALITY+TLS)"
   },
   {
     "id": "nikita29a-ru-mirror-14",
@@ -239,8 +230,8 @@
     "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/14.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 27,
-    "notes": "High-volume 10,300+ Russia VLESS mirror with 2,700+ REALITY endpoints."
+    "priority": 26,
+    "notes": "Live verified (+4458 unique / 5468 total REALITY+TLS)"
   },
   {
     "id": "hotdrify-ru-vless-pool",
@@ -248,26 +239,8 @@
     "url": "https://raw.githubusercontent.com/HotDrify/drifyconfigs/master/subscribes/nonsort.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 28,
-    "notes": "9,000+ Russia-focused VLESS configs with 4,600+ REALITY endpoints."
-  },
-  {
-    "id": "solispirit-eu-spain",
-    "name": "SoliSpirit EU Spain",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Spain.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 29,
-    "notes": "Spanish VLESS REALITY nodes with clean Gemini IP reputation."
-  },
-  {
-    "id": "solispirit-eu-italy",
-    "name": "SoliSpirit EU Italy",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Italy.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 30,
-    "notes": "Italian VLESS REALITY nodes for Southern European routing diversity."
+    "priority": 27,
+    "notes": "Live verified (+1839 unique / 2413 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-1-26",
@@ -275,8 +248,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/1.26.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 31,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (421 gold nodes / 1039 links)."
+    "priority": 28,
+    "notes": "Live verified (+820 unique / 975 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-030",
@@ -284,8 +257,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_030.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 32,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (342 gold nodes / 1001 links)."
+    "priority": 29,
+    "notes": "Live verified (+765 unique / 858 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-035",
@@ -293,8 +266,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_035.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 33,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (316 gold nodes / 1000 links)."
+    "priority": 30,
+    "notes": "Live verified (+724 unique / 791 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-040",
@@ -302,8 +275,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_040.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 34,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (312 gold nodes / 1000 links)."
+    "priority": 31,
+    "notes": "Live verified (+680 unique / 830 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-029",
@@ -311,8 +284,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_029.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 35,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (296 gold nodes / 1000 links)."
+    "priority": 32,
+    "notes": "Live verified (+709 unique / 835 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-033",
@@ -320,8 +293,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_033.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 36,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (267 gold nodes / 1000 links)."
+    "priority": 33,
+    "notes": "Live verified (+661 unique / 730 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-034",
@@ -329,8 +302,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_034.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 37,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (248 gold nodes / 1000 links)."
+    "priority": 34,
+    "notes": "Live verified (+666 unique / 799 total REALITY+TLS)"
   },
   {
     "id": "splatedk-web-subscriptions-whitelist",
@@ -338,8 +311,8 @@
     "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/whitelist.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 38,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (228 gold nodes / 716 links)."
+    "priority": 35,
+    "notes": "Live verified (+465 unique / 745 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-031",
@@ -347,8 +320,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_031.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 39,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (221 gold nodes / 1000 links)."
+    "priority": 36,
+    "notes": "Live verified (+724 unique / 811 total REALITY+TLS)"
   },
   {
     "id": "kort0881-output-vless",
@@ -356,8 +329,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/output/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 40,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (211 gold nodes / 7613 links)."
+    "priority": 37,
+    "notes": "Live verified (+563 unique / 4273 total REALITY+TLS)"
   },
   {
     "id": "rusingineer-subs-vless-043",
@@ -365,8 +338,8 @@
     "url": "https://raw.githubusercontent.com/rusingineer/NSP/9c05b4c89c62314893c8014262315864d249a866/subs/vless_043.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 41,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (152 gold nodes / 1165 links)."
+    "priority": 38,
+    "notes": "Live verified (+422 unique / 481 total REALITY+TLS)"
   },
   {
     "id": "kort0881-data-githubmirror-ru-sni-vless",
@@ -374,8 +347,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/main/data/githubmirror/ru-sni/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 42,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (146 gold nodes / 1500 links)."
+    "priority": 39,
+    "notes": "Live verified (+3 unique / 367 total REALITY+TLS)"
   },
   {
     "id": "mgentel1309-vless-lite",
@@ -383,17 +356,8 @@
     "url": "https://raw.githubusercontent.com/mGentel1309/Vpn/c05ebb10955736364638154370b34804939d8f9a/vless_lite.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 43,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (136 gold nodes / 340 links)."
-  },
-  {
-    "id": "hidashimora-configs-26",
-    "name": "Hidashimora 26",
-    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/26.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 44,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (108 gold nodes / 259 links)."
+    "priority": 40,
+    "notes": "Live verified (+197 unique / 201 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-24",
@@ -401,8 +365,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/24.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 45,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (88 gold nodes / 267 links)."
+    "priority": 41,
+    "notes": "Live verified (+185 unique / 217 total REALITY+TLS)"
   },
   {
     "id": "kort0881-subs-vless-044",
@@ -410,8 +374,8 @@
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_044.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 46,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (69 gold nodes / 727 links)."
+    "priority": 42,
+    "notes": "Live verified (+354 unique / 503 total REALITY+TLS)"
   },
   {
     "id": "zxcdeadinsulte-sub-free-sub",
@@ -419,8 +383,8 @@
     "url": "https://raw.githubusercontent.com/zxcDeadinsulte/scalavpn-configs/main/sub/free_sub",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 47,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (68 gold nodes / 110 links)."
+    "priority": 43,
+    "notes": "Live verified (+91 unique / 97 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-33",
@@ -428,8 +392,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/33.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 48,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (67 gold nodes / 196 links)."
+    "priority": 44,
+    "notes": "Live verified (+114 unique / 139 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-28",
@@ -437,8 +401,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/28.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 49,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (40 gold nodes / 299 links)."
+    "priority": 45,
+    "notes": "Live verified (+154 unique / 225 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-1",
@@ -446,8 +410,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 50,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (39 gold nodes / 215 links)."
+    "priority": 46,
+    "notes": "Live verified (+141 unique / 191 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-20",
@@ -455,8 +419,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/20.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 51,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (20 gold nodes / 67 links)."
+    "priority": 47,
+    "notes": "Live verified (+29 unique / 51 total REALITY+TLS)"
   },
   {
     "id": "kemfie-russiacidr",
@@ -464,8 +428,8 @@
     "url": "https://raw.githubusercontent.com/kemfie/whitelistrussua/73c8ba3dc1e3386e10be5b36f0e052c8c17b2cd2/RussiaCIDR.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 52,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (20 gold nodes / 61 links)."
+    "priority": 48,
+    "notes": "Live verified (+19 unique / 30 total REALITY+TLS)"
   },
   {
     "id": "pocom5g90-ai-output-russia-nodes",
@@ -473,8 +437,8 @@
     "url": "https://raw.githubusercontent.com/pocom5g90-ai/Svyaz/1d95a2e4ec7a55abd253416f58b0cf3d30ca4ff8/output/russia_nodes.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 53,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (18 gold nodes / 55 links)."
+    "priority": 49,
+    "notes": "Live verified (+46 unique / 46 total REALITY+TLS)"
   },
   {
     "id": "abobirec-black-vless-rus",
@@ -482,8 +446,8 @@
     "url": "https://raw.githubusercontent.com/Abobirec/bezdelnicha-vpn0chek/7fbcc95c8eb4c0b12471133018b382d1a6982b68/BLACK_VLESS_RUS.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 54,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (16 gold nodes / 192 links)."
+    "priority": 50,
+    "notes": "Live verified (+176 unique / 179 total REALITY+TLS)"
   },
   {
     "id": "artembsk-black-vless-rus",
@@ -491,8 +455,8 @@
     "url": "https://raw.githubusercontent.com/artembsk/vpn-configs-for-russia/bedacb1db66a6fd03af42dea24963b8ddca93617/BLACK_VLESS_RUS.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 55,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (16 gold nodes / 102 links)."
+    "priority": 51,
+    "notes": "Live verified (+43 unique / 52 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-1-9",
@@ -500,8 +464,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/1.9.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 56,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (14 gold nodes / 370 links)."
+    "priority": 52,
+    "notes": "Live verified (+74 unique / 116 total REALITY+TLS)"
   },
   {
     "id": "solispirit-countries-russia",
@@ -509,8 +473,8 @@
     "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Russia.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 57,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (14 gold nodes / 86 links)."
+    "priority": 53,
+    "notes": "Live verified (+6 unique / 63 total REALITY+TLS)"
   },
   {
     "id": "hidashimora-configs-22",
@@ -518,17 +482,8 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/22.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 58,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (14 gold nodes / 83 links)."
-  },
-  {
-    "id": "igareck-export-base64-proxies-only-black-v",
-    "name": "igareck BLACK VLESS RUS base64",
-    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Export/Base64/PROXIES_ONLY/BLACK_VLESS_RUS_base64.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 59,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (7 gold nodes / 337 links)."
+    "priority": 54,
+    "notes": "Live verified (+27 unique / 59 total REALITY+TLS)"
   },
   {
     "id": "splatedk-web-subscriptions-vless",
@@ -536,17 +491,125 @@
     "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 60,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (6 gold nodes / 42 links)."
+    "priority": 55,
+    "notes": "Live verified (+5 unique / 70 total REALITY+TLS)"
   },
   {
-    "id": "0xradikal-tunnels-russia",
-    "name": "0xRadikal Russia",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Tunnels/Russia.txt",
+    "id": "mani-moh-ru",
+    "name": "mani-moh ru",
+    "url": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ru.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 56,
+    "notes": "Verified fresh (+1282 brand-new unique / 2753 total REALITY+TLS)"
+  },
+  {
+    "id": "nikita29a-3",
+    "name": "nikita29a 3",
+    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/3.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 57,
+    "notes": "Verified fresh (+1171 brand-new unique / 2481 total REALITY+TLS)"
+  },
+  {
+    "id": "xinzinvpn-xinzinvpn-tcpservers",
+    "name": "XinZinVPN XinZinVPN_TCPServers",
+    "url": "https://raw.githubusercontent.com/XinZinVPN/XinZin-VPN/main/XinZinVPN_TCPServers.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 58,
+    "notes": "Verified fresh (+137 brand-new unique / 1462 total REALITY+TLS)"
+  },
+  {
+    "id": "happ-tmn-reality",
+    "name": "happ-tmn reality",
+    "url": "https://raw.githubusercontent.com/happ-tmn/happ-tmn-subscriptions/main/sub/reality.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 59,
+    "notes": "Verified fresh (+508 brand-new unique / 1432 total REALITY+TLS)"
+  },
+  {
+    "id": "happ-tmn-xhttp",
+    "name": "happ-tmn xhttp",
+    "url": "https://raw.githubusercontent.com/happ-tmn/happ-tmn-subscriptions/main/sub/xhttp.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 60,
+    "notes": "Verified fresh (+486 brand-new unique / 1357 total REALITY+TLS)"
+  },
+  {
+    "id": "subzio-white-list-proxy-collection",
+    "name": "Subzio WHITE_LIST_PROXY_COLLECTION",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION.txt",
     "tier": "russia_priority",
     "enabled": true,
     "priority": 61,
-    "notes": "Verified 13 Gold-443 VLESS REALITY Vision nodes"
+    "notes": "Verified fresh (+101 brand-new unique / 1298 total REALITY+TLS)"
+  },
+  {
+    "id": "coloramamoe-full",
+    "name": "coloramamoe full",
+    "url": "https://raw.githubusercontent.com/coloramamoe/vless-parser/main/githubmirror/full.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 62,
+    "notes": "Verified fresh (+370 brand-new unique / 858 total REALITY+TLS)"
+  },
+  {
+    "id": "mani-moh-vless-tested",
+    "name": "mani-moh vless-tested",
+    "url": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/vless-tested.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 63,
+    "notes": "Verified fresh (+48 brand-new unique / 821 total REALITY+TLS)"
+  },
+  {
+    "id": "nikita29a-5",
+    "name": "nikita29a 5",
+    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/5.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 64,
+    "notes": "Verified fresh (+131 brand-new unique / 361 total REALITY+TLS)"
+  },
+  {
+    "id": "void-anonymity-url-work",
+    "name": "VOID-Anonymity url_work",
+    "url": "https://raw.githubusercontent.com/VOID-Anonymity/V.O.I.D-VPN_Bypass/main/url_work.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 65,
+    "notes": "Verified fresh (+66 brand-new unique / 322 total REALITY+TLS)"
+  },
+  {
+    "id": "subzio-20261030t172001z-1793380801-410",
+    "name": "Subzio 20261030T172001Z-1793380801-410978657",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261030T172001Z-1793380801-41097865786-1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 66,
+    "notes": "Verified fresh (+170 brand-new unique / 262 total REALITY+TLS)"
+  },
+  {
+    "id": "subzio-20261030t191414z-1793387654-411",
+    "name": "Subzio 20261030T191414Z-1793387654-411135564",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261030T191414Z-1793387654-41113556454-1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 67,
+    "notes": "Verified fresh (+58 brand-new unique / 210 total REALITY+TLS)"
+  },
+  {
+    "id": "nikita29a-4",
+    "name": "nikita29a 4",
+    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/4.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 68,
+    "notes": "Verified fresh (+12 brand-new unique / 68 total REALITY+TLS)"
   },
   {
     "id": "morpheusadam-vless-bundle",
@@ -554,17 +617,8 @@
     "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 62,
-    "notes": "Massive 35,000+ raw VLESS mega-aggregator adding 15,000+ unique global nodes."
-  },
-  {
-    "id": "morpheusadam-reality-bundle",
-    "name": "MorpheusAdam REALITY Bundle",
-    "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/reality.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 63,
-    "notes": "Dedicated 11,000+ pure VLESS REALITY stealth bundle."
+    "priority": 69,
+    "notes": "Live verified (+12483 unique / 17951 total REALITY+TLS)"
   },
   {
     "id": "argh94-v2rayauto-vless",
@@ -572,8 +626,8 @@
     "url": "https://raw.githubusercontent.com/Argh94/V2RayAutoConfig/main/configs/Vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 64,
-    "notes": "Massive 9,800+ valid VLESS REALITY/TLS global multi-region aggregator."
+    "priority": 70,
+    "notes": "Live verified (+245 unique / 6463 total REALITY+TLS)"
   },
   {
     "id": "hamedcode-port-vless",
@@ -581,8 +635,8 @@
     "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 65,
-    "notes": "5,600+ port-filtered VLESS REALITY/TLS endpoints (443/8443/2053)."
+    "priority": 71,
+    "notes": "Live verified (+49 unique / 1655 total REALITY+TLS)"
   },
   {
     "id": "mustafabaqer-vestranet-vless",
@@ -590,17 +644,8 @@
     "url": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 66,
-    "notes": "Fresh independent VLESS REALITY/TLS pool updated every few minutes."
-  },
-  {
-    "id": "mustafabaqer-vestranet-mix",
-    "name": "VestraNet Mix Normal",
-    "url": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-normal.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 67,
-    "notes": "Independent mixed high-uptime subscription adding unique VLESS exits."
+    "priority": 72,
+    "notes": "Live verified (+160 unique / 531 total REALITY+TLS)"
   },
   {
     "id": "kasesm-free-vless-sub",
@@ -608,8 +653,8 @@
     "url": "https://raw.githubusercontent.com/kasesm/Free-Config/main/vless_sub.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 68,
-    "notes": "Independent VLESS subscription with high unique REALITY yield."
+    "priority": 73,
+    "notes": "Live verified (+165 unique / 331 total REALITY+TLS)"
   },
   {
     "id": "kasesm-free-vless-raw",
@@ -617,8 +662,8 @@
     "url": "https://raw.githubusercontent.com/kasesm/Free-Config/main/vless_raw.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 69,
-    "notes": "Raw unmerged VLESS REALITY/TLS collection."
+    "priority": 74,
+    "notes": "Live verified (+30 unique / 326 total REALITY+TLS)"
   },
   {
     "id": "sakha1370-openray-valid",
@@ -626,8 +671,8 @@
     "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/all_valid_proxies.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 70,
-    "notes": "Continuously validated global proxy pool with strong VLESS REALITY coverage."
+    "priority": 75,
+    "notes": "Live verified (+143 unique / 1827 total REALITY+TLS)"
   },
   {
     "id": "firmfox-proxify-vless",
@@ -635,17 +680,8 @@
     "url": "https://raw.githubusercontent.com/Firmfox/Proxify/main/v2ray_configs/separated_by_protocol/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 71,
-    "notes": "4,300+ protocol-separated VLESS REALITY/TLS nodes across Europe, US, and Asia."
-  },
-  {
-    "id": "solispirit-vless-all",
-    "name": "SoliSpirit VLESS Global",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 72,
-    "notes": "Actively updated global VLESS pool spanning 40+ exit countries."
+    "priority": 76,
+    "notes": "Live verified (+16 unique / 1813 total REALITY+TLS)"
   },
   {
     "id": "dukemehdi-freelist",
@@ -653,62 +689,8 @@
     "url": "https://raw.githubusercontent.com/DukeMehdi/FreeList-V2ray-Configs/main/Configs/All-DukeMehdi-Configs.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 73,
-    "notes": "REALITY-heavy subscription feed with 5,700+ VLESS REALITY configs."
-  },
-  {
-    "id": "barry-far-all",
-    "name": "Barry-Far All Configs",
-    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 74,
-    "notes": "2.9k-star high-availability multi-region VLESS subscription feed."
-  },
-  {
-    "id": "surfboard-tgparse-vless",
-    "name": "Surfboard TGParse VLESS",
-    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 75,
-    "notes": "Live Telegram-harvested VLESS REALITY/TLS feed updated hourly."
-  },
-  {
-    "id": "radikal-asia-singapore",
-    "name": "0xRadikal Asia Singapore",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Singapore.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 76,
-    "notes": "Singapore APAC VLESS REALITY egress nodes for Asian & Far-East Russia routing."
-  },
-  {
-    "id": "radikal-asia-japan",
-    "name": "0xRadikal Asia Japan",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Japan.txt",
-    "tier": "global_pool",
-    "enabled": true,
     "priority": 77,
-    "notes": "Tokyo Japan VLESS REALITY nodes ideal for Vladivostok & Eastern Russia."
-  },
-  {
-    "id": "solispirit-asia-singapore",
-    "name": "SoliSpirit Asia Singapore",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Singapore.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 78,
-    "notes": "Secondary Singapore APAC VLESS REALITY/TLS pool."
-  },
-  {
-    "id": "solispirit-asia-japan",
-    "name": "SoliSpirit Asia Japan",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Japan.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 79,
-    "notes": "Secondary Japan APAC VLESS REALITY/TLS pool."
+    "notes": "Live verified (+6 unique / 711 total REALITY+TLS)"
   },
   {
     "id": "v2rayroot-vless",
@@ -716,8 +698,8 @@
     "url": "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/main/Config/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 80,
-    "notes": "Independent VLESS feed adding fresh non-overlapping endpoints."
+    "priority": 78,
+    "notes": "Live verified (+52 unique / 157 total REALITY+TLS)"
   },
   {
     "id": "iboxz-collector-vless",
@@ -725,17 +707,8 @@
     "url": "https://raw.githubusercontent.com/iboxz/free-v2ray-collector/main/main/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 81,
-    "notes": "Auto-collected VLESS pool refreshed every hour."
-  },
-  {
-    "id": "mehinator-derafsh-sub",
-    "name": "Mehinator Derafsh Sub",
-    "url": "https://raw.githubusercontent.com/Mehinator/Derafsh/main/derafsh_sub.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 82,
-    "notes": "Curated independent VLESS REALITY subscription."
+    "priority": 79,
+    "notes": "Live verified (+9 unique / 117 total REALITY+TLS)"
   },
   {
     "id": "alirewa-v2ray-sub2",
@@ -743,62 +716,8 @@
     "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub2.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 83,
-    "notes": "Independent VLESS/TLS feed updated hourly."
-  },
-  {
-    "id": "matinghanbari-filtered-vless",
-    "name": "MatinGhanbari Filtered VLESS",
-    "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 84,
-    "notes": "Filtered VLESS pool refreshed every 15 minutes across EU/US egress regions."
-  },
-  {
-    "id": "au1rxx-vless-reality-1",
-    "name": "Au1rxx VLESS REALITY #1",
-    "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/protocol/vless/v2ray-base64-0001.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 85,
-    "notes": "1,300+ star repo: 2,000 VLESS configs with 1,440+ REALITY nodes (auto-updated)."
-  },
-  {
-    "id": "au1rxx-vless-reality-2",
-    "name": "Au1rxx VLESS REALITY #2",
-    "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/protocol/vless/v2ray-base64-0002.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 86,
-    "notes": "2,000 VLESS configs with 1,760+ REALITY nodes updated continuously."
-  },
-  {
-    "id": "au1rxx-vless-reality-3",
-    "name": "Au1rxx VLESS REALITY #3",
-    "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/protocol/vless/v2ray-base64-0003.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 87,
-    "notes": "2,000 VLESS configs with 1,955+ REALITY nodes (97% REALITY density)."
-  },
-  {
-    "id": "au1rxx-vless-reality-4",
-    "name": "Au1rxx VLESS REALITY #4",
-    "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/protocol/vless/v2ray-base64-0004.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 88,
-    "notes": "2,000 VLESS configs with 1,909+ REALITY nodes across global regions."
-  },
-  {
-    "id": "au1rxx-vless-reality-5",
-    "name": "Au1rxx VLESS REALITY #5",
-    "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/protocol/vless/v2ray-base64-0005.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 89,
-    "notes": "2,000 VLESS configs with 1,816+ REALITY nodes for global pool diversity."
+    "priority": 80,
+    "notes": "Live verified (+33 unique / 46 total REALITY+TLS)"
   },
   {
     "id": "looomix-vless-reality",
@@ -806,170 +725,8 @@
     "url": "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/AllProtocols.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 90,
-    "notes": "3,050+ scraped VLESS nodes with 2,466+ REALITY endpoints updated daily."
-  },
-  {
-    "id": "bahemmat-15m-vless",
-    "name": "Bahemmat 15-Min VLESS Collector",
-    "url": "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/servers/vless_servers.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 91,
-    "notes": "Fresh VLESS REALITY collector auto-refreshed every 15 minutes."
-  },
-  {
-    "id": "mahankenway-freedom-vless",
-    "name": "MahanKenway Freedom VLESS",
-    "url": "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless_sub.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 92,
-    "notes": "Curated VLESS REALITY subscription auto-updated every 2 hours."
-  },
-  {
-    "id": "mohammadaz2-hourly-vless",
-    "name": "MohammadAz2 Hourly VLESS",
-    "url": "https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/main/configs.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 93,
-    "notes": "Hourly-updated deduplicated VLESS REALITY feed (300+ fresh links)."
-  },
-  {
-    "id": "miladtahanian-collector",
-    "name": "MiladTahanian Collector VLESS",
-    "url": "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/mixed_iran.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 94,
-    "notes": "Active Telegram-harvested VLESS REALITY collector (185+ REALITY)."
-  },
-  {
-    "id": "mohamadfg-tcp-vless",
-    "name": "MohamadFG TCP REALITY Feed",
-    "url": "https://raw.githubusercontent.com/mohamadfg-dev/telegram-v2ray-configs-collector/main/category/tcp.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 95,
-    "notes": "TCP-filtered VLESS REALITY endpoints compatible with Finalmask fragmentation."
-  },
-  {
-    "id": "f0rc3run-telegram-vless",
-    "name": "F0rc3Run Curated VLESS",
-    "url": "https://raw.githubusercontent.com/F0rc3Run/F0rc3Run/main/Special/Telegram.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 96,
-    "notes": "High-star V2rayCollector curated VLESS subscription updated daily."
-  },
-  {
-    "id": "yawstar-proxy-hunter",
-    "name": "YawStar Xray-Verified Hunter",
-    "url": "https://raw.githubusercontent.com/YawStar/Proxy-Hunter/main/configs/proxy_configs.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 97,
-    "notes": "Xray-preverified high-density VLESS REALITY endpoints (83% REALITY)."
-  },
-  {
-    "id": "solvpn-vless-main",
-    "name": "SoliSpirit SolVPN VLESS",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/all_configs.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 98,
-    "notes": "SoliSpirit SolVPN curated fresh VLESS REALITY pool."
-  },
-  {
-    "id": "solvpn-sub-15",
-    "name": "SoliSpirit SolVPN Sub #15",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/sub/sub15.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 99,
-    "notes": "SoliSpirit SolVPN REALITY shard #15."
-  },
-  {
-    "id": "solvpn-sub-18",
-    "name": "SoliSpirit SolVPN Sub #18",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/sub/sub18.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 100,
-    "notes": "SoliSpirit SolVPN REALITY shard #18."
-  },
-  {
-    "id": "solvpn-sub-11",
-    "name": "SoliSpirit SolVPN Sub #11",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/sub/sub11.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 101,
-    "notes": "SoliSpirit SolVPN REALITY shard #11."
-  },
-  {
-    "id": "solvpn-sub-20",
-    "name": "SoliSpirit SolVPN Sub #20",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/sub/sub20.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 102,
-    "notes": "SoliSpirit SolVPN REALITY shard #20."
-  },
-  {
-    "id": "solvpn-sub-7",
-    "name": "SoliSpirit SolVPN Sub #7",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/sub/sub7.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 103,
-    "notes": "SoliSpirit SolVPN REALITY shard #7."
-  },
-  {
-    "id": "solvpn-sub-9",
-    "name": "SoliSpirit SolVPN Sub #9",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/SolVPN/main/sub/sub9.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 104,
-    "notes": "SoliSpirit SolVPN REALITY shard #9."
-  },
-  {
-    "id": "0xradikal-protocols-vless-base64",
-    "name": "0xRadikal vless base64",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vless_base64.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 105,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (419 gold nodes / 5669 links)."
-  },
-  {
-    "id": "sakha1370-output-kind-vless",
-    "name": "sakha1370 vless",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/kind/vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 106,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (377 gold nodes / 3920 links)."
-  },
-  {
-    "id": "surfboardv2ray-python-vless",
-    "name": "Surfboardv2ray vless",
-    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/python/vless",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 107,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (362 gold nodes / 4475 links)."
-  },
-  {
-    "id": "0xradikal-light-configs",
-    "name": "0xRadikal configs",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 108,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (255 gold nodes / 3430 links)."
+    "priority": 81,
+    "notes": "Live verified (+162 unique / 1365 total REALITY+TLS)"
   },
   {
     "id": "argh73-sub674",
@@ -977,26 +734,8 @@
     "url": "https://raw.githubusercontent.com/Argh73/VpnConfigCollector/4731fe26db43bf2096316be3bbf21422419fad6f/Sub674.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 109,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (246 gold nodes / 500 links)."
-  },
-  {
-    "id": "0xradikal-verified-configs-base64",
-    "name": "0xRadikal configs base64",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 110,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (166 gold nodes / 1846 links)."
-  },
-  {
-    "id": "0xradikal-secure-configs-base64",
-    "name": "0xRadikal configs base64",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs_base64.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 111,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (165 gold nodes / 1809 links)."
+    "priority": 82,
+    "notes": "Live verified (+158 unique / 308 total REALITY+TLS)"
   },
   {
     "id": "sakha1370-output-all-valid-proxies-backup",
@@ -1004,8 +743,8 @@
     "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/all_valid_proxies.txt.backup",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 112,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (137 gold nodes / 877 links)."
+    "priority": 83,
+    "notes": "Live verified (+550 unique / 719 total REALITY+TLS)"
   },
   {
     "id": "lonup-tempconfigs-v2ray-007",
@@ -1013,107 +752,8 @@
     "url": "https://raw.githubusercontent.com/LonUp/NodeList/main/TempConfigs/V2ray/007.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 113,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (122 gold nodes / 306 links)."
-  },
-  {
-    "id": "solispirit-countries-united-states",
-    "name": "SoliSpirit United States",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/United_States.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 114,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (100 gold nodes / 610 links)."
-  },
-  {
-    "id": "sakha1370-output-country-xx",
-    "name": "sakha1370 XX",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/XX.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 115,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (87 gold nodes / 1454 links)."
-  },
-  {
-    "id": "surfboardv2ray-submerge-us",
-    "name": "Surfboardv2ray US",
-    "url": "https://raw.githubusercontent.com/Surfboardv2ray/Proxy-sorter/main/submerge/US.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 116,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (79 gold nodes / 506 links)."
-  },
-  {
-    "id": "sakha1370-output-country-us",
-    "name": "sakha1370 US",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/US.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 117,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (73 gold nodes / 599 links)."
-  },
-  {
-    "id": "sakha1370-output-site-access-aistudio-iran",
-    "name": "sakha1370 aistudio iran",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/site_access/aistudio_iran.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 118,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (68 gold nodes / 936 links)."
-  },
-  {
-    "id": "shabane-hub-self-tested-b64-vless",
-    "name": "shabane vless",
-    "url": "https://raw.githubusercontent.com/shabane/kamaji/master/hub/self/tested/b64/vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 119,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (63 gold nodes / 1395 links)."
-  },
-  {
-    "id": "zxcursedzxc0721-it-vless",
-    "name": "zxcursedzxc0721 vless",
-    "url": "https://raw.githubusercontent.com/zxcursedzxc0721/vless-url/ad7eb13fcf6a79947a6ea43ae1869acd44dfd976/it/vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 120,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (54 gold nodes / 179 links)."
-  },
-  {
-    "id": "argh73-sub759",
-    "name": "Argh73 Sub759",
-    "url": "https://raw.githubusercontent.com/Argh73/VpnConfigCollector/4731fe26db43bf2096316be3bbf21422419fad6f/Sub759.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 121,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (49 gold nodes / 246 links)."
-  },
-  {
-    "id": "nyeinkokoaung404-splitted-by-protocol-vles",
-    "name": "nyeinkokoaung404 vless",
-    "url": "https://raw.githubusercontent.com/nyeinkokoaung404/V2ray-Configs/main/Splitted-By-Protocol/vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 122,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (42 gold nodes / 499 links)."
-  },
-  {
-    "id": "0xradikal-google-configs",
-    "name": "0xRadikal configs",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 123,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (41 gold nodes / 1171 links)."
-  },
-  {
-    "id": "nyeinkokoaung404-sub12",
-    "name": "nyeinkokoaung404 Sub12",
-    "url": "https://raw.githubusercontent.com/nyeinkokoaung404/V2ray-Configs/main/Sub12.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 124,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (41 gold nodes / 465 links)."
+    "priority": 84,
+    "notes": "Live verified (+302 unique / 302 total REALITY+TLS)"
   },
   {
     "id": "vlesscollector-vless-configs",
@@ -1121,98 +761,8 @@
     "url": "https://raw.githubusercontent.com/vlesscollector/vlesscollector/0402074af2f89612f80cfe4800a5ee53a8fe87aa/vless_configs.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 125,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (35 gold nodes / 340 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub11",
-    "name": "SoliSpirit Sub11",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub11.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 126,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (34 gold nodes / 188 links)."
-  },
-  {
-    "id": "zxcursedzxc0721-unknown-vless",
-    "name": "zxcursedzxc0721 vless",
-    "url": "https://raw.githubusercontent.com/zxcursedzxc0721/vless-url/ad7eb13fcf6a79947a6ea43ae1869acd44dfd976/unknown/vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 127,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (31 gold nodes / 57 links)."
-  },
-  {
-    "id": "sakha1370-output-country-gb",
-    "name": "sakha1370 GB",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/GB.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 128,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (30 gold nodes / 189 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub30",
-    "name": "SoliSpirit Sub30",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub30.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 129,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (27 gold nodes / 188 links)."
-  },
-  {
-    "id": "sakha1370-output-country-ae",
-    "name": "sakha1370 AE",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/AE.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 130,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (25 gold nodes / 55 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub24",
-    "name": "SoliSpirit Sub24",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub24.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 131,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (24 gold nodes / 187 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub27",
-    "name": "SoliSpirit Sub27",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub27.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 132,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (23 gold nodes / 188 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub17",
-    "name": "SoliSpirit Sub17",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub17.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 133,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (23 gold nodes / 187 links)."
-  },
-  {
-    "id": "0xradikal-iran-configs-base64",
-    "name": "0xRadikal configs base64",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs_base64.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 134,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (23 gold nodes / 179 links)."
-  },
-  {
-    "id": "sakha1370-output-country-ru",
-    "name": "sakha1370 RU",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/RU.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 135,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (21 gold nodes / 112 links)."
+    "priority": 85,
+    "notes": "Live verified (+159 unique / 275 total REALITY+TLS)"
   },
   {
     "id": "coldwater-10-sub39",
@@ -1220,35 +770,8 @@
     "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/60edae62767c93bfe9b879b813dcb93055ed51e6/Sub39.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 136,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (19 gold nodes / 193 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub3",
-    "name": "SoliSpirit Sub3",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub3.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 137,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (19 gold nodes / 128 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub4",
-    "name": "SoliSpirit Sub4",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub4.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 138,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (19 gold nodes / 112 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub25",
-    "name": "SoliSpirit Sub25",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub25.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 139,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (15 gold nodes / 188 links)."
+    "priority": 86,
+    "notes": "Live verified (+73 unique / 101 total REALITY+TLS)"
   },
   {
     "id": "sevcator-working-countries-barbados",
@@ -1256,35 +779,8 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/9f58d401cb71c094aa5bc3dd9d11b92598d79286/working/countries/Barbados.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 140,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (15 gold nodes / 115 links)."
-  },
-  {
-    "id": "sakha1370-output-country-nl",
-    "name": "sakha1370 NL",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/NL.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 141,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (14 gold nodes / 107 links)."
-  },
-  {
-    "id": "solispirit-subscriptions-sub9",
-    "name": "SoliSpirit Sub9",
-    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub9.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 142,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (12 gold nodes / 86 links)."
-  },
-  {
-    "id": "sakha1370-output-country-br",
-    "name": "sakha1370 BR",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/BR.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 143,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (11 gold nodes / 111 links)."
+    "priority": 87,
+    "notes": "Live verified (+30 unique / 69 total REALITY+TLS)"
   },
   {
     "id": "pog7x-githubmirror-49",
@@ -1292,8 +788,8 @@
     "url": "https://raw.githubusercontent.com/pog7x/vpn-configs/c5e709f05a72896e4753dcbd3066448d1c46d731/githubmirror/49.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 144,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (10 gold nodes / 96 links)."
+    "priority": 88,
+    "notes": "Live verified (+16 unique / 62 total REALITY+TLS)"
   },
   {
     "id": "histeenn-deploy-subscriptions-18",
@@ -1301,8 +797,8 @@
     "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/5971594c60595260e9aa3ad1dc19612d805e2106/deploy/subscriptions/18.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 145,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (10 gold nodes / 54 links)."
+    "priority": 89,
+    "notes": "Live verified (+40 unique / 40 total REALITY+TLS)"
   },
   {
     "id": "coldwater-10-sub58",
@@ -1310,8 +806,8 @@
     "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/60edae62767c93bfe9b879b813dcb93055ed51e6/Sub58.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 146,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (9 gold nodes / 540 links)."
+    "priority": 90,
+    "notes": "Live verified (+109 unique / 135 total REALITY+TLS)"
   },
   {
     "id": "0xabolfazl-configs-vless",
@@ -1319,53 +815,8 @@
     "url": "https://raw.githubusercontent.com/0xAbolfazl/PyroConfig/de3d14d5d225f9923d563aaf21140a7e25281061/Configs/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 147,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (9 gold nodes / 79 links)."
-  },
-  {
-    "id": "sakha1370-output-country-se",
-    "name": "sakha1370 SE",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/SE.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 148,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (7 gold nodes / 48 links)."
-  },
-  {
-    "id": "sakha1370-output-country-ch",
-    "name": "sakha1370 CH",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/CH.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 149,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (7 gold nodes / 46 links)."
-  },
-  {
-    "id": "sakha1370-output-site-access-aistudio--2",
-    "name": "sakha1370 aistudio iran verified",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/site_access/aistudio_iran_verified.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 150,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (6 gold nodes / 134 links)."
-  },
-  {
-    "id": "kwinshadow-sublinks-b64vless",
-    "name": "Kwinshadow b64vless",
-    "url": "https://raw.githubusercontent.com/Kwinshadow/TelegramV2rayCollector/main/sublinks/b64vless.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 151,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (6 gold nodes / 65 links)."
-  },
-  {
-    "id": "nikita29a-mirror-13",
-    "name": "nikita29a 13",
-    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/1b67f1dddc255efab35ab46e0ead384ffd0d2980/mirror/13.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 152,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (6 gold nodes / 62 links)."
+    "priority": 91,
+    "notes": "Live verified (+7 unique / 46 total REALITY+TLS)"
   },
   {
     "id": "hikaruapps-subscriptions-main-sub",
@@ -1373,17 +824,8 @@
     "url": "https://raw.githubusercontent.com/HikaruApps/WhiteLattice/f5d322782fbcbce76a27566d9c187bacdb8058eb/subscriptions/main-sub.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 153,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (6 gold nodes / 15 links)."
-  },
-  {
-    "id": "sakha1370-output-country-ua",
-    "name": "sakha1370 UA",
-    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/country/UA.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 154,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (6 gold nodes / 13 links)."
+    "priority": 92,
+    "notes": "Live verified (+6 unique / 12 total REALITY+TLS)"
   },
   {
     "id": "coldwater-10-sub47",
@@ -1391,44 +833,8 @@
     "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/60edae62767c93bfe9b879b813dcb93055ed51e6/Sub47.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 155,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (5 gold nodes / 277 links)."
-  },
-  {
-    "id": "surfboardv2ray-submerge-ir",
-    "name": "Surfboardv2ray IR",
-    "url": "https://raw.githubusercontent.com/Surfboardv2ray/Proxy-sorter/main/submerge/IR.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 156,
-    "notes": "Live-verified Port-443 VLESS REALITY + Vision feed (5 gold nodes / 167 links)."
-  },
-  {
-    "id": "au1rxx-output-protocol-vless-v2ray-base64-",
-    "name": "Au1rxx v2ray-base64-0006",
-    "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/protocol/vless/v2ray-base64-0006.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 157,
-    "notes": "Verified 81 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "0xradikal-fast-configs",
-    "name": "0xRadikal configs",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 158,
-    "notes": "Verified 77 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "twiddllo-split-by-security-reality",
-    "name": "Twiddllo reality",
-    "url": "https://raw.githubusercontent.com/Twiddllo/v2ray-healthcheck/main/split-by-security/reality.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 159,
-    "notes": "Verified 58 Gold-443 VLESS REALITY Vision nodes"
+    "priority": 93,
+    "notes": "Live verified (+30 unique / 63 total REALITY+TLS)"
   },
   {
     "id": "krisxu23-output-v2ray",
@@ -1436,53 +842,8 @@
     "url": "https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 160,
-    "notes": "Verified 30 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "cbusifabcap-z",
-    "name": "cbusifabcap Z",
-    "url": "https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/main/Z.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 161,
-    "notes": "Verified 19 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "0xradikal-top100",
-    "name": "0xRadikal top100",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 162,
-    "notes": "Verified 16 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "au1rxx-output-v2ray-base64",
-    "name": "Au1rxx v2ray-base64",
-    "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 163,
-    "notes": "Verified 14 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "twiddllo-server-results",
-    "name": "Twiddllo server-results",
-    "url": "https://raw.githubusercontent.com/Twiddllo/v2ray-healthcheck/main/server-results.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 164,
-    "notes": "Verified 8 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "krisxu23-output-residential",
-    "name": "krisxu23 residential",
-    "url": "https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 165,
-    "notes": "Verified 5 Gold-443 VLESS REALITY Vision nodes"
+    "priority": 94,
+    "notes": "Live verified (+9 unique / 158 total REALITY+TLS)"
   },
   {
     "id": "youfoundamin-v2raycollector-main-vless-ira",
@@ -1490,8 +851,8 @@
     "url": "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/vless_iran.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 166,
-    "notes": "Verified 370 Gold-443 VLESS REALITY Vision nodes"
+    "priority": 95,
+    "notes": "Live verified (+683 unique / 1495 total REALITY+TLS)"
   },
   {
     "id": "barabama-freenodes-refs-heads-main-nodes-n",
@@ -1499,17 +860,8 @@
     "url": "https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/nodev2ray.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 167,
-    "notes": "Verified 58 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "barabama-freenodes-refs-heads-main-nodes-c",
-    "name": "Barabama clashmeta",
-    "url": "https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/clashmeta.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 168,
-    "notes": "Verified 42 Gold-443 VLESS REALITY Vision nodes"
+    "priority": 96,
+    "notes": "Live verified (+12 unique / 365 total REALITY+TLS)"
   },
   {
     "id": "yasserdivar-pr0xy-main-shadowsocks2021-txt",
@@ -1517,26 +869,8 @@
     "url": "https://raw.githubusercontent.com/YasserDivaR/pr0xy/main/ShadowSocks2021.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 169,
-    "notes": "Verified 41 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "youfoundamin-v2raycollector-main-mixed-ira",
-    "name": "youfoundamin mixed_iran",
-    "url": "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/mixed_iran.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 170,
-    "notes": "Verified 34 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "aliilapro-v2rayng-config-main-sub-txt",
-    "name": "ALIILAPRO sub",
-    "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 171,
-    "notes": "Verified 27 Gold-443 VLESS REALITY Vision nodes"
+    "priority": 97,
+    "notes": "Live verified (+7 unique / 133 total REALITY+TLS)"
   },
   {
     "id": "10ium-free-config-refs-heads-main-highspee",
@@ -1544,16 +878,7 @@
     "url": "https://raw.githubusercontent.com/10ium/free-config/refs/heads/main/HighSpeed.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 172,
-    "notes": "Verified 26 Gold-443 VLESS REALITY Vision nodes"
-  },
-  {
-    "id": "ermaozi-get-subscribe-main-subscribe-v2ray",
-    "name": "ermaozi v2ray",
-    "url": "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 173,
-    "notes": "Verified 8 Gold-443 VLESS REALITY Vision nodes"
+    "priority": 98,
+    "notes": "Live verified (+69 unique / 159 total REALITY+TLS)"
   }
 ]
