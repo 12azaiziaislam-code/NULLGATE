@@ -17,8 +17,8 @@ import {
   verifyJwt,
 } from '../crypto';
 import {
-  attachHappFallbackParam,
-  getUserGistFallbackUrl,
+  buildOptimalHappSourceUrl,
+  syncAllEdgeMirrors,
   triggerBackgroundGistSync,
 } from '../gistMirror';
 import { getEncryptedHappUrl } from '../happ';
@@ -333,12 +333,15 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
       relayBase && (relayBase.startsWith('https://') || relayBase.startsWith('http://'))
         ? relayBase
         : origin;
+    await syncAllEdgeMirrors(c.env);
     const rawSubUrl = `${subBase}/api/sub/${subToken}`;
-    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, subToken);
-    const encryptedHappUrl = await getEncryptedHappUrl(
+    const { happSourceUrl, primaryMirrorUrl } = await buildOptimalHappSourceUrl(
       c.env,
-      attachHappFallbackParam(rawSubUrl, fallbackUrl)
+      rawSubUrl,
+      subToken,
+      tierTag
     );
+    const encryptedHappUrl = await getEncryptedHappUrl(c.env, happSourceUrl);
 
     return c.json(
       {
@@ -347,7 +350,7 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
         bound_code: loginCode,
         sub_token: subToken,
         expires_at: expiresAt,
-        raw_sub_url: rawSubUrl,
+        raw_sub_url: primaryMirrorUrl || rawSubUrl,
         encrypted_happ_url: encryptedHappUrl,
       },
       201
@@ -776,11 +779,16 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
         ? relayBase
         : origin;
     const rawSubUrl = `${subBase}/api/sub/${user.sub_token}`;
-    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, user.sub_token);
+    const { happSourceUrl, primaryMirrorUrl } = await buildOptimalHappSourceUrl(
+      c.env,
+      rawSubUrl,
+      user.sub_token,
+      user.tier_tag
+    );
 
     const [servers, encryptedHappUrl] = await Promise.all([
       selectServersForUser(c.env.DB, user),
-      getEncryptedHappUrl(c.env, attachHappFallbackParam(rawSubUrl, fallbackUrl)),
+      getEncryptedHappUrl(c.env, happSourceUrl),
     ]);
 
     return c.json({
@@ -789,7 +797,7 @@ export function createAdminRoutes(): Hono<{ Bindings: Env }> {
       happ_announce:
         (user.happ_announce || '').trim() ||
         'Unlimited devices supported. Speed decreases as more devices connect simultaneously.',
-      raw_sub_url: rawSubUrl,
+      raw_sub_url: primaryMirrorUrl || rawSubUrl,
       encrypted_happ_url: encryptedHappUrl,
       server_count: servers.length,
       servers: servers.map((s) => ({

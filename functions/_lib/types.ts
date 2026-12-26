@@ -6,6 +6,8 @@ export interface Env {
   GITHUB_TOKEN?: string;
   GITHUB_PAT?: string;
   GITHUB_REPO?: string;
+  SOURCECRAFT_TOKEN?: string;
+  SOURCECRAFT_REPO?: string;
 }
 
 export interface UserSessionPayload {

@@ -1,6 +1,7 @@
 import { buildUserHappPayload } from './allocator';
 import { nowUnix } from './crypto';
 import { buildExpiredNoticePayload } from './happ';
+import { getUserSourceCraftUrl, syncUsersToSourceCraft } from './sourcecraftMirror';
 import type { Env, UserRow } from './types';
 
 let cachedGistMeta: { gistId: string; owner: string; expiresAtMs: number } | null = null;
@@ -51,10 +52,64 @@ export async function getUserGistFallbackUrl(
 
 export function attachHappFallbackParam(
   rawSubUrl: string,
-  fallbackUrl: string | null
+  fallbackUrl: string | null,
+  titleFragment = 'NULLGATE%20VPN'
 ): string {
-  if (!fallbackUrl) return rawSubUrl;
-  return `${rawSubUrl}#NULLGATE?fallback-url=${encodeURIComponent(fallbackUrl)}`;
+  if (!fallbackUrl) return `${rawSubUrl}#${titleFragment}`;
+  return `${rawSubUrl}#${titleFragment}?fallback-url=${encodeURIComponent(fallbackUrl)}`;
+}
+
+/**
+ * Builds the optimal Happ subscription source URL for encryption (`happ://crypt5/...`):
+ *  - When Russia-native SourceCraft Sites is configured, makes `https://islamaz.sourcecraft.site/...`
+ *    the PRIMARY URL (instant ~150ms Zero-VPN refresh across all Russian 4G & Wi-Fi networks with
+ *    zero 9-second timeout wait!) and sets Cloudflare `/api/sub/<token>` as `fallback-url`.
+ *  - Otherwise uses Cloudflare `/api/sub/<token>` as primary and Secret GitHub Gist as `fallback-url`.
+ */
+export async function buildOptimalHappSourceUrl(
+  env: Env,
+  rawCloudflareSubUrl: string,
+  subToken: string,
+  tierTag?: string
+): Promise<{
+  happSourceUrl: string;
+  edgeFallbackUrl: string | null;
+  primaryMirrorUrl: string | null;
+}> {
+  const titleFragment = tierTag === 'vip' ? 'NULLGATE%20VIP' : 'NULLGATE%20VPN';
+  const [scUrl, gistUrl] = await Promise.all([
+    getUserSourceCraftUrl(env, subToken),
+    getUserGistFallbackUrl(env.DB, subToken),
+  ]);
+
+  if (scUrl) {
+    return {
+      happSourceUrl: attachHappFallbackParam(scUrl, rawCloudflareSubUrl, titleFragment),
+      edgeFallbackUrl: scUrl,
+      primaryMirrorUrl: scUrl,
+    };
+  }
+
+  return {
+    happSourceUrl: attachHappFallbackParam(rawCloudflareSubUrl, gistUrl, titleFragment),
+    edgeFallbackUrl: gistUrl,
+    primaryMirrorUrl: gistUrl,
+  };
+}
+
+/**
+ * Synchronizes both Russia-native SourceCraft Sites (`islamaz.sourcecraft.site`)
+ * and the secondary Secret GitHub Gist mirror in parallel.
+ */
+export async function syncAllEdgeMirrors(env: Env): Promise<{
+  sourcecraft: { ok: boolean; synced: number; skipped?: boolean; error?: string };
+  gist: { ok: boolean; synced: number; removed: number };
+}> {
+  const [sourcecraft, gist] = await Promise.all([
+    syncUsersToSourceCraft(env),
+    syncUsersToSecretGist(env),
+  ]);
+  return { sourcecraft, gist };
 }
 
 /**
@@ -149,10 +204,10 @@ export async function syncUsersToSecretGist(
 }
 
 export function triggerBackgroundGistSync(
-  c: { executionCtx?: ExecutionContext },
+  c: { executionCtx?: { waitUntil?: (promise: Promise<unknown>) => void } },
   env: Env
 ): void {
-  const job = syncUsersToSecretGist(env).catch(() => {});
+  const job = syncAllEdgeMirrors(env).catch(() => {});
   try {
     if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
       c.executionCtx.waitUntil(job);

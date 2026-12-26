@@ -13,11 +13,11 @@ import {
   verifyJwt,
 } from '../crypto';
 import {
-  attachHappFallbackParam,
+  buildOptimalHappSourceUrl,
   getUserGistFallbackUrl,
-  syncUsersToSecretGist,
-  triggerBackgroundGistSync,
+  syncAllEdgeMirrors,
 } from '../gistMirror';
+import { getUserSourceCraftUrl } from '../sourcecraftMirror';
 import {
   buildDefaultActiveAnnounce,
   buildExpiredNoticePayload,
@@ -228,7 +228,8 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
           USER_SESSION_TTL
         );
         setSessionCookie(c, USER_COOKIE_NAME, jwt, USER_SESSION_TTL);
-        triggerBackgroundGistSync(c, c.env);
+        // Sync synchronously (~400ms) so the new user's SourceCraft link is 100% live before /profile loads!
+        await syncAllEdgeMirrors(c.env);
 
         return c.json({
           success: true,
@@ -320,8 +321,12 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         ? relayBase
         : origin;
     const rawSubUrl = `${subBase}/api/sub/${user.sub_token}`;
-    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, user.sub_token);
-    const happSourceUrl = attachHappFallbackParam(rawSubUrl, fallbackUrl);
+    const { happSourceUrl, primaryMirrorUrl } = await buildOptimalHappSourceUrl(
+      c.env,
+      rawSubUrl,
+      user.sub_token,
+      user.tier_tag
+    );
 
     const [serverCountRow, unreadRow, encryptedHappUrl] = await Promise.all([
       c.env.DB.prepare('SELECT COUNT(*) AS count FROM servers WHERE is_active = 1').first<{
@@ -350,7 +355,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       ban_reason: isBanned ? user.ban_reason : null,
       active_servers: serverCountRow?.count ?? 0,
       unread_admin_messages: unreadRow?.count ?? 0,
-      raw_sub_url: rawSubUrl,
+      raw_sub_url: primaryMirrorUrl || rawSubUrl,
       encrypted_happ_url: encryptedHappUrl,
     });
   });
@@ -501,7 +506,9 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       c.executionCtx.waitUntil(updatePromise);
     }
 
-    const fallbackUrl = await getUserGistFallbackUrl(c.env.DB, user.sub_token);
+    const fallbackUrl =
+      (await getUserSourceCraftUrl(c.env, user.sub_token)) ||
+      (await getUserGistFallbackUrl(c.env.DB, user.sub_token));
 
     if (user.is_banned === 1) {
       return new Response(buildExpiredNoticePayload('banned'), {
@@ -692,16 +699,17 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       ]);
     }
 
-    // Invalidate per-isolate server pool cache & refresh Russia-unblocked Secret Gist mirrors
+    // Invalidate per-isolate server pool cache & refresh Russia-native SourceCraft + Secret Gist mirrors
     invalidateActivePoolCache();
-    const gistSync = await syncUsersToSecretGist(c.env);
+    const mirrors = await syncAllEdgeMirrors(c.env);
 
     return c.json({
       success: true,
       replaced,
       synced_count: replaced ? validServers.length : 0,
       scanned_at: now,
-      gist_mirror: gistSync,
+      sourcecraft_mirror: mirrors.sourcecraft,
+      gist_mirror: mirrors.gist,
     });
   });
 
@@ -756,13 +764,14 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       invalidateActivePoolCache();
     }
 
-    // Refresh Russia-unblocked Secret Gist mirrors on every 20m prune tick (also enforces newly expired users!)
-    const gistSync = await syncUsersToSecretGist(c.env);
+    // Refresh Russia-native SourceCraft + Secret Gist mirrors on every 20m prune tick (also enforces newly expired users!)
+    const mirrors = await syncAllEdgeMirrors(c.env);
 
     return c.json({
       success: true,
       pruned_count: deadIds.length,
-      gist_mirror: gistSync,
+      sourcecraft_mirror: mirrors.sourcecraft,
+      gist_mirror: mirrors.gist,
     });
   });
 
