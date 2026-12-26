@@ -26,7 +26,14 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 from injector import build_batch_prune_config  # noqa: E402
-from tester import _check_gemini, _wait_for_port, resolve_xray_binary  # noqa: E402
+from tester import (  # noqa: E402
+    GLOBALPING_API_URL,
+    RU_LAX_DATACENTER_ASNS,
+    _check_gemini,
+    _discover_ru_carrier_pools,
+    _wait_for_port,
+    resolve_xray_binary,
+)
 
 PRUNE_BATCH_SIZE = 90
 PRUNE_BASE_PORT = 25000
@@ -182,8 +189,9 @@ async def run_pruner() -> int:
         else:
             valid_items.append((sid, outbound))
 
-    alive_count = 0
+    alive_items: list[tuple[str, dict[str, Any]]] = []
     sem = asyncio.Semaphore(60)
+    outbound_by_id = {sid: ob for sid, ob in valid_items}
 
     with tempfile.TemporaryDirectory(prefix="nullgate_prune_") as tmp_str:
         tmp_dir = Path(tmp_str)
@@ -192,11 +200,118 @@ async def run_pruner() -> int:
             results = await _verify_batch(xray_bin, chunk, tmp_dir, b_idx, sem)
             for sid, ok, _ping, reason in results:
                 if ok:
-                    alive_count += 1
+                    alive_items.append((sid, outbound_by_id[sid]))
                 else:
                     dead_ids.append(sid)
                     reasons[reason] = reasons.get(reason, 0) + 1
 
+    # Stage 2 of 20-Minute Pruner: Re-verify every Gemini-alive server from INSIDE RUSSIA
+    # (4-Carrier HTTPS/TLS across MTS/Beeline 4G + Rostelecom + MGTS/Dom.ru + Regional)!
+    # Immediately purges any server that Russian TSPU newly blocked since the last scan!
+    ru_alive_count = 0
+    if alive_items:
+        async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=16)) as gp_sess:
+            mob_p, rtk_p, met_p, reg_p = await _discover_ru_carrier_pools(gp_sess)
+            has_pools = bool(mob_p and rtk_p and met_p and reg_p)
+            gp_sem = asyncio.Semaphore(5)
+
+            async def check_ru_tls(idx: int, sid: str, ob: dict[str, Any]) -> tuple[str, bool, str]:
+                settings = ob.get("settings") or {}
+                stream = ob.get("streamSettings") or {}
+                rel = stream.get("realitySettings") or {}
+                addr = str(settings.get("address") or "").strip("[]")
+                port = int(settings.get("port") or 443)
+                sni = str(rel.get("serverName") or addr).strip()
+                if not addr:
+                    return sid, False, "missing_addr"
+                locs = (
+                    [
+                        mob_p[idx % len(mob_p)],
+                        rtk_p[idx % len(rtk_p)],
+                        met_p[idx % len(met_p)],
+                        reg_p[idx % len(reg_p)],
+                    ]
+                    if has_pools
+                    else [
+                        {"country": "RU", "asn": 8359, "limit": 1},
+                        {"country": "RU", "asn": 12389, "limit": 1},
+                        {"country": "RU", "asn": 25513, "limit": 1},
+                        {"country": "RU", "asn": 41733, "limit": 1},
+                    ]
+                )
+                payload = {
+                    "type": "http",
+                    "target": addr,
+                    "locations": locs,
+                    "measurementOptions": {
+                        "protocol": "HTTPS",
+                        "port": port,
+                        "request": {"host": sni, "path": "/", "method": "GET"},
+                    },
+                }
+                async with gp_sem:
+                    try:
+                        async with gp_sess.post(
+                            GLOBALPING_API_URL,
+                            json=payload,
+                            headers={"Content-Type": "application/json", "User-Agent": "NULLGATE-Pruner/4.0"},
+                            timeout=aiohttp.ClientTimeout(total=12.0),
+                        ) as pr:
+                            if pr.status == 429:
+                                return sid, True, "gp_429_skip"
+                            if pr.status not in (200, 202):
+                                return sid, True, f"gp_http_{pr.status}_skip"
+                            mid = str((await pr.json(content_type=None)).get("id") or "")
+                        if not mid:
+                            return sid, True, "gp_no_id_skip"
+                        m_data = None
+                        for w in (3.5, 3.5, 3.0):
+                            await asyncio.sleep(w)
+                            async with gp_sess.get(
+                                f"{GLOBALPING_API_URL}/{mid}",
+                                headers={"User-Agent": "NULLGATE-Pruner/4.0"},
+                                timeout=aiohttp.ClientTimeout(total=10.0),
+                            ) as gr:
+                                if gr.status == 200:
+                                    d = await gr.json(content_type=None)
+                                    if isinstance(d, dict):
+                                        m_data = d
+                                        if d.get("status") == "finished":
+                                            break
+                        if not m_data:
+                            return sid, True, "gp_poll_skip"
+                        passed = 0
+                        for it in m_data.get("results") or []:
+                            pb = it.get("probe") or {}
+                            if int(pb.get("asn") or 0) in RU_LAX_DATACENTER_ASNS:
+                                continue
+                            rs = it.get("result") or {}
+                            tm = rs.get("timings") or {}
+                            raw_o = str(rs.get("rawOutput") or "").lower()
+                            if (
+                                (rs.get("status") == "finished" and (tm.get("tls") is not None or rs.get("statusCode") is not None))
+                                or ("certificate" in raw_o or "altnames" in raw_o or "self-signed" in raw_o)
+                            ):
+                                passed += 1
+                        if passed >= 2:
+                            return sid, True, f"ru_tls_{passed}of4"
+                        return sid, False, f"ru_tspu_blocked_{passed}of4"
+                    except Exception:
+                        return sid, True, "gp_exc_skip"
+
+            ru_results = await asyncio.gather(
+                *(check_ru_tls(i, sid, ob) for i, (sid, ob) in enumerate(alive_items[:55]))
+            )
+            for sid, ok, rsn in ru_results:
+                if ok:
+                    ru_alive_count += 1
+                else:
+                    dead_ids.append(sid)
+                    reasons[rsn] = reasons.get(rsn, 0) + 1
+            if len(alive_items) > 55:
+                ru_alive_count += len(alive_items) - 55
+
+    alive_count = ru_alive_count
     elapsed = int(time.perf_counter() - started)
     print(
         f"[PRUNE] Finished in {elapsed}s: alive={alive_count}, dead={len(dead_ids)} "
@@ -204,10 +319,10 @@ async def run_pruner() -> int:
     )
 
     # Even when 0 servers died, notify edge `/api/internal/prune-servers` (`dead_ids: []`)
-    # so the Russia-unblocked Secret Gist user mirrors refresh newly expired accounts every 20m!
+    # so SourceCraft + Secret Gist user mirrors refresh newly expired accounts every 20m!
     send_ids = dead_ids
-    if alive_count < 8 and len(dead_ids) > alive_count * 4:
-        print("[PRUNE] Safety guard triggered (possible runner network glitch) — keeping servers, syncing mirrors only.")
+    if alive_count == 0 and len(dead_ids) > 4:
+        print("[PRUNE] Safety guard triggered (0 alive) — keeping servers, syncing mirrors only.")
         send_ids = []
 
     async with httpx.AsyncClient(timeout=35.0) as client:

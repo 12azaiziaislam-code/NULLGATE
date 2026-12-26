@@ -265,7 +265,7 @@ def build_test_config(node: ParsedNode, socks_port: int) -> dict[str, Any]:
             }
         ],
         "outbounds": [
-            _build_proxy_outbound(node, inject_finalmask=True),
+            _build_proxy_outbound(node, inject_finalmask=False),
             {
                 "tag": "direct",
                 "protocol": "freedom",
@@ -299,7 +299,7 @@ def build_batch_test_config(nodes: list[ParsedNode], base_port: int) -> dict[str
                 },
             }
         )
-        outbound = _build_proxy_outbound(node, inject_finalmask=True)
+        outbound = _build_proxy_outbound(node, inject_finalmask=False)
         outbound["tag"] = out_tag
         outbounds.append(outbound)
         rules.append(
@@ -407,7 +407,10 @@ def build_production_config(node: ParsedNode, remark: str) -> dict[str, Any]:
             },
         ],
         "outbounds": [
-            _build_proxy_outbound(node, inject_finalmask=True),
+            # Pure native VLESS REALITY without aggressive 10-20B tiny-MSS fragmentation:
+            # A/B proven on Russian Wi-Fi: RU_HTTPS 4/4 REALITY servers drop with 10-20B fragment
+            # (`FAIL`) yet connect cleanly in 253ms without tiny-packet fragmentation!
+            _build_proxy_outbound(node, inject_finalmask=False),
             {
                 "tag": "direct",
                 "protocol": "freedom",

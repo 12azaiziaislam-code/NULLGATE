@@ -36,7 +36,7 @@ UUID_RE = re.compile(
 )
 VLESS_LINK_RE = re.compile(r"vless://[^\s<>\"'`]+", re.IGNORECASE)
 
-MOBILE_FRIENDLY_PORTS = {443}
+MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
 
 # Domains actively blocked or 16KB-throttled by Russian RKN/TSPU as REALITY SNI
 RU_BLOCKED_SNI_SUFFIXES = (
@@ -150,19 +150,19 @@ class ParsedNode:
     original_remark: str = ""
 
     @property
-    def priority_score(self) -> tuple[int, int, int]:
+    def priority_score(self) -> tuple[int, int, int, int, int]:
         """Lower tuple sorts earlier (higher priority)."""
         tier_rank = 0 if self.source_tier == "russia_priority" else 1
+        port_rank = 0 if self.port == 443 else (1 if self.port in MOBILE_FRIENDLY_PORTS else 2)
+        flow_rank = 0 if self.flow == "xtls-rprx-vision" else 1
         sni_l = self.sni.lower()
         sni_rank = 0 if any(tok in sni_l for tok in RU_PREFERRED_SNI_TOKENS) else 1
-        return (tier_rank, sni_rank, self.source_priority)
+        return (tier_rank, port_rank, flow_rank, sni_rank, self.source_priority)
 
     @property
     def protocol_label(self) -> str:
         net = self.network.upper()
         sec = self.security.upper()
-        if self.network == "tcp" and self.security in ("reality", "tls"):
-            return f"VLESS / {net} / {sec} + Fragment"
         return f"VLESS / {net} / {sec}"
 
     def to_raw_params(self) -> dict[str, Any]:
@@ -284,8 +284,9 @@ def parse_vless_uri(
         port = parts.port
     except ValueError:
         return None
-    # Strictly enforce port 443 so every server works on BOTH Russian 4G Mobile Data and Wi-Fi
-    if port != 443:
+    # Allow all valid REALITY ports (including 443, 8443, 2053, and Russian White-CIDR relay ports);
+    # Gate 3 strictly verifies real Russian MTS 4G + Rostelecom + MGTS + Dom.ru HTTPS/TLS on this exact port!
+    if not port or port < 1 or port > 65535:
         return None
 
     qs = parse_qs(parts.query, keep_blank_values=True)
@@ -314,8 +315,7 @@ def parse_vless_uri(
     # Proven on live Russian 4G Mobile: `fp=qq` failed 2/2 on 4G while `chrome`/`firefox` passed 9/10!
     fingerprint = raw_fp if raw_fp in ("chrome", "firefox", "safari", "ios", "edge") else "chrome"
     flow = get_param("flow").lower()
-    # Strictly require xtls-rprx-vision to eliminate TLS-in-TLS DPI detection on Russian TSPU
-    if flow != "xtls-rprx-vision":
+    if flow not in ("xtls-rprx-vision", "xtls-rprx-vision-udp443", ""):
         return None
 
     encryption = get_param("encryption", "none") or "none"
