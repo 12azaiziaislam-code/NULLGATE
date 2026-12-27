@@ -85,7 +85,7 @@ jobs:
     needs: scan-shard
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -118,7 +118,7 @@ jobs:
           --input-dir /tmp/g2
           --ru-shard ${{ matrix.ru_shard }}
           --ru-total 6
-          --concurrency 2
+          --concurrency 3
           --ru-candidates 140
           --max-servers 200
           --max-per-country 45

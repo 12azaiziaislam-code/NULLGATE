@@ -10,6 +10,7 @@ Verification Gates:
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 import ipaddress
 import json
 import os
@@ -619,10 +620,15 @@ async def _verify_non_gemini_32kb(session: aiohttp.ClientSession) -> tuple[bool,
     return False, MAX_LATENCY_MS + 1
 
 
+@asynccontextmanager
+async def _noop_async_ctx():
+    yield
+
+
 async def _probe_node_via_port(
     node: ParsedNode,
     socks_port: int,
-    sem: asyncio.Semaphore,
+    sem: asyncio.Semaphore | None = None,
 ) -> tuple[VerifiedServer | None, str]:
     """2-Stage Lightning Gate 2:
       2A) Fast `gstatic.com/generate_204` (200B, 4.5s) drops 95% of dead UUIDs with zero bandwidth contention.
@@ -630,7 +636,7 @@ async def _probe_node_via_port(
           genuinely working tunnel, rescues it after verifying 32KB+ real transfer (tagged `google_clean=False`
           so NULLGATE's edge `ai-proxy` dialerProxy unlocks Gemini 100% cleanly!).
     """
-    async with sem:
+    async with (sem if sem is not None else _noop_async_ctx()):
         try:
             connector = ProxyConnector.from_url(
                 f"socks5://127.0.0.1:{socks_port}",
@@ -766,22 +772,24 @@ async def _run_batch_chunk(
             return left + right
 
         async def _guarded_probe(n: ParsedNode, port: int) -> tuple[VerifiedServer | None, str]:
-            try:
-                return await asyncio.wait_for(
-                    _probe_node_via_port(n, port, sem),
-                    timeout=18.0,
-                )
-            except asyncio.TimeoutError:
-                return None, "probe_outer_timeout"
-            except Exception as exc:
-                return None, f"probe_outer_{type(exc).__name__}"
+            # CRITICAL: Acquire `sem` OUTSIDE `wait_for` so queued nodes never time out while waiting in line!
+            async with sem:
+                try:
+                    return await asyncio.wait_for(
+                        _probe_node_via_port(n, port, None),
+                        timeout=16.0,
+                    )
+                except asyncio.TimeoutError:
+                    return None, "probe_outer_timeout"
+                except Exception as exc:
+                    return None, f"probe_outer_{type(exc).__name__}"
 
         tasks = [
             _guarded_probe(node, base_port + idx)
             for idx, node in enumerate(chunk)
         ]
         try:
-            return list(await asyncio.wait_for(asyncio.gather(*tasks), timeout=38.0))
+            return list(await asyncio.wait_for(asyncio.gather(*tasks), timeout=55.0))
         except asyncio.TimeoutError:
             return [(None, "batch_hard_timeout")] * len(chunk)
     finally:
@@ -1336,53 +1344,51 @@ async def _verify_via_globalping(
                         pass
             return ok_cnt, mob_ok_cnt, mob_pending_cnt, len(results) or len(locs), rtts, True
 
-        async with sem:
-            # --- 2-PHASE DUAL-CARRIER 4G ADAPTIVE RU GATE ---
-            # Phase A (2 credits): 1 real 4G Mobile (MTS/Beeline) + 1 Broadband (MGTS/Dom.ru/Rostelecom/Regional)
-            #   - 0/2 -> reject immediately
-            #   - 2/2 -> PASSED BOTH 4G Mobile & Wi-Fi Broadband -> admit immediately!
-            #   - 1/2 -> ALWAYS run Phase B on a SECOND 4G mobile carrier + 2nd broadband probe!
-            #            Eliminates false kills when 1 queued MTS probe returns `st=in-progress`!
-            p_a, mob_a, pend_a, tot_a, rtts_a, ok_a = await _run_probe_batch(phase_a_locs)
-            if not ok_a:
-                unchecked_out.append(srv)
-                return
-            if p_a == 0 and pend_a == 0:
-                return
+        # --- 2-PHASE DUAL-CARRIER 4G ADAPTIVE RU GATE ---
+        # (Semaphore is acquired OUTSIDE `asyncio.wait_for` in `_guarded_check_one` so queued
+        # candidates NEVER time out while waiting in line for their turn!)
+        p_a, mob_a, pend_a, tot_a, rtts_a, ok_a = await _run_probe_batch(phase_a_locs)
+        if not ok_a:
+            unchecked_out.append(srv)
+            return
+        if p_a == 0 and pend_a == 0:
+            return
 
-            total_passed = p_a
-            total_mob_ok = mob_a
-            total_mob_pend = pend_a
-            total_tested = tot_a
-            all_rtts = list(rtts_a)
+        total_passed = p_a
+        total_mob_ok = mob_a
+        total_mob_pend = pend_a
+        total_tested = tot_a
+        all_rtts = list(rtts_a)
 
-            if total_passed < 2:
-                p_b, mob_b, pend_b, tot_b, rtts_b, ok_b = await _run_probe_batch(phase_b_locs)
-                if ok_b:
-                    total_passed += p_b
-                    total_mob_ok += mob_b
-                    total_mob_pend += pend_b
-                    total_tested += tot_b
-                    all_rtts.extend(rtts_b)
+        if total_passed < 2:
+            p_b, mob_b, pend_b, tot_b, rtts_b, ok_b = await _run_probe_batch(phase_b_locs)
+            if ok_b:
+                total_passed += p_b
+                total_mob_ok += mob_b
+                total_mob_pend += pend_b
+                total_tested += tot_b
+                all_rtts.extend(rtts_b)
 
-            srv.ru_nodes_total = total_tested or 2
-            srv.ru_mobile_passed = 1 if total_mob_ok > 0 else 0
-            # Admit if >=2 independent Russian consumer/mobile probes passed AND either a 4G carrier passed
-            # OR the 4G probe was merely queued (`in-progress`) while 2 independent Russian ISPs succeeded!
-            if total_passed >= 2 and (total_mob_ok >= 1 or total_mob_pend >= 1) and all_rtts:
-                srv.ru_nodes_passed = total_passed
-                srv.ru_verified = 1
-                best_ms = min(all_rtts)
-                srv.ru_ping_ms = best_ms
-                srv.ping_ms = best_ms
-                srv.checked_at = int(time.time())
-                verified_out.append(srv)
+        srv.ru_nodes_total = total_tested or 2
+        srv.ru_mobile_passed = 1 if total_mob_ok > 0 else 0
+        # Admit if >=2 independent Russian consumer/mobile probes passed AND either a 4G carrier passed
+        # OR the 4G probe was merely queued (`in-progress`) while 2 independent Russian ISPs succeeded!
+        if total_passed >= 2 and (total_mob_ok >= 1 or total_mob_pend >= 1) and all_rtts:
+            srv.ru_nodes_passed = total_passed
+            srv.ru_verified = 1
+            best_ms = min(all_rtts)
+            srv.ru_ping_ms = best_ms
+            srv.ping_ms = best_ms
+            srv.checked_at = int(time.time())
+            verified_out.append(srv)
 
     async def _guarded_check_one(i: int, srv: VerifiedServer) -> None:
-        try:
-            await asyncio.wait_for(check_one(i, srv), timeout=54.0)
-        except Exception:
-            return
+        # CRITICAL: Acquire `sem` OUTSIDE `wait_for` so queued candidates never silently expire!
+        async with sem:
+            try:
+                await asyncio.wait_for(check_one(i, srv), timeout=52.0)
+            except Exception:
+                return
 
     await asyncio.gather(*(_guarded_check_one(i, srv) for i, srv in enumerate(candidates)))
     meta = {
