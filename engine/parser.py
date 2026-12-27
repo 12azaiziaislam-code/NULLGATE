@@ -632,6 +632,9 @@ def parse_vmess_uri(
     )
 
 
+TG_BEFORE_RE = re.compile(r'href="/s/[^"?]+\?before=(\d+)"')
+
+
 async def _fetch_source(
     session: aiohttp.ClientSession,
     source: dict[str, Any],
@@ -647,6 +650,29 @@ async def _fetch_source(
             if resp.status != 200:
                 return source, None, f"HTTP {resp.status}"
             body = await resp.text(errors="ignore")
+            # For live Telegram public channels (`https://t.me/s/<channel>`), walk 2 pages back
+            # (`?before=<msg_id>`) so we harvest ~50-60 fresh messages instead of just 15!
+            if url.startswith("https://t.me/s/") and "tgme_widget_message" in body:
+                pages = [body]
+                cur = body
+                for _ in range(2):
+                    m = TG_BEFORE_RE.search(cur)
+                    if not m:
+                        break
+                    try:
+                        async with session.get(
+                            f"{url}?before={m.group(1)}",
+                            timeout=aiohttp.ClientTimeout(total=10.0),
+                            headers={"User-Agent": USER_AGENT},
+                        ) as r2:
+                            if r2.status != 200:
+                                break
+                            nxt = await r2.text(errors="ignore")
+                            pages.append(nxt)
+                            cur = nxt
+                    except Exception:
+                        break
+                body = "\n".join(pages)
             return source, body, None
     except Exception as exc:
         return source, None, str(exc)
@@ -663,7 +689,7 @@ async def harvest_sources(
     seen_host_sni: set[str] = set()
     total_raw_links = 0
 
-    connector = aiohttp.TCPConnector(limit=75, ssl=False)
+    connector = aiohttp.TCPConnector(limit=85, ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         tasks = [_fetch_source(session, src) for src in sources]
         results = await asyncio.gather(*tasks)

@@ -476,7 +476,7 @@ async def tcp_prefilter(
     candidates: list[ParsedNode],
     *,
     concurrency: int = 240,
-    timeout_s: float = 1.8,
+    timeout_s: float = 2.5,
     max_alive: int = 4500,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
     """Pre-resolve all domain addresses to raw public IPv4 & drop dead IPs via async TCP check.

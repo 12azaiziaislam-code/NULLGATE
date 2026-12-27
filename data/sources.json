@@ -360,12 +360,939 @@
     "notes": "Live verified (+185 unique / 217 total REALITY+TLS)"
   },
   {
+    "id": "tg-v2ray-youtube",
+    "name": "TG @v2ray_youtube",
+    "url": "https://t.me/s/v2ray_youtube",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 41,
+    "notes": "Multi-platform t.me PURE REALITY (+54 unique | ru_sni=10)"
+  },
+  {
+    "id": "tg-outline-vpn",
+    "name": "TG @Outline_Vpn",
+    "url": "https://t.me/s/Outline_Vpn",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 42,
+    "notes": "Multi-platform t.me PURE REALITY (+47 unique | ru_sni=15)"
+  },
+  {
+    "id": "tg-v2ray-configs-pools",
+    "name": "TG @v2ray_configs_pools",
+    "url": "https://t.me/s/v2ray_configs_pools",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 43,
+    "notes": "Multi-platform t.me PURE REALITY (+24 unique | ru_sni=8)"
+  },
+  {
+    "id": "tg-prrofile-purple",
+    "name": "TG @prrofile_purple",
+    "url": "https://t.me/s/prrofile_purple",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 44,
+    "notes": "Multi-platform t.me PURE REALITY (+10 unique | ru_sni=14)"
+  },
+  {
+    "id": "tg-vpn-tehran",
+    "name": "TG @vpn_tehran",
+    "url": "https://t.me/s/vpn_tehran",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 45,
+    "notes": "Multi-platform t.me PURE REALITY (+9 unique | ru_sni=2)"
+  },
+  {
+    "id": "gitlab-avencores-26-txt",
+    "name": "gitlab avencores/26.txt",
+    "url": "https://gitlab.com/avencores/goida-vpn-configs/-/raw/main/githubmirror/26.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 46,
+    "notes": "Multi-platform gitlab.com PURE REALITY (+1270 unique | ru_sni=3138)"
+  },
+  {
+    "id": "breead1337-ws-cache-9e41-v-txt",
+    "name": "breead1337 ws-cache-9e41/v.txt",
+    "url": "https://breead1337.github.io/ws-cache-9e41/v.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 47,
+    "notes": "Multi-platform breead1337.github.io PURE REALITY (+1140 unique | ru_sni=387)"
+  },
+  {
+    "id": "gitverse-api-alley-config-1-d0212d-t",
+    "name": "gitverse api/Alley_Config_1_d0212d.t",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/Alley_Config_1_d0212d.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 48,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+857 unique | ru_sni=490)"
+  },
+  {
+    "id": "gitverse-api-whitelist-beta-txt",
+    "name": "gitverse api/whitelist(beta).txt",
+    "url": "https://gitverse.ru/api/repos/cid-uskoritel/cid-white/raw/branch/master/whitelist(beta).txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 49,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+720 unique | ru_sni=385)"
+  },
+  {
+    "id": "gitverse-api-bywarm-wl-db4c3f-txt",
+    "name": "gitverse api/ByWarm_WL_db4c3f.txt",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/ByWarm_WL_db4c3f.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 50,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+477 unique | ru_sni=1150)"
+  },
+  {
+    "id": "gitverse-api-mishalan-txt",
+    "name": "gitverse api/MishaLan.txt",
+    "url": "https://gitverse.ru/api/repos/MishaLan/MishaLan/raw/branch/master/MishaLan.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 51,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+432 unique | ru_sni=316)"
+  },
+  {
+    "id": "gitverse-api-white-cidr-ru-all-61102",
+    "name": "gitverse api/WHITE_CIDR_RU_All_61102",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/WHITE_CIDR_RU_All_611028.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 52,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+334 unique | ru_sni=171)"
+  },
+  {
+    "id": "gitverse-api-subros-tunnel-wl-8186d5",
+    "name": "gitverse api/Subros_Tunnel_WL_8186d5",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/Subros_Tunnel_WL_8186d5.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 53,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+272 unique | ru_sni=88)"
+  },
+  {
+    "id": "gitverse-api-etoneya-cdn-1-67cece-tx",
+    "name": "gitverse api/EtoNeYa_CDN_1_67cece.tx",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/EtoNeYa_CDN_1_67cece.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 54,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+271 unique | ru_sni=140)"
+  },
+  {
+    "id": "gist-pidarasuebisov-afk-pkn-cocnyl",
+    "name": "gist pidarasuebisov-afk/PKN cocnyL",
+    "url": "https://gist.githubusercontent.com/pidarasuebisov-afk/e220b44264242d1a97c0908aba091edd/raw/PKN%20cocnyL",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 55,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+256 unique | ru_sni=106)"
+  },
+  {
+    "id": "gitverse-api-kvruvpn-txt",
+    "name": "gitverse api/KvRuVPN.txt",
+    "url": "https://gitverse.ru/api/repos/ru-wbl/wl/raw/branch/master/KvRuVPN%2FKvRuVPN.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 56,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+229 unique | ru_sni=71)"
+  },
+  {
+    "id": "gitverse-api-goida-config-26-9d0474",
+    "name": "gitverse api/Goida_Config_26_9d0474.",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/Goida_Config_26_9d0474.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 57,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+201 unique | ru_sni=691)"
+  },
+  {
+    "id": "gitverse-api-kort-vless-clean-fa7d47",
+    "name": "gitverse api/Kort_VLESS_Clean_fa7d47",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/Kort_VLESS_Clean_fa7d47.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 58,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+190 unique | ru_sni=237)"
+  },
+  {
+    "id": "gitverse-api-zieng2-vless-lite-txt",
+    "name": "gitverse api/Zieng2_vless_lite.txt",
+    "url": "https://gitverse.ru/api/repos/ru-wbl/wl/raw/branch/master/Zieng2/Zieng2_vless_lite.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 59,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+140 unique | ru_sni=120)"
+  },
+  {
+    "id": "gitverse-api-aetrisvpn-txt",
+    "name": "gitverse api/AetrisVPN.txt",
+    "url": "https://gitverse.ru/api/repos/flaafix/AetrisVPN/raw/branch/master/AetrisVPN.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 60,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+111 unique | ru_sni=139)"
+  },
+  {
+    "id": "gitverse-api-configs-txt",
+    "name": "gitverse api/configs.txt",
+    "url": "https://gitverse.ru/api/repos/flaafix/AetrisVPN_Black_list/raw/branch/master/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 61,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+88 unique | ru_sni=2)"
+  },
+  {
+    "id": "gitverse-api-bypass-config-7-d33b54",
+    "name": "gitverse api/Bypass_Config_7_d33b54.",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/Bypass_Config_7_d33b54.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 62,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+80 unique | ru_sni=51)"
+  },
+  {
+    "id": "gitverse-api-vify-vless-7f9765-txt",
+    "name": "gitverse api/Vify_VLESS_7f9765.txt",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/Vify_VLESS_7f9765.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 63,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+57 unique | ru_sni=77)"
+  },
+  {
+    "id": "gitverse-api-wlrus-black-list-4617cb",
+    "name": "gitverse api/WLRUS_Black_List_4617cb",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/WLRUS_Black_List_4617cb.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 64,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+52 unique | ru_sni=26)"
+  },
+  {
+    "id": "gist-nikitavalentinov90-id6592823693",
+    "name": "gist nikitavalentinov90/ID6592823693",
+    "url": "https://gist.githubusercontent.com/nikitavalentinov90021-ai/a4de8e24121096a7714be35465849a0c/raw/995e0ee28983e89e3dab94d9e80834514bd212c1/ID6592823693.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 65,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+51 unique | ru_sni=29)"
+  },
+  {
+    "id": "rostunnel-mega-txt-mega-txt",
+    "name": "rostunnel mega.txt/mega.txt",
+    "url": "https://rostunnel.vercel.app/mega.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 66,
+    "notes": "Multi-platform rostunnel.vercel.app PURE REALITY (+50 unique | ru_sni=521)"
+  },
+  {
+    "id": "s3c3-wlr-merged-txt",
+    "name": "s3c3 wlr/merged.txt",
+    "url": "https://s3c3.001.gpucloud.ru/wlr/merged.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 67,
+    "notes": "Multi-platform s3c3.001.gpucloud.ru PURE REALITY (+40 unique | ru_sni=522)"
+  },
+  {
+    "id": "gitverse-api-whitelist",
+    "name": "gitverse api/whitelist",
+    "url": "https://gitverse.ru/api/repos/nloverx/EtoNeYa_Subs/raw/branch/master/whitelist",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 68,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+39 unique | ru_sni=53)"
+  },
+  {
+    "id": "gitverse-api-all-txt",
+    "name": "gitverse api/ALL.txt",
+    "url": "https://gitverse.ru/api/repos/LinSpisokObhod/LSO/raw/branch/master/sub/ALL.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 69,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+38 unique | ru_sni=46)"
+  },
+  {
+    "id": "gist-syavar-gistfile1-txt",
+    "name": "gist Syavar/gistfile1.txt",
+    "url": "https://gist.githubusercontent.com/Syavar/3e76222fc05fde9abcb35c2f24572021/raw/e2f7ef901ae4ba5bab7bef20adef41bead7ba626/gistfile1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 70,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+36 unique | ru_sni=58)"
+  },
+  {
+    "id": "hub-kfwl-whitelist",
+    "name": "hub kfwl/whitelist",
+    "url": "https://hub.mos.ru/kfwl/etoneya/-/raw/main/whitelist",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 71,
+    "notes": "Multi-platform hub.mos.ru PURE REALITY (+35 unique | ru_sni=64)"
+  },
+  {
+    "id": "gitverse-api-white-cidr-ru-checked-9",
+    "name": "gitverse api/WHITE_CIDR_RU_Checked_9",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/WHITE_CIDR_RU_Checked_982a29.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 72,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+33 unique | ru_sni=23)"
+  },
+  {
+    "id": "gitverse-api-outlinevpn-txt",
+    "name": "gitverse api/OutlineVPN.txt",
+    "url": "https://gitverse.ru/api/repos/ru-wbl/wl/raw/branch/master/OutlineVPN%2FOutlineVPN.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 73,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+29 unique | ru_sni=19)"
+  },
+  {
+    "id": "crunch-crunch-sub-mzg4n2nhzmi5nmjknj",
+    "name": "crunch-crunch sub/Mzg4N2NhZmI5NmJkNj",
+    "url": "https://crunch-crunch.com/sub/Mzg4N2NhZmI5NmJkNjhiNiwxNzc1NzI4NDAzTU-Sb3U_Ip",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 74,
+    "notes": "Multi-platform crunch-crunch.com PURE REALITY (+29 unique | ru_sni=5)"
+  },
+  {
+    "id": "crunch-crunch-sub-mgvkzjy3mgu0othmy2",
+    "name": "crunch-crunch sub/MGVkZjY3MGU0OThmY2",
+    "url": "https://crunch-crunch.com/sub/MGVkZjY3MGU0OThmY2IwYSwxNzc1NzUyNzQ1WBY_pe5BMH",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 75,
+    "notes": "Multi-platform crunch-crunch.com PURE REALITY (+29 unique | ru_sni=5)"
+  },
+  {
+    "id": "crunch-crunch-sub-zjfhndniowi0ngnmmj",
+    "name": "crunch-crunch sub/ZjFhNDNiOWI0NGNmMj",
+    "url": "https://crunch-crunch.com/sub/ZjFhNDNiOWI0NGNmMjgyYiwxNzc3MDY1MTAzuJASY5eb4A",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 76,
+    "notes": "Multi-platform crunch-crunch.com PURE REALITY (+29 unique | ru_sni=5)"
+  },
+  {
+    "id": "crunch-crunch-sub-yjbhzjy0nzu4nze4nz",
+    "name": "crunch-crunch sub/YjBhZjY0NzU4NzE4Nz",
+    "url": "https://crunch-crunch.com/sub/YjBhZjY0NzU4NzE4NzQwYywxNzc2MzI5OTIw_kcXNouo9T",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 77,
+    "notes": "Multi-platform crunch-crunch.com PURE REALITY (+29 unique | ru_sni=5)"
+  },
+  {
+    "id": "crunch-crunch-sub-nta5mte2ota2ncwxnz",
+    "name": "crunch-crunch sub/NTA5MTE2OTA2NCwxNz",
+    "url": "https://crunch-crunch.com/sub/NTA5MTE2OTA2NCwxNzcxNTU4MDQ0Vx9lg4Sq0J",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 78,
+    "notes": "Multi-platform crunch-crunch.com PURE REALITY (+29 unique | ru_sni=5)"
+  },
+  {
+    "id": "gist-sevushyamamoto-sta-mysub-txt",
+    "name": "gist sevushyamamoto-sta/mysub.txt",
+    "url": "https://gist.githubusercontent.com/sevushyamamoto-stack/9341be7a058e132154d407d082a60fb1/raw/mysub.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 79,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+28 unique | ru_sni=38)"
+  },
+  {
+    "id": "gitverse-api-white-sni-ru-all-dd9b8c",
+    "name": "gitverse api/WHITE_SNI_RU_All_dd9b8c",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/WHITE_SNI_RU_All_dd9b8c.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 80,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+28 unique | ru_sni=37)"
+  },
+  {
+    "id": "crunch-crunch-sub-ndewnwqymge1zwe2od",
+    "name": "crunch-crunch sub/NDEwNWQyMGE1ZWE2OD",
+    "url": "https://crunch-crunch.com/sub/NDEwNWQyMGE1ZWE2ODIyMSwxNzc1ODk0NzY3IzKbz7QQlu#",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 81,
+    "notes": "Multi-platform crunch-crunch.com PURE REALITY (+26 unique | ru_sni=5)"
+  },
+  {
+    "id": "gist-vspboost-vspsub-txt",
+    "name": "gist VSPBOOST/VSPSUB.txt",
+    "url": "https://gist.githubusercontent.com/VSPBOOST/5c563f323bccf0813a7cb80f4f028514/raw/VSPSUB.txt?nocache=1",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 82,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+24 unique | ru_sni=24)"
+  },
+  {
+    "id": "gitverse-api-nowmeow-whitelist-4a718",
+    "name": "gitverse api/NowMeow_Whitelist_4a718",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/NowMeow_Whitelist_4a7181.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 83,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+23 unique | ru_sni=18)"
+  },
+  {
+    "id": "gist-pythoneer-dev-q-mobile-txt",
+    "name": "gist pythoneer-dev-q/mobile.txt",
+    "url": "https://gist.githubusercontent.com/pythoneer-dev-q/49c33dd8d4e279611e30a8c6fd938230/raw/mobile.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 84,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+21 unique | ru_sni=22)"
+  },
+  {
+    "id": "gitverse-api-black-vless-rus-11add6",
+    "name": "gitverse api/BLACK_VLESS_RUS_11add6.",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/BLACK_VLESS_RUS_11add6.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 85,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+21 unique | ru_sni=1)"
+  },
+  {
+    "id": "gitverse-api-yitong-v2ray-11218f-txt",
+    "name": "gitverse api/Yitong_V2Ray_11218f.txt",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/Yitong_V2Ray_11218f.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 86,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+19 unique | ru_sni=38)"
+  },
+  {
+    "id": "gitverse-api-white-cidr-ru-all-234b3",
+    "name": "gitverse api/WHITE_CIDR_RU_All_234b3",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/nekobox/WHITE_CIDR_RU_All_234b34.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 87,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+18 unique | ru_sni=50)"
+  },
+  {
+    "id": "gist-vxstream-sub-txt",
+    "name": "gist vxstream/sub.txt",
+    "url": "https://gist.githubusercontent.com/vxstream/d4653efc82e25f0f907f9409607eb8bf/raw/2ea2f75a1ec7c9fe81f3c68d52e1f6d9df637742/sub.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 88,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+16 unique | ru_sni=10)"
+  },
+  {
+    "id": "gitverse-api-vless-reality-white-3ea",
+    "name": "gitverse api/VLESS_Reality_White_3ea",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/VLESS_Reality_White_3eac2d.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 89,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+13 unique | ru_sni=17)"
+  },
+  {
+    "id": "gist-nikitavalentinov90-lte846455282",
+    "name": "gist nikitavalentinov90/LTE846455282",
+    "url": "https://gist.githubusercontent.com/nikitavalentinov90021-ai/b5f135a9547a559f8042cfc7c7cde32d/raw/3d454f959d5f4a2c37c47a5d4d9bd4c798506cea/LTE8464552823",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 90,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+12 unique | ru_sni=5)"
+  },
+  {
+    "id": "gitverse-api-goida-config-3-f64e4d-t",
+    "name": "gitverse api/Goida_Config_3_f64e4d.t",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt/raw/branch/master/VPNMIRRORS/v2ray/Goida_Config_3_f64e4d.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 91,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+12 unique | ru_sni=0)"
+  },
+  {
+    "id": "gist-nikitavalentinov90-lte-txt",
+    "name": "gist nikitavalentinov90/LTE.txt",
+    "url": "https://gist.githubusercontent.com/nikitavalentinov90021-ai/41901f30db6c78a6a4d0da27429f4fab/raw/6efae398be2ad0ab70ba257bab20a82053c36383/LTE.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 92,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+11 unique | ru_sni=4)"
+  },
+  {
+    "id": "gitverse-api-sub-txt",
+    "name": "gitverse api/sub.txt",
+    "url": "https://gitverse.ru/api/repos/Pizduk/PizdukVPN/raw/branch/master/sub.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 93,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+11 unique | ru_sni=2)"
+  },
+  {
+    "id": "klwp-reproxy-bypass-bypass",
+    "name": "klwp-reproxy bypass/bypass",
+    "url": "https://klwp-reproxy.vercel.app/bypass",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 94,
+    "notes": "Multi-platform klwp-reproxy.vercel.app PURE REALITY (+9 unique | ru_sni=92)"
+  },
+  {
+    "id": "gist-senatorpersian-subscription-txt",
+    "name": "gist senatorpersian/subscription.txt",
+    "url": "https://gist.githubusercontent.com/senatorpersian/ddb0dc4ceed582630c24ef56197d297a/raw/7767ced7587c4f8d203de08b186606eb880f3814/subscription.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 95,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+9 unique | ru_sni=8)"
+  },
+  {
+    "id": "gist-happkeyshub-happkeyshub-20sub",
+    "name": "gist HappKeysHub/HappKeysHub%20Sub",
+    "url": "https://gist.githubusercontent.com/HappKeysHub/3b059e1bf233b26d8b0ee21e606c96c3/raw/b60225220bf45b1a73e796cb8a3f9c9a5a2577c3/HappKeysHub%2520Sub",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 96,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+9 unique | ru_sni=6)"
+  },
+  {
+    "id": "base44-api-bdfc555ae-subscription-t",
+    "name": "base44 api/bdfc555ae_subscription.t",
+    "url": "https://base44.app/api/apps/6a142ae2965f19733954fc09/files/mp/public/6a142ae2965f19733954fc09/bdfc555ae_subscription.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 97,
+    "notes": "Multi-platform base44.app PURE REALITY (+8 unique | ru_sni=9)"
+  },
+  {
+    "id": "gist-cvedcvpn-cvedcvpn",
+    "name": "gist cvedcvpn/CVEDCVPN",
+    "url": "https://gist.githubusercontent.com/cvedcvpn/e7221e7f54944f2611c3c0460f3afd30/raw/90bbd746ef545e49ef7e408969c031ae211fdc03/CVEDCVPN",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 98,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+7 unique | ru_sni=9)"
+  },
+  {
+    "id": "gitverse-api-wlsubpiz-txt",
+    "name": "gitverse api/WlSubPiz.txt",
+    "url": "https://gitverse.ru/api/repos/Pizduk/PizdukVPN/raw/branch/master/WlSubPiz.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 99,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+6 unique | ru_sni=14)"
+  },
+  {
+    "id": "gitverse-api-etoneya-wl-txt",
+    "name": "gitverse api/EtoNeYa_wl.txt",
+    "url": "https://gitverse.ru/api/repos/ru-wbl/wl/raw/branch/master/EtoNeYa/EtoNeYa_wl.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 100,
+    "notes": "Multi-platform gitverse.ru PURE REALITY (+5 unique | ru_sni=11)"
+  },
+  {
+    "id": "raw-sanuyyq-update-txt",
+    "name": "raw Sanuyyq/update.txt",
+    "url": "https://raw.githubusercontent.com/Sanuyyq/sub-storage1/refs/heads/main/update.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 101,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+3289 unique | ru_sni=3810)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-33-txt",
+    "name": "raw sevcator/m1n1-5ub-33.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-33.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 102,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+1219 unique | ru_sni=399)"
+  },
+  {
+    "id": "raw-coldwater-10-vless-iran-txt",
+    "name": "raw coldwater-10/vless_iran.txt",
+    "url": "https://raw.githubusercontent.com/coldwater-10/V2rayCollector/main/vless_iran.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 103,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+1039 unique | ru_sni=8)"
+  },
+  {
+    "id": "raw-ssavnayt-configs-mng-part1-txt",
+    "name": "raw ssavnayt/configs_mng_part1.txt",
+    "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/MahsaLeaks/01.07.2026/configs_mng_part1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 104,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+997 unique | ru_sni=21)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-36-txt",
+    "name": "raw sevcator/m1n1-5ub-36.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-36.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 105,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+790 unique | ru_sni=341)"
+  },
+  {
+    "id": "raw-penhandev-allconfigs-txt",
+    "name": "raw penhandev/allConfigs.txt",
+    "url": "https://raw.githubusercontent.com/penhandev/AutoAiVPN/refs/heads/main/allConfigs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 106,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+685 unique | ru_sni=55)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-44-txt",
+    "name": "raw sevcator/m1n1-5ub-44.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-44.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 107,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+590 unique | ru_sni=266)"
+  },
+  {
+    "id": "raw-rasool083-sub-txt",
+    "name": "raw rasool083/sub.txt",
+    "url": "https://raw.githubusercontent.com/rasool083/v2ray-sub/refs/heads/main/sub.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 108,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+536 unique | ru_sni=140)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-8-txt",
+    "name": "raw sevcator/m1n1-5ub-8.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-8.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 109,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+431 unique | ru_sni=329)"
+  },
+  {
+    "id": "raw-val41k-obhod-wl",
+    "name": "raw VAL41K/obhod_WL",
+    "url": "https://raw.githubusercontent.com/VAL41K/bypass-rkn-blocks/refs/heads/main/configs/obhod_WL",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 110,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+388 unique | ru_sni=3536)"
+  },
+  {
+    "id": "raw-10ium-vless-txt",
+    "name": "raw 10ium/Vless.txt",
+    "url": "https://raw.githubusercontent.com/10ium/ScrapeAndCategorize/main/output_configs/Vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 111,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+377 unique | ru_sni=62)"
+  },
+  {
+    "id": "raw-ssavnayt-configs-auto-txt",
+    "name": "raw ssavnayt/Configs-AUTO.txt",
+    "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/refs/heads/main/Configs-AUTO.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 112,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+365 unique | ru_sni=171)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-5-txt",
+    "name": "raw sevcator/m1n1-5ub-5.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-5.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 113,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+326 unique | ru_sni=346)"
+  },
+  {
+    "id": "raw-sanuyyq-bs-txt",
+    "name": "raw Sanuyyq/bs.txt",
+    "url": "https://raw.githubusercontent.com/Sanuyyq/sub-storage1/refs/heads/main/bs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 114,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+320 unique | ru_sni=680)"
+  },
+  {
+    "id": "raw-argh94-vless-txt",
+    "name": "raw Argh94/Vless.txt",
+    "url": "https://raw.githubusercontent.com/Argh94/V2RayAutoConfig/refs/heads/main/configs/Vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 115,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+280 unique | ru_sni=403)"
+  },
+  {
+    "id": "raw-fansiphone-list-txt",
+    "name": "raw fansiphone/list.txt",
+    "url": "https://raw.githubusercontent.com/fansiphone/pachong-tom/refs/heads/master/list.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 116,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+253 unique | ru_sni=102)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-7-txt",
+    "name": "raw sevcator/m1n1-5ub-7.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-7.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 117,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+237 unique | ru_sni=329)"
+  },
+  {
+    "id": "raw-shabane-vless-txt",
+    "name": "raw shabane/vless.txt",
+    "url": "https://raw.githubusercontent.com/shabane/kamaji/master/hub/vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 118,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+183 unique | ru_sni=135)"
+  },
+  {
+    "id": "raw-rzhy1-sub-merge-base64-txt",
+    "name": "raw rzhy1/sub_merge_base64.txt",
+    "url": "https://raw.githubusercontent.com/rzhy1/11/master/sub/sub_merge_base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 119,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+154 unique | ru_sni=414)"
+  },
+  {
+    "id": "raw-yitong2333-v2ray-txt",
+    "name": "raw yitong2333/v2ray.txt",
+    "url": "https://raw.githubusercontent.com/yitong2333/proxy-minging/refs/heads/main/v2ray.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 120,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+141 unique | ru_sni=86)"
+  },
+  {
+    "id": "raw-ovi-vpn-full-txt",
+    "name": "raw OVI-vpn/full.txt",
+    "url": "https://raw.githubusercontent.com/OVI-vpn/bs/refs/heads/main/full.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 121,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+100 unique | ru_sni=27)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-14-txt",
+    "name": "raw sevcator/m1n1-5ub-14.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-14.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 122,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+99 unique | ru_sni=138)"
+  },
+  {
+    "id": "raw-sevcator-m1n1-5ub-9-txt",
+    "name": "raw sevcator/m1n1-5ub-9.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-9.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 123,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+97 unique | ru_sni=168)"
+  },
+  {
+    "id": "raw-hidashimora-vpn-txt",
+    "name": "raw Hidashimora/vpn.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/vpn.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 124,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+84 unique | ru_sni=317)"
+  },
+  {
+    "id": "raw-gazeta404-subscribe-txt",
+    "name": "raw gazeta404/subscribe.txt",
+    "url": "https://raw.githubusercontent.com/gazeta404/rain_vpn_sub/main/subscribe.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 125,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+67 unique | ru_sni=11)"
+  },
+  {
+    "id": "raw-mosifree-reality",
+    "name": "raw Mosifree/Reality",
+    "url": "https://raw.githubusercontent.com/Mosifree/-FREE2CONFIG/refs/heads/main/Reality",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 126,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+65 unique | ru_sni=31)"
+  },
+  {
+    "id": "raw-imsketch1337-blwlservers-txt",
+    "name": "raw ImSketch1337/BLWLservers.txt",
+    "url": "https://raw.githubusercontent.com/ImSketch1337/vless-/refs/heads/main/BLWLservers.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 127,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+57 unique | ru_sni=4)"
+  },
+  {
+    "id": "raw-ninjastrikers-vless-txt",
+    "name": "raw ninjastrikers/vless.txt",
+    "url": "https://raw.githubusercontent.com/ninjastrikers/v2ray-configs/main/splitted/vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 128,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+56 unique | ru_sni=50)"
+  },
+  {
+    "id": "raw-abobirec-white-cidr-ru-all-txt",
+    "name": "raw Abobirec/WHITE-CIDR-RU-all.txt",
+    "url": "https://raw.githubusercontent.com/Abobirec/bezdelnicha-vpn0chek/refs/heads/main/WHITE-CIDR-RU-all.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 129,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+52 unique | ru_sni=17)"
+  },
+  {
+    "id": "raw-aloxinbay-moon-vpn-whitelist2",
+    "name": "raw AloxinBay/MOON_VPN_WHITELIST2",
+    "url": "https://raw.githubusercontent.com/AloxinBay/moon_vpn/refs/heads/main/MOON_VPN_WHITELIST2",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 130,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+41 unique | ru_sni=25)"
+  },
+  {
+    "id": "raw-ryzgames31-wcfg",
+    "name": "raw RYZgames31/wcfg",
+    "url": "https://raw.githubusercontent.com/RYZgames31/UWB/refs/heads/main/wcfg",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 131,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+38 unique | ru_sni=42)"
+  },
+  {
+    "id": "raw-aloxinbay-moon-vpn-whitelist",
+    "name": "raw AloxinBay/MOON_VPN_WHITELIST",
+    "url": "https://raw.githubusercontent.com/AloxinBay/moon_vpn/refs/heads/main/MOON_VPN_WHITELIST",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 132,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+36 unique | ru_sni=1)"
+  },
+  {
+    "id": "raw-hidashimora-12-2-txt",
+    "name": "raw Hidashimora/12.2.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/12.2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 133,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+35 unique | ru_sni=194)"
+  },
+  {
+    "id": "raw-nikita29a-1-txt",
+    "name": "raw nikita29a/1.txt",
+    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 134,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+35 unique | ru_sni=60)"
+  },
+  {
+    "id": "raw-hidashimora-10-2-txt",
+    "name": "raw Hidashimora/10.2.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/10.2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 135,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+34 unique | ru_sni=5)"
+  },
+  {
+    "id": "raw-davudsedft-pc-txt",
+    "name": "raw davudsedft/pc.txt",
+    "url": "https://raw.githubusercontent.com/davudsedft/purvpn/main/links/pc.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 136,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+33 unique | ru_sni=9)"
+  },
+  {
+    "id": "raw-pog7x-10-txt",
+    "name": "raw pog7x/10.txt",
+    "url": "https://raw.githubusercontent.com/pog7x/vpn-configs/master/githubmirror/10.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 137,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+30 unique | ru_sni=118)"
+  },
+  {
+    "id": "raw-10ium-mixed-iran-txt",
+    "name": "raw 10ium/mixed_iran.txt",
+    "url": "https://raw.githubusercontent.com/10ium/V2rayCollectorLite/main/mixed_iran.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 138,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+27 unique | ru_sni=31)"
+  },
+  {
+    "id": "raw-ndsphonemy-default-txt",
+    "name": "raw ndsphonemy/default.txt",
+    "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/main/default.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 139,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+26 unique | ru_sni=15)"
+  },
+  {
+    "id": "raw-amindzlvess-boop-vpn-txt",
+    "name": "raw amindzlvess-boop/vpn.txt",
+    "url": "https://raw.githubusercontent.com/amindzlvess-boop/SlashVPN/refs/heads/main/vpn.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 140,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+25 unique | ru_sni=15)"
+  },
+  {
+    "id": "raw-hidashimora-15-2-txt",
+    "name": "raw Hidashimora/15.2.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/15.2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 141,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+25 unique | ru_sni=7)"
+  },
+  {
+    "id": "raw-mihuil121-euro-universal-txt",
+    "name": "raw Mihuil121/euro_universal.txt",
+    "url": "https://raw.githubusercontent.com/Mihuil121/vpn-checker-backend-fox/main/checked/My_Euro/euro_universal.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 142,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+22 unique | ru_sni=65)"
+  },
+  {
+    "id": "raw-hidashimora-2-2-txt",
+    "name": "raw Hidashimora/2.2.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/2.2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 143,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+21 unique | ru_sni=26)"
+  },
+  {
     "id": "kort0881-subs-vless-044",
     "name": "kort0881 vless 044",
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/b21150c2dfc9d81ce8fd3f78ad95ff33cec79633/subs/vless_044.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 41,
+    "priority": 144,
     "notes": "Live verified (+354 unique / 503 total REALITY+TLS)"
   },
   {
@@ -374,7 +1301,7 @@
     "url": "https://raw.githubusercontent.com/zxcDeadinsulte/scalavpn-configs/main/sub/free_sub",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 42,
+    "priority": 145,
     "notes": "Live verified (+91 unique / 97 total REALITY+TLS)"
   },
   {
@@ -383,7 +1310,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/33.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 43,
+    "priority": 146,
     "notes": "Live verified (+114 unique / 139 total REALITY+TLS)"
   },
   {
@@ -392,7 +1319,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/28.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 44,
+    "priority": 147,
     "notes": "Live verified (+154 unique / 225 total REALITY+TLS)"
   },
   {
@@ -401,7 +1328,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 45,
+    "priority": 148,
     "notes": "Live verified (+141 unique / 191 total REALITY+TLS)"
   },
   {
@@ -410,7 +1337,7 @@
     "url": "https://t.me/s/FreeCFGHub",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 46,
+    "priority": 149,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=96)"
   },
   {
@@ -419,7 +1346,7 @@
     "url": "https://t.me/s/h110vpn",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 47,
+    "priority": 150,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=48)"
   },
   {
@@ -428,7 +1355,7 @@
     "url": "https://t.me/s/svobodyinternety05",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 48,
+    "priority": 151,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=21)"
   },
   {
@@ -437,7 +1364,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/20.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 49,
+    "priority": 152,
     "notes": "Live verified (+29 unique / 51 total REALITY+TLS)"
   },
   {
@@ -446,7 +1373,7 @@
     "url": "https://raw.githubusercontent.com/kemfie/whitelistrussua/73c8ba3dc1e3386e10be5b36f0e052c8c17b2cd2/RussiaCIDR.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 50,
+    "priority": 153,
     "notes": "Live verified (+19 unique / 30 total REALITY+TLS)"
   },
   {
@@ -455,7 +1382,7 @@
     "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/main/my.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 51,
+    "priority": 154,
     "notes": "2026 Pure REALITY (+4085 unique | ru_sni=2766)"
   },
   {
@@ -464,7 +1391,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1029921613.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 52,
+    "priority": 155,
     "notes": "2026 Pure REALITY (+2124 unique | ru_sni=2350)"
   },
   {
@@ -473,7 +1400,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part26",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 53,
+    "priority": 156,
     "notes": "2026 Pure REALITY (+1944 unique | ru_sni=1813)"
   },
   {
@@ -482,7 +1409,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-29.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 54,
+    "priority": 157,
     "notes": "2026 Pure REALITY (+1381 unique | ru_sni=614)"
   },
   {
@@ -491,7 +1418,7 @@
     "url": "https://raw.githubusercontent.com/vomw/sakha1370-OpenRay/main/output/all_valid_proxies.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 55,
+    "priority": 158,
     "notes": "2026 Pure REALITY (+1111 unique | ru_sni=351)"
   },
   {
@@ -500,7 +1427,7 @@
     "url": "https://raw.githubusercontent.com/ANT1VEN0M/Bunker-Auto-Engine/main/engine/titanvpn_nodes_02.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 56,
+    "priority": 159,
     "notes": "2026 Pure REALITY (+995 unique | ru_sni=1110)"
   },
   {
@@ -509,7 +1436,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part27",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 57,
+    "priority": 160,
     "notes": "2026 Pure REALITY (+857 unique | ru_sni=837)"
   },
   {
@@ -518,7 +1445,7 @@
     "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/main/all-white-lists-servers.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 58,
+    "priority": 161,
     "notes": "2026 Pure REALITY (+825 unique | ru_sni=849)"
   },
   {
@@ -527,7 +1454,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part29",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 59,
+    "priority": 162,
     "notes": "2026 Pure REALITY (+803 unique | ru_sni=786)"
   },
   {
@@ -536,7 +1463,7 @@
     "url": "https://raw.githubusercontent.com/ANT1VEN0M/Bunker-Auto-Engine/main/engine/titanvpn_nodes_01.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 60,
+    "priority": 163,
     "notes": "2026 Pure REALITY (+766 unique | ru_sni=355)"
   },
   {
@@ -545,7 +1472,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-28.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 61,
+    "priority": 164,
     "notes": "2026 Pure REALITY (+671 unique | ru_sni=348)"
   },
   {
@@ -554,7 +1481,7 @@
     "url": "https://raw.githubusercontent.com/seitcomaev359-sudo/Net09/Boza09/Get.txt/%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B0%D1%8F%20%D0%BF%D0%BE%D0%B4%D0%BF%D0%B8%D1%81%D0%BA%D0%B0",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 62,
+    "priority": 165,
     "notes": "2026 Pure REALITY (+572 unique | ru_sni=255)"
   },
   {
@@ -563,7 +1490,7 @@
     "url": "https://raw.githubusercontent.com/Airuop/archive/master/update/2602/260219_122406.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 63,
+    "priority": 166,
     "notes": "2026 Pure REALITY (+544 unique | ru_sni=200)"
   },
   {
@@ -572,7 +1499,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/local/main/test1/blacklist.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 64,
+    "priority": 167,
     "notes": "2026 Pure REALITY (+525 unique | ru_sni=552)"
   },
   {
@@ -581,7 +1508,7 @@
     "url": "https://raw.githubusercontent.com/AmazingCoderA/PypsCFG/main/output/WhiteFiltredHy2VlessTrojan.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 65,
+    "priority": 168,
     "notes": "2026 Pure REALITY (+477 unique | ru_sni=1859)"
   },
   {
@@ -590,7 +1517,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-100.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 66,
+    "priority": 169,
     "notes": "2026 Pure REALITY (+473 unique | ru_sni=303)"
   },
   {
@@ -599,7 +1526,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part30",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 67,
+    "priority": 170,
     "notes": "2026 Pure REALITY (+419 unique | ru_sni=460)"
   },
   {
@@ -608,7 +1535,7 @@
     "url": "https://raw.githubusercontent.com/xxx3-lab/ahiteosubchichip/main/ru_white_all_part1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 68,
+    "priority": 171,
     "notes": "2026 Pure REALITY (+407 unique | ru_sni=289)"
   },
   {
@@ -617,7 +1544,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/Configs-AUTO.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 69,
+    "priority": 172,
     "notes": "2026 Pure REALITY (+404 unique | ru_sni=177)"
   },
   {
@@ -626,7 +1553,7 @@
     "url": "https://raw.githubusercontent.com/vomw/AvenCores-goida-vpn-configs/main/githubmirror/26.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 70,
+    "priority": 173,
     "notes": "2026 Pure REALITY (+363 unique | ru_sni=691)"
   },
   {
@@ -635,7 +1562,7 @@
     "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/main/White-lists-sub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 71,
+    "priority": 174,
     "notes": "2026 Pure REALITY (+355 unique | ru_sni=345)"
   },
   {
@@ -644,7 +1571,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/MahsaLeaks/03.10.26/configs_mng.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 72,
+    "priority": 175,
     "notes": "2026 Pure REALITY (+343 unique | ru_sni=7)"
   },
   {
@@ -653,7 +1580,7 @@
     "url": "https://raw.githubusercontent.com/ANT1VEN0M/Bunker-Auto-Engine/main/configs/generic/whitelist.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 73,
+    "priority": 176,
     "notes": "2026 Pure REALITY (+292 unique | ru_sni=182)"
   },
   {
@@ -662,7 +1589,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/test3.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 74,
+    "priority": 177,
     "notes": "2026 Pure REALITY (+291 unique | ru_sni=282)"
   },
   {
@@ -671,7 +1598,7 @@
     "url": "https://raw.githubusercontent.com/xxx3-lab/ahiteo-vpn/main/ru_white_all_part1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 75,
+    "priority": 178,
     "notes": "2026 Pure REALITY (+285 unique | ru_sni=165)"
   },
   {
@@ -680,7 +1607,7 @@
     "url": "https://raw.githubusercontent.com/liketolivefree/test/main/3.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 76,
+    "priority": 179,
     "notes": "2026 Pure REALITY (+269 unique | ru_sni=29)"
   },
   {
@@ -689,7 +1616,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/1",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 77,
+    "priority": 180,
     "notes": "2026 Pure REALITY (+247 unique | ru_sni=277)"
   },
   {
@@ -698,7 +1625,7 @@
     "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/main/sub6.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 78,
+    "priority": 181,
     "notes": "2026 Pure REALITY (+246 unique | ru_sni=17)"
   },
   {
@@ -707,7 +1634,7 @@
     "url": "https://raw.githubusercontent.com/ANT1VEN0M/Bunker-Auto-Engine/main/configs/generic/blacklist.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 79,
+    "priority": 182,
     "notes": "2026 Pure REALITY (+231 unique | ru_sni=44)"
   },
   {
@@ -716,7 +1643,7 @@
     "url": "https://raw.githubusercontent.com/GOESVPN427/GOESVPN22/main/GOESVPN",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 80,
+    "priority": 183,
     "notes": "2026 Pure REALITY (+220 unique | ru_sni=149)"
   },
   {
@@ -725,7 +1652,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/Configs-AUTO-ALT.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 81,
+    "priority": 184,
     "notes": "2026 Pure REALITY (+212 unique | ru_sni=86)"
   },
   {
@@ -734,7 +1661,7 @@
     "url": "https://raw.githubusercontent.com/liketolivefree/test/main/2.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 82,
+    "priority": 185,
     "notes": "2026 Pure REALITY (+207 unique | ru_sni=52)"
   },
   {
@@ -743,7 +1670,7 @@
     "url": "https://raw.githubusercontent.com/pog7x/vpn-configs/master/githubmirror/12.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 83,
+    "priority": 186,
     "notes": "2026 Pure REALITY (+200 unique | ru_sni=73)"
   },
   {
@@ -752,7 +1679,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/local/main/test1/vetted.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 84,
+    "priority": 187,
     "notes": "2026 Pure REALITY (+197 unique | ru_sni=158)"
   },
   {
@@ -761,7 +1688,7 @@
     "url": "https://raw.githubusercontent.com/AkitaFI/CIDR-internet/main/profiles/anix_vless_alive.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 85,
+    "priority": 188,
     "notes": "2026 Pure REALITY (+195 unique | ru_sni=134)"
   },
   {
@@ -770,7 +1697,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-25.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 86,
+    "priority": 189,
     "notes": "2026 Pure REALITY (+171 unique | ru_sni=148)"
   },
   {
@@ -779,7 +1706,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/Configs-AUTO-ALT2.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 87,
+    "priority": 190,
     "notes": "2026 Pure REALITY (+164 unique | ru_sni=89)"
   },
   {
@@ -788,7 +1715,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/Configs-AUTO-ALT3.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 88,
+    "priority": 191,
     "notes": "2026 Pure REALITY (+160 unique | ru_sni=88)"
   },
   {
@@ -797,7 +1724,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-101.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 89,
+    "priority": 192,
     "notes": "2026 Pure REALITY (+159 unique | ru_sni=396)"
   },
   {
@@ -806,7 +1733,7 @@
     "url": "https://raw.githubusercontent.com/xxx3-lab/ahiteosubchichip/main/ru_white_all_BLACK.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 90,
+    "priority": 193,
     "notes": "2026 Pure REALITY (+157 unique | ru_sni=103)"
   },
   {
@@ -815,7 +1742,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part1",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 91,
+    "priority": 194,
     "notes": "2026 Pure REALITY (+153 unique | ru_sni=168)"
   },
   {
@@ -824,7 +1751,7 @@
     "url": "https://raw.githubusercontent.com/ANT1VEN0M/Bunker-Auto-Engine/main/engine/titanvpn_nodes_03a.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 92,
+    "priority": 195,
     "notes": "2026 Pure REALITY (+146 unique | ru_sni=600)"
   },
   {
@@ -833,7 +1760,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/Configs-all-country.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 93,
+    "priority": 196,
     "notes": "2026 Pure REALITY (+145 unique | ru_sni=54)"
   },
   {
@@ -842,7 +1769,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/test.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 94,
+    "priority": 197,
     "notes": "2026 Pure REALITY (+143 unique | ru_sni=115)"
   },
   {
@@ -851,7 +1778,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-27.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 95,
+    "priority": 198,
     "notes": "2026 Pure REALITY (+133 unique | ru_sni=183)"
   },
   {
@@ -860,7 +1787,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part8",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 96,
+    "priority": 199,
     "notes": "2026 Pure REALITY (+132 unique | ru_sni=151)"
   },
   {
@@ -869,7 +1796,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261106T063804Z-1793947084-42175659660-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 97,
+    "priority": 200,
     "notes": "2026 Pure REALITY (+126 unique | ru_sni=23)"
   },
   {
@@ -878,7 +1805,7 @@
     "url": "https://raw.githubusercontent.com/AntonKrendel/ruleset/main/sub/wl_eu",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 98,
+    "priority": 201,
     "notes": "2026 Pure REALITY (+125 unique | ru_sni=162)"
   },
   {
@@ -887,7 +1814,7 @@
     "url": "https://raw.githubusercontent.com/xxx3-lab/ahiteo-vpn/main/my_euro_all_part5.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 99,
+    "priority": 202,
     "notes": "2026 Pure REALITY (+125 unique | ru_sni=31)"
   },
   {
@@ -896,7 +1823,7 @@
     "url": "https://raw.githubusercontent.com/vomw/AvenCores-goida-vpn-configs/main/githubmirror/24.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 100,
+    "priority": 203,
     "notes": "2026 Pure REALITY (+123 unique | ru_sni=63)"
   },
   {
@@ -905,7 +1832,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part6",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 101,
+    "priority": 204,
     "notes": "2026 Pure REALITY (+121 unique | ru_sni=165)"
   },
   {
@@ -914,7 +1841,7 @@
     "url": "https://raw.githubusercontent.com/seitcomaev359-sudo/Net09/Boza09/Get.txt/%D0%A2%D0%B5%D1%81%D1%82%2001",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 102,
+    "priority": 205,
     "notes": "2026 Pure REALITY (+120 unique | ru_sni=94)"
   },
   {
@@ -923,7 +1850,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-26.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 103,
+    "priority": 206,
     "notes": "2026 Pure REALITY (+117 unique | ru_sni=194)"
   },
   {
@@ -932,7 +1859,7 @@
     "url": "https://raw.githubusercontent.com/adop1344-bot/LetoVPN_free/main/checked3.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 104,
+    "priority": 207,
     "notes": "2026 Pure REALITY (+114 unique | ru_sni=117)"
   },
   {
@@ -941,7 +1868,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part2",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 105,
+    "priority": 208,
     "notes": "2026 Pure REALITY (+107 unique | ru_sni=144)"
   },
   {
@@ -950,7 +1877,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/1.15.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 106,
+    "priority": 209,
     "notes": "2026 Pure REALITY (+104 unique | ru_sni=112)"
   },
   {
@@ -959,7 +1886,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261105T064025Z-1793860825-41981966499-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 107,
+    "priority": 210,
     "notes": "2026 Pure REALITY (+103 unique | ru_sni=24)"
   },
   {
@@ -968,7 +1895,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part9",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 108,
+    "priority": 211,
     "notes": "2026 Pure REALITY (+102 unique | ru_sni=156)"
   },
   {
@@ -977,7 +1904,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part4",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 109,
+    "priority": 212,
     "notes": "2026 Pure REALITY (+100 unique | ru_sni=148)"
   },
   {
@@ -986,7 +1913,7 @@
     "url": "https://raw.githubusercontent.com/xxx3-lab/ahiteosubchichip/main/Ru-tip.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 110,
+    "priority": 213,
     "notes": "2026 Pure REALITY (+100 unique | ru_sni=39)"
   },
   {
@@ -995,7 +1922,7 @@
     "url": "https://raw.githubusercontent.com/seitcomaev359-sudo/Net09/Boza09/Get.txt/VLESS2",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 111,
+    "priority": 214,
     "notes": "2026 Pure REALITY (+98 unique | ru_sni=274)"
   },
   {
@@ -1004,7 +1931,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part3",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 112,
+    "priority": 215,
     "notes": "2026 Pure REALITY (+98 unique | ru_sni=152)"
   },
   {
@@ -1013,7 +1940,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/mob/main/issue_body.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 113,
+    "priority": 216,
     "notes": "2026 Pure REALITY (+92 unique | ru_sni=77)"
   },
   {
@@ -1022,7 +1949,7 @@
     "url": "https://raw.githubusercontent.com/liketolivefree/test/main/1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 114,
+    "priority": 217,
     "notes": "2026 Pure REALITY (+92 unique | ru_sni=20)"
   },
   {
@@ -1031,7 +1958,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261101T131645Z-1793539005-41310470089-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 115,
+    "priority": 218,
     "notes": "2026 Pure REALITY (+92 unique | ru_sni=9)"
   },
   {
@@ -1040,7 +1967,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part5",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 116,
+    "priority": 219,
     "notes": "2026 Pure REALITY (+91 unique | ru_sni=139)"
   },
   {
@@ -1049,7 +1976,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/mob/main/kr/mob/wifi.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 117,
+    "priority": 220,
     "notes": "2026 Pure REALITY (+88 unique | ru_sni=45)"
   },
   {
@@ -1058,7 +1985,7 @@
     "url": "https://raw.githubusercontent.com/OceaniaVPN/StekloVPN/main/configs/decoded_222840723_mwgwrgbh.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 118,
+    "priority": 221,
     "notes": "2026 Pure REALITY (+88 unique | ru_sni=13)"
   },
   {
@@ -1067,7 +1994,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part7",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 119,
+    "priority": 222,
     "notes": "2026 Pure REALITY (+87 unique | ru_sni=136)"
   },
   {
@@ -1076,7 +2003,7 @@
     "url": "https://raw.githubusercontent.com/Abobirec/bezdelnicha-vpn0chek/main/WHITE-SNI-RU-all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 120,
+    "priority": 223,
     "notes": "2026 Pure REALITY (+85 unique | ru_sni=26)"
   },
   {
@@ -1085,7 +2012,7 @@
     "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/main/BEST-sub3-white-lists.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 121,
+    "priority": 224,
     "notes": "2026 Pure REALITY (+81 unique | ru_sni=202)"
   },
   {
@@ -1094,7 +2021,7 @@
     "url": "https://raw.githubusercontent.com/vomw/AvenCores-goida-vpn-configs/main/githubmirror/12.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 122,
+    "priority": 225,
     "notes": "2026 Pure REALITY (+81 unique | ru_sni=29)"
   },
   {
@@ -1103,7 +2030,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/1.3.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 123,
+    "priority": 226,
     "notes": "2026 Pure REALITY (+80 unique | ru_sni=86)"
   },
   {
@@ -1112,7 +2039,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261103T064330Z-1793688210-41591676009-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 124,
+    "priority": 227,
     "notes": "2026 Pure REALITY (+77 unique | ru_sni=26)"
   },
   {
@@ -1121,7 +2048,7 @@
     "url": "https://raw.githubusercontent.com/adop1344-bot/LetoVPN_free/main/checked2.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 125,
+    "priority": 228,
     "notes": "2026 Pure REALITY (+74 unique | ru_sni=99)"
   },
   {
@@ -1130,7 +2057,7 @@
     "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/main/wl-0-2.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 126,
+    "priority": 229,
     "notes": "2026 Pure REALITY (+73 unique | ru_sni=2742)"
   },
   {
@@ -1139,7 +2066,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1010525197.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 127,
+    "priority": 230,
     "notes": "2026 Pure REALITY (+73 unique | ru_sni=58)"
   },
   {
@@ -1148,7 +2075,7 @@
     "url": "https://raw.githubusercontent.com/kingowow/Kingo-vpn/main/server/KingoVpn.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 128,
+    "priority": 231,
     "notes": "2026 Pure REALITY (+73 unique | ru_sni=32)"
   },
   {
@@ -1157,7 +2084,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261104T061251Z-1793772771-41784020217-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 129,
+    "priority": 232,
     "notes": "2026 Pure REALITY (+72 unique | ru_sni=31)"
   },
   {
@@ -1166,7 +2093,7 @@
     "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/main/all-white-sub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 130,
+    "priority": 233,
     "notes": "2026 Pure REALITY (+67 unique | ru_sni=803)"
   },
   {
@@ -1175,7 +2102,7 @@
     "url": "https://raw.githubusercontent.com/nloveuser/etoneya/main/test_part11",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 131,
+    "priority": 234,
     "notes": "2026 Pure REALITY (+65 unique | ru_sni=118)"
   },
   {
@@ -1184,7 +2111,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/bypass%20%E2%84%964.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 132,
+    "priority": 235,
     "notes": "2026 Pure REALITY (+63 unique | ru_sni=48)"
   },
   {
@@ -1193,7 +2120,7 @@
     "url": "https://raw.githubusercontent.com/immaghzbad/AsemanVPN/main/subfree.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 133,
+    "priority": 236,
     "notes": "2026 Pure REALITY (+63 unique | ru_sni=13)"
   },
   {
@@ -1202,7 +2129,7 @@
     "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/main/ru-arch.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 134,
+    "priority": 237,
     "notes": "2026 Pure REALITY (+62 unique | ru_sni=1)"
   },
   {
@@ -1211,7 +2138,7 @@
     "url": "https://raw.githubusercontent.com/y9felix/s/main/b",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 135,
+    "priority": 238,
     "notes": "2026 Pure REALITY (+61 unique | ru_sni=6)"
   },
   {
@@ -1220,7 +2147,7 @@
     "url": "https://raw.githubusercontent.com/adop1344-bot/LetoVPN_free/main/checked4.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 136,
+    "priority": 239,
     "notes": "2026 Pure REALITY (+59 unique | ru_sni=100)"
   },
   {
@@ -1229,7 +2156,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/local/main/issue_body.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 137,
+    "priority": 240,
     "notes": "2026 Pure REALITY (+58 unique | ru_sni=67)"
   },
   {
@@ -1238,7 +2165,7 @@
     "url": "https://raw.githubusercontent.com/Alex0510/onskr/main/sunlian.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 138,
+    "priority": 241,
     "notes": "2026 Pure REALITY (+58 unique | ru_sni=32)"
   },
   {
@@ -1247,7 +2174,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/test2.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 139,
+    "priority": 242,
     "notes": "2026 Pure REALITY (+57 unique | ru_sni=134)"
   },
   {
@@ -1256,7 +2183,7 @@
     "url": "https://raw.githubusercontent.com/AkitaFI/CIDR-internet/main/config_sub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 140,
+    "priority": 243,
     "notes": "2026 Pure REALITY (+57 unique | ru_sni=52)"
   },
   {
@@ -1265,7 +2192,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261101T185416Z-1793559256-41338969311-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 141,
+    "priority": 244,
     "notes": "2026 Pure REALITY (+57 unique | ru_sni=9)"
   },
   {
@@ -1274,7 +2201,7 @@
     "url": "https://raw.githubusercontent.com/AkitaFI/config/main/sub/09f44294_vless_fast.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 142,
+    "priority": 245,
     "notes": "2026 Pure REALITY (+57 unique | ru_sni=6)"
   },
   {
@@ -1283,7 +2210,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/test1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 143,
+    "priority": 246,
     "notes": "2026 Pure REALITY (+54 unique | ru_sni=149)"
   },
   {
@@ -1292,7 +2219,7 @@
     "url": "https://raw.githubusercontent.com/adop1344-bot/LetoVPN_free/main/checked1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 144,
+    "priority": 247,
     "notes": "2026 Pure REALITY (+54 unique | ru_sni=76)"
   },
   {
@@ -1301,7 +2228,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1107848389.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 145,
+    "priority": 248,
     "notes": "2026 Pure REALITY (+53 unique | ru_sni=26)"
   },
   {
@@ -1310,7 +2237,7 @@
     "url": "https://raw.githubusercontent.com/adop1344-bot/LetoVPN_free/main/checked5.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 146,
+    "priority": 249,
     "notes": "2026 Pure REALITY (+52 unique | ru_sni=99)"
   },
   {
@@ -1319,7 +2246,7 @@
     "url": "https://raw.githubusercontent.com/seitcomaev359-sudo/Net09/Boza09/Get.txt/txt22",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 147,
+    "priority": 250,
     "notes": "2026 Pure REALITY (+51 unique | ru_sni=57)"
   },
   {
@@ -1328,7 +2255,7 @@
     "url": "https://raw.githubusercontent.com/y9felix/s/main/a",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 148,
+    "priority": 251,
     "notes": "2026 Pure REALITY (+48 unique | ru_sni=96)"
   },
   {
@@ -1337,7 +2264,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261104T233831Z-1793835511-41935252431-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 149,
+    "priority": 252,
     "notes": "2026 Pure REALITY (+47 unique | ru_sni=27)"
   },
   {
@@ -1346,7 +2273,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/mini/m1n1-5ub-17.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 150,
+    "priority": 253,
     "notes": "2026 Pure REALITY (+46 unique | ru_sni=419)"
   },
   {
@@ -1355,7 +2282,7 @@
     "url": "https://raw.githubusercontent.com/55prosek-lgtm/vpn_config_for_russia/main/whitelist.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 151,
+    "priority": 254,
     "notes": "2026 Pure REALITY (+43 unique | ru_sni=35)"
   },
   {
@@ -1364,7 +2291,7 @@
     "url": "https://raw.githubusercontent.com/adop1344-bot/LetoVPN_free/main/checked6.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 152,
+    "priority": 255,
     "notes": "2026 Pure REALITY (+42 unique | ru_sni=107)"
   },
   {
@@ -1373,7 +2300,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/Whitelist.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 153,
+    "priority": 256,
     "notes": "2026 Pure REALITY (+41 unique | ru_sni=82)"
   },
   {
@@ -1382,7 +2309,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/mob/main/test1/issue_body.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 154,
+    "priority": 257,
     "notes": "2026 Pure REALITY (+41 unique | ru_sni=50)"
   },
   {
@@ -1391,7 +2318,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261103T231841Z-1793747921-41738096801-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 155,
+    "priority": 258,
     "notes": "2026 Pure REALITY (+41 unique | ru_sni=25)"
   },
   {
@@ -1400,7 +2327,7 @@
     "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part15.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 156,
+    "priority": 259,
     "notes": "2026 Pure REALITY (+41 unique | ru_sni=2)"
   },
   {
@@ -1409,7 +2336,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/mob/main/unpin_body.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 157,
+    "priority": 260,
     "notes": "2026 Pure REALITY (+39 unique | ru_sni=39)"
   },
   {
@@ -1418,7 +2345,7 @@
     "url": "https://raw.githubusercontent.com/pog7x/vpn-configs/master/githubmirror/36.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 158,
+    "priority": 261,
     "notes": "2026 Pure REALITY (+39 unique | ru_sni=14)"
   },
   {
@@ -1427,7 +2354,7 @@
     "url": "https://raw.githubusercontent.com/Abobirec/bezdelnicha-vpn0chek/main/firmfox-vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 159,
+    "priority": 262,
     "notes": "2026 Pure REALITY (+38 unique | ru_sni=41)"
   },
   {
@@ -1436,7 +2363,7 @@
     "url": "https://raw.githubusercontent.com/Flizentdev/WindyyVPN/main/AetrisVPN.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 160,
+    "priority": 263,
     "notes": "2026 Pure REALITY (+37 unique | ru_sni=119)"
   },
   {
@@ -1445,7 +2372,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261104T161618Z-1793808978-41865519515-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 161,
+    "priority": 264,
     "notes": "2026 Pure REALITY (+37 unique | ru_sni=25)"
   },
   {
@@ -1454,7 +2381,7 @@
     "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/main/%5BNEW%5DWhite-Lists.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 162,
+    "priority": 265,
     "notes": "2026 Pure REALITY (+36 unique | ru_sni=278)"
   },
   {
@@ -1463,7 +2390,7 @@
     "url": "https://raw.githubusercontent.com/splatedk-web/splatevpn-xray-client-windows/main/Assets/presets/preset_harvester.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 163,
+    "priority": 266,
     "notes": "2026 Pure REALITY (+36 unique | ru_sni=4)"
   },
   {
@@ -1472,7 +2399,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1094967738.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 164,
+    "priority": 267,
     "notes": "2026 Pure REALITY (+35 unique | ru_sni=15)"
   },
   {
@@ -1481,7 +2408,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/test4.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 165,
+    "priority": 268,
     "notes": "2026 Pure REALITY (+34 unique | ru_sni=172)"
   },
   {
@@ -1490,7 +2417,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261102T055723Z-1793599043-41396975292-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 166,
+    "priority": 269,
     "notes": "2026 Pure REALITY (+34 unique | ru_sni=11)"
   },
   {
@@ -1499,7 +2426,7 @@
     "url": "https://raw.githubusercontent.com/y9felix/s/main/r",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 167,
+    "priority": 270,
     "notes": "2026 Pure REALITY (+33 unique | ru_sni=149)"
   },
   {
@@ -1508,7 +2435,7 @@
     "url": "https://raw.githubusercontent.com/SilentGhostCodes/WhiteListVpn/main/test5.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 168,
+    "priority": 271,
     "notes": "2026 Pure REALITY (+32 unique | ru_sni=158)"
   },
   {
@@ -1517,7 +2444,7 @@
     "url": "https://raw.githubusercontent.com/adop1344-bot/LetoVPN_free/main/checked8.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 169,
+    "priority": 272,
     "notes": "2026 Pure REALITY (+32 unique | ru_sni=106)"
   },
   {
@@ -1526,7 +2453,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261102T232854Z-1793662134-41545730305-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 170,
+    "priority": 273,
     "notes": "2026 Pure REALITY (+32 unique | ru_sni=26)"
   },
   {
@@ -1535,7 +2462,7 @@
     "url": "https://raw.githubusercontent.com/ANT1VEN0M/Bunker-Auto-Engine/main/engine/titanvpn_nodes_03b.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 171,
+    "priority": 274,
     "notes": "2026 Pure REALITY (+31 unique | ru_sni=335)"
   },
   {
@@ -1544,7 +2471,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1098746593.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 172,
+    "priority": 275,
     "notes": "2026 Pure REALITY (+31 unique | ru_sni=29)"
   },
   {
@@ -1553,7 +2480,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1008185651.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 173,
+    "priority": 276,
     "notes": "2026 Pure REALITY (+30 unique | ru_sni=20)"
   },
   {
@@ -1562,7 +2489,7 @@
     "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/main/tmp1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 174,
+    "priority": 277,
     "notes": "2026 Pure REALITY (+29 unique | ru_sni=46)"
   },
   {
@@ -1571,7 +2498,7 @@
     "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/main/new-white.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 175,
+    "priority": 278,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=43)"
   },
   {
@@ -1580,7 +2507,7 @@
     "url": "https://raw.githubusercontent.com/Airuop/archive/master/update/2602/260203_194939.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 176,
+    "priority": 279,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=40)"
   },
   {
@@ -1589,7 +2516,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1053816868.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 177,
+    "priority": 280,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=30)"
   },
   {
@@ -1598,7 +2525,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261106T155356Z-1793980436-42247270672-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 178,
+    "priority": 281,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=19)"
   },
   {
@@ -1607,7 +2534,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/sub_5119352706.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 179,
+    "priority": 282,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=26)"
   },
   {
@@ -1616,7 +2543,7 @@
     "url": "https://raw.githubusercontent.com/Andrejewild/myvpn/main/subscriptions/sub_1035138773.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 180,
+    "priority": 283,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=21)"
   },
   {
@@ -1625,7 +2552,7 @@
     "url": "https://raw.githubusercontent.com/pocom5g90-ai/Svyaz/1d95a2e4ec7a55abd253416f58b0cf3d30ca4ff8/output/russia_nodes.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 181,
+    "priority": 284,
     "notes": "Live verified (+46 unique / 46 total REALITY+TLS)"
   },
   {
@@ -1634,7 +2561,7 @@
     "url": "https://raw.githubusercontent.com/Abobirec/bezdelnicha-vpn0chek/7fbcc95c8eb4c0b12471133018b382d1a6982b68/BLACK_VLESS_RUS.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 182,
+    "priority": 285,
     "notes": "Live verified (+176 unique / 179 total REALITY+TLS)"
   },
   {
@@ -1643,7 +2570,7 @@
     "url": "https://raw.githubusercontent.com/artembsk/vpn-configs-for-russia/bedacb1db66a6fd03af42dea24963b8ddca93617/BLACK_VLESS_RUS.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 183,
+    "priority": 286,
     "notes": "Live verified (+43 unique / 52 total REALITY+TLS)"
   },
   {
@@ -1652,7 +2579,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/1.9.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 184,
+    "priority": 287,
     "notes": "Live verified (+74 unique / 116 total REALITY+TLS)"
   },
   {
@@ -1661,7 +2588,7 @@
     "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Russia.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 185,
+    "priority": 288,
     "notes": "Live verified (+6 unique / 63 total REALITY+TLS)"
   },
   {
@@ -1670,7 +2597,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/e75047a070c682cc682ec0c1de19aca472ce1acb/configs/22.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 186,
+    "priority": 289,
     "notes": "Live verified (+27 unique / 59 total REALITY+TLS)"
   },
   {
@@ -1679,7 +2606,7 @@
     "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 187,
+    "priority": 290,
     "notes": "Live verified (+5 unique / 70 total REALITY+TLS)"
   },
   {
@@ -1688,7 +2615,7 @@
     "url": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/countries/ru.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 188,
+    "priority": 291,
     "notes": "Live verified (+1932 unique / 2753 total REALITY+TLS)"
   },
   {
@@ -1697,7 +2624,7 @@
     "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/3.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 189,
+    "priority": 292,
     "notes": "Live verified (+1610 unique / 2481 total REALITY+TLS)"
   },
   {
@@ -1706,7 +2633,7 @@
     "url": "https://raw.githubusercontent.com/XinZinVPN/XinZin-VPN/main/XinZinVPN_TCPServers.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 190,
+    "priority": 293,
     "notes": "Live verified (+163 unique / 1462 total REALITY+TLS)"
   },
   {
@@ -1715,7 +2642,7 @@
     "url": "https://raw.githubusercontent.com/happ-tmn/happ-tmn-subscriptions/main/sub/reality.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 191,
+    "priority": 294,
     "notes": "Live verified (+626 unique / 1432 total REALITY+TLS)"
   },
   {
@@ -1724,7 +2651,7 @@
     "url": "https://raw.githubusercontent.com/happ-tmn/happ-tmn-subscriptions/main/sub/xhttp.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 192,
+    "priority": 295,
     "notes": "Live verified (+538 unique / 1357 total REALITY+TLS)"
   },
   {
@@ -1733,7 +2660,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 193,
+    "priority": 296,
     "notes": "Live verified (+120 unique / 1434 total REALITY+TLS)"
   },
   {
@@ -1742,7 +2669,7 @@
     "url": "https://raw.githubusercontent.com/coloramamoe/vless-parser/main/githubmirror/full.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 194,
+    "priority": 297,
     "notes": "Live verified (+505 unique / 858 total REALITY+TLS)"
   },
   {
@@ -1751,7 +2678,7 @@
     "url": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/protocols/vless-tested.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 195,
+    "priority": 298,
     "notes": "Live verified (+86 unique / 821 total REALITY+TLS)"
   },
   {
@@ -1760,7 +2687,7 @@
     "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/5.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 196,
+    "priority": 299,
     "notes": "Live verified (+188 unique / 361 total REALITY+TLS)"
   },
   {
@@ -1769,7 +2696,7 @@
     "url": "https://raw.githubusercontent.com/VOID-Anonymity/V.O.I.D-VPN_Bypass/main/url_work.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 197,
+    "priority": 300,
     "notes": "Live verified (+93 unique / 322 total REALITY+TLS)"
   },
   {
@@ -1778,7 +2705,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261030T172001Z-1793380801-41097865786-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 198,
+    "priority": 301,
     "notes": "Live verified (+189 unique / 262 total REALITY+TLS)"
   },
   {
@@ -1787,7 +2714,7 @@
     "url": "https://raw.githubusercontent.com/AmazingCoderA/PypsCFG/main/output/BlackFiltredHy2VlessTrojan.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 199,
+    "priority": 302,
     "notes": "2026 GitHub multi-protocol (+1097 unique | R:1765 T:72 V:0)"
   },
   {
@@ -1796,7 +2723,7 @@
     "url": "https://raw.githubusercontent.com/FLAT447/v2ray-lists/main/sources/output/WHITE_FULL.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 200,
+    "priority": 303,
     "notes": "2026 GitHub multi-protocol (+616 unique | R:1009 T:2 V:0)"
   },
   {
@@ -1805,7 +2732,7 @@
     "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/refs/heads/main/mirror/23.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 201,
+    "priority": 304,
     "notes": "2026 GitHub multi-protocol (+396 unique | R:1262 T:41 V:13)"
   },
   {
@@ -1814,7 +2741,7 @@
     "url": "https://raw.githubusercontent.com/cfifBOOM/vpn-sub/sub/ru-vpn-full.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 202,
+    "priority": 305,
     "notes": "2026 GitHub multi-protocol (+245 unique | R:5823 T:106 V:1135)"
   },
   {
@@ -1823,7 +2750,7 @@
     "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/refs/heads/main/mirror/19.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 203,
+    "priority": 306,
     "notes": "2026 GitHub multi-protocol (+82 unique | R:358 T:586 V:74)"
   },
   {
@@ -1832,7 +2759,7 @@
     "url": "https://raw.githubusercontent.com/AmazingCoderA/PypsCFG/main/output/merged_all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 204,
+    "priority": 307,
     "notes": "2026 GitHub multi-protocol (+47 unique | R:956 T:299 V:3)"
   },
   {
@@ -1841,7 +2768,7 @@
     "url": "https://raw.githubusercontent.com/LimeHi/LimeVPN/refs/heads/main/whitelist.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 205,
+    "priority": 308,
     "notes": "2026 GitHub multi-protocol (+47 unique | R:87 T:0 V:0)"
   },
   {
@@ -1850,7 +2777,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261030T191414Z-1793387654-41113556454-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 206,
+    "priority": 309,
     "notes": "Live verified (+62 unique / 210 total REALITY+TLS)"
   },
   {
@@ -1859,7 +2786,7 @@
     "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/main/mirror/4.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 207,
+    "priority": 310,
     "notes": "Live verified (+12 unique / 68 total REALITY+TLS)"
   },
   {
@@ -1868,7 +2795,7 @@
     "url": "https://raw.githubusercontent.com/OlenniyPenis/ChaiVPN/main/sub-extra-white.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 208,
+    "priority": 311,
     "notes": "Fresh 2026 (+1644 brand-new unique / 4379 total REALITY+TLS)"
   },
   {
@@ -1877,7 +2804,7 @@
     "url": "https://raw.githubusercontent.com/qubertuwu/Free_VPN_Aggregator/main/data/rejected/dns_failed.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 209,
+    "priority": 312,
     "notes": "Fresh 2026 (+1754 brand-new unique / 2769 total REALITY+TLS)"
   },
   {
@@ -1886,7 +2813,7 @@
     "url": "https://raw.githubusercontent.com/happ-tmn/happ-tmn-subscriptions/main/sub/tcp.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 210,
+    "priority": 313,
     "notes": "Fresh 2026 (+419 brand-new unique / 1992 total REALITY+TLS)"
   },
   {
@@ -1895,7 +2822,7 @@
     "url": "https://raw.githubusercontent.com/happ-tmn/happ-tmn-subscriptions/main/sub/grpc.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 211,
+    "priority": 314,
     "notes": "Fresh 2026 (+72 brand-new unique / 520 total REALITY+TLS)"
   },
   {
@@ -1904,7 +2831,7 @@
     "url": "https://raw.githubusercontent.com/muks999/Clash-Vless-convert/main/vless_lite.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 212,
+    "priority": 315,
     "notes": "Fresh 2026 (+241 brand-new unique / 444 total REALITY+TLS)"
   },
   {
@@ -1913,7 +2840,7 @@
     "url": "https://raw.githubusercontent.com/kilib1k/Sabkivpnfree/main/subscription.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 213,
+    "priority": 316,
     "notes": "Fresh 2026 (+11 brand-new unique / 414 total REALITY+TLS)"
   },
   {
@@ -1922,7 +2849,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261031T053620Z-1793424980-41173257140-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 214,
+    "priority": 317,
     "notes": "Fresh 2026 (+115 brand-new unique / 349 total REALITY+TLS)"
   },
   {
@@ -1931,7 +2858,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261030T234334Z-1793403814-41146135763-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 215,
+    "priority": 318,
     "notes": "Fresh 2026 (+31 brand-new unique / 319 total REALITY+TLS)"
   },
   {
@@ -1940,7 +2867,7 @@
     "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261031T122129Z-1793449289-41200726791-1.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 216,
+    "priority": 319,
     "notes": "Fresh 2026 (+54 brand-new unique / 224 total REALITY+TLS)"
   },
   {
@@ -1949,7 +2876,7 @@
     "url": "https://raw.githubusercontent.com/terik21/HiddifySubs-VlessKeys/main/WhiteKeys2",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 217,
+    "priority": 320,
     "notes": "Fresh 2026 (+90 brand-new unique / 145 total REALITY+TLS)"
   },
   {
@@ -1958,7 +2885,7 @@
     "url": "https://raw.githubusercontent.com/luxxuria/harvester/main/ping_tested.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 218,
+    "priority": 321,
     "notes": "Fresh 2026 (+4 brand-new unique / 97 total REALITY+TLS)"
   },
   {
@@ -1967,7 +2894,7 @@
     "url": "https://raw.githubusercontent.com/terik21/HiddifySubs-VlessKeys/main/WhiteKeys",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 219,
+    "priority": 322,
     "notes": "Fresh 2026 (+14 brand-new unique / 90 total REALITY+TLS)"
   },
   {
@@ -1976,7 +2903,7 @@
     "url": "https://raw.githubusercontent.com/Realmec21/Xer0x-vless-hub/main/subscriptions/all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 220,
+    "priority": 323,
     "notes": "Fresh 2026 (+3 brand-new unique / 63 total REALITY+TLS)"
   },
   {
@@ -1985,7 +2912,7 @@
     "url": "https://raw.githubusercontent.com/TuftyTech/ShellShift/main/internal/tunnel/testdata/corpus.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 221,
+    "priority": 324,
     "notes": "Fresh 2026 (+61 brand-new unique / 61 total REALITY+TLS)"
   },
   {
@@ -1994,7 +2921,7 @@
     "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/main/source/config/servers.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 222,
+    "priority": 325,
     "notes": "Fresh 2026 (+17 brand-new unique / 33 total REALITY+TLS)"
   },
   {
@@ -2003,7 +2930,7 @@
     "url": "https://raw.githubusercontent.com/vsvavan2/vpn-config-rkn/main/output/Kort0881_VLESS_working.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 223,
+    "priority": 326,
     "notes": "Fresh 2026 (+11 brand-new unique / 16 total REALITY+TLS)"
   },
   {
@@ -2012,7 +2939,7 @@
     "url": "https://raw.githubusercontent.com/dreamforever444444-coder/-Happ/main/LinkVPN%F0%9F%98%88%20%281%29.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 224,
+    "priority": 327,
     "notes": "Fresh 2026 (+5 brand-new unique / 16 total REALITY+TLS)"
   },
   {
@@ -2021,7 +2948,7 @@
     "url": "https://raw.githubusercontent.com/OlenniyPenis/ChaiVPN/main/sub-white.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 225,
+    "priority": 328,
     "notes": "Fresh 2026 (+3 brand-new unique / 15 total REALITY+TLS)"
   },
   {
@@ -2030,7 +2957,7 @@
     "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 226,
+    "priority": 329,
     "notes": "Live verified (+11384 unique / 17959 total REALITY+TLS)"
   },
   {
@@ -2039,7 +2966,7 @@
     "url": "https://raw.githubusercontent.com/Argh94/V2RayAutoConfig/main/configs/Vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 227,
+    "priority": 330,
     "notes": "Live verified (+170 unique / 6468 total REALITY+TLS)"
   },
   {
@@ -2048,7 +2975,7 @@
     "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 228,
+    "priority": 331,
     "notes": "Live verified (+19 unique / 1655 total REALITY+TLS)"
   },
   {
@@ -2057,7 +2984,7 @@
     "url": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 229,
+    "priority": 332,
     "notes": "Live verified (+179 unique / 596 total REALITY+TLS)"
   },
   {
@@ -2066,7 +2993,7 @@
     "url": "https://raw.githubusercontent.com/kasesm/Free-Config/main/vless_sub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 230,
+    "priority": 333,
     "notes": "Live verified (+158 unique / 331 total REALITY+TLS)"
   },
   {
@@ -2075,7 +3002,7 @@
     "url": "https://raw.githubusercontent.com/kasesm/Free-Config/main/vless_raw.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 231,
+    "priority": 334,
     "notes": "Live verified (+18 unique / 326 total REALITY+TLS)"
   },
   {
@@ -2084,7 +3011,7 @@
     "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/all_valid_proxies.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 232,
+    "priority": 335,
     "notes": "Live verified (+128 unique / 1827 total REALITY+TLS)"
   },
   {
@@ -2093,7 +3020,7 @@
     "url": "https://raw.githubusercontent.com/Firmfox/Proxify/main/v2ray_configs/separated_by_protocol/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 233,
+    "priority": 336,
     "notes": "Live verified (+8 unique / 1813 total REALITY+TLS)"
   },
   {
@@ -2102,7 +3029,7 @@
     "url": "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/main/Config/vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 234,
+    "priority": 337,
     "notes": "Live verified (+47 unique / 157 total REALITY+TLS)"
   },
   {
@@ -2111,7 +3038,7 @@
     "url": "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/AllProtocols.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 235,
+    "priority": 338,
     "notes": "Live verified (+133 unique / 1365 total REALITY+TLS)"
   },
   {
@@ -2120,7 +3047,7 @@
     "url": "https://raw.githubusercontent.com/Argh73/VpnConfigCollector/4731fe26db43bf2096316be3bbf21422419fad6f/Sub674.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 236,
+    "priority": 339,
     "notes": "Live verified (+157 unique / 308 total REALITY+TLS)"
   },
   {
@@ -2129,7 +3056,7 @@
     "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/output/all_valid_proxies.txt.backup",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 237,
+    "priority": 340,
     "notes": "Live verified (+530 unique / 719 total REALITY+TLS)"
   },
   {
@@ -2138,7 +3065,7 @@
     "url": "https://raw.githubusercontent.com/vlesscollector/vlesscollector/0402074af2f89612f80cfe4800a5ee53a8fe87aa/vless_configs.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 238,
+    "priority": 341,
     "notes": "Live verified (+153 unique / 275 total REALITY+TLS)"
   },
   {
@@ -2147,7 +3074,7 @@
     "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/5971594c60595260e9aa3ad1dc19612d805e2106/deploy/subscriptions/18.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 239,
+    "priority": 342,
     "notes": "Live verified (+40 unique / 40 total REALITY+TLS)"
   },
   {
@@ -2156,7 +3083,7 @@
     "url": "https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/v2ray.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 240,
+    "priority": 343,
     "notes": "Live verified (+9 unique / 158 total REALITY+TLS)"
   },
   {
@@ -2165,7 +3092,7 @@
     "url": "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/vless_iran.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 241,
+    "priority": 344,
     "notes": "Live verified (+676 unique / 1495 total REALITY+TLS)"
   },
   {
@@ -2174,7 +3101,7 @@
     "url": "https://raw.githubusercontent.com/Barabama/FreeNodes/refs/heads/main/nodes/nodev2ray.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 242,
+    "priority": 345,
     "notes": "Live verified (+15 unique / 365 total REALITY+TLS)"
   },
   {
@@ -2183,7 +3110,7 @@
     "url": "https://raw.githubusercontent.com/YasserDivaR/pr0xy/main/ShadowSocks2021.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 243,
+    "priority": 346,
     "notes": "Live verified (+9 unique / 133 total REALITY+TLS)"
   },
   {
@@ -2192,7 +3119,7 @@
     "url": "https://raw.githubusercontent.com/10ium/free-config/refs/heads/main/HighSpeed.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 244,
+    "priority": 347,
     "notes": "Live verified (+79 unique / 159 total REALITY+TLS)"
   },
   {
@@ -2201,7 +3128,7 @@
     "url": "https://raw.githubusercontent.com/mheidari98/.proxy/main/vless",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 245,
+    "priority": 348,
     "notes": "Fresh 2026 (+23 brand-new unique / 3998 total REALITY+TLS)"
   },
   {
@@ -2210,7 +3137,7 @@
     "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/main/deploy/sub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 246,
+    "priority": 349,
     "notes": "Fresh 2026 (+136 brand-new unique / 865 total REALITY+TLS)"
   },
   {
@@ -2219,7 +3146,7 @@
     "url": "https://raw.githubusercontent.com/R3ZARAHIMI/tg-v2ray-configs-every2h/main/conf-week.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 247,
+    "priority": 350,
     "notes": "Fresh 2026 (+53 brand-new unique / 859 total REALITY+TLS)"
   },
   {
@@ -2228,7 +3155,7 @@
     "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/config.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 248,
+    "priority": 351,
     "notes": "Fresh 2026 (+116 brand-new unique / 514 total REALITY+TLS)"
   },
   {
@@ -2237,7 +3164,7 @@
     "url": "https://raw.githubusercontent.com/Mr-Meshky/vify/main/configs/all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 249,
+    "priority": 352,
     "notes": "Fresh 2026 (+104 brand-new unique / 502 total REALITY+TLS)"
   },
   {
@@ -2246,7 +3173,7 @@
     "url": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-normal.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 250,
+    "priority": 353,
     "notes": "Fresh 2026 (+129 brand-new unique / 489 total REALITY+TLS)"
   },
   {
@@ -2255,7 +3182,7 @@
     "url": "https://raw.githubusercontent.com/mahdisandughdaran-sys/vless-reality-sub/main/sub/vless-reality.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 251,
+    "priority": 354,
     "notes": "Fresh 2026 (+34 brand-new unique / 275 total REALITY+TLS)"
   },
   {
@@ -2264,7 +3191,7 @@
     "url": "https://raw.githubusercontent.com/flaafix/AetrisVPN/main/AetrisVPN.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 252,
+    "priority": 355,
     "notes": "Fresh 2026 (+20 brand-new unique / 227 total REALITY+TLS)"
   },
   {
@@ -2273,7 +3200,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/2.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 253,
+    "priority": 356,
     "notes": "Fresh 2026 (+56 brand-new unique / 142 total REALITY+TLS)"
   },
   {
@@ -2282,7 +3209,7 @@
     "url": "https://raw.githubusercontent.com/2982136527/free-proxy-sub/refs/heads/main/dist/local/sub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 254,
+    "priority": 357,
     "notes": "2026 GitHub multi-protocol (+2844 unique | R:636 T:0 V:250)"
   },
   {
@@ -2291,7 +3218,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0009.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 255,
+    "priority": 358,
     "notes": "2026 GitHub multi-protocol (+2322 unique | R:1115 T:413 V:256)"
   },
   {
@@ -2300,7 +3227,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0006.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 256,
+    "priority": 359,
     "notes": "2026 GitHub multi-protocol (+1799 unique | R:2009 T:0 V:0)"
   },
   {
@@ -2309,7 +3236,7 @@
     "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/main/.state/site_access_blocked.json",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 257,
+    "priority": 360,
     "notes": "2026 GitHub multi-protocol (+1555 unique | R:1980 T:125 V:51)"
   },
   {
@@ -2318,7 +3245,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0001.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 258,
+    "priority": 361,
     "notes": "2026 GitHub multi-protocol (+1269 unique | R:637 T:320 V:36)"
   },
   {
@@ -2327,7 +3254,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-29.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 259,
+    "priority": 362,
     "notes": "2026 GitHub multi-protocol (+1231 unique | R:1806 T:0 V:0)"
   },
   {
@@ -2336,7 +3263,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0005.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 260,
+    "priority": 363,
     "notes": "2026 GitHub multi-protocol (+1220 unique | R:827 T:513 V:123)"
   },
   {
@@ -2345,7 +3272,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0010.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 261,
+    "priority": 364,
     "notes": "2026 GitHub multi-protocol (+888 unique | R:781 T:1 V:5)"
   },
   {
@@ -2354,7 +3281,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0008.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 262,
+    "priority": 365,
     "notes": "2026 GitHub multi-protocol (+861 unique | R:896 T:313 V:286)"
   },
   {
@@ -2363,7 +3290,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-31.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 263,
+    "priority": 366,
     "notes": "2026 GitHub multi-protocol (+830 unique | R:1113 T:0 V:0)"
   },
   {
@@ -2372,7 +3299,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0011.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 264,
+    "priority": 367,
     "notes": "2026 GitHub multi-protocol (+636 unique | R:584 T:1 V:110)"
   },
   {
@@ -2381,7 +3308,7 @@
     "url": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/confighub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 265,
+    "priority": 368,
     "notes": "2026 GitHub multi-protocol (+558 unique | R:795 T:112 V:406)"
   },
   {
@@ -2390,7 +3317,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0007.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 266,
+    "priority": 369,
     "notes": "2026 GitHub multi-protocol (+513 unique | R:675 T:852 V:333)"
   },
   {
@@ -2399,7 +3326,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-32.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 267,
+    "priority": 370,
     "notes": "2026 GitHub multi-protocol (+491 unique | R:1251 T:0 V:0)"
   },
   {
@@ -2408,7 +3335,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-9.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 268,
+    "priority": 371,
     "notes": "2026 GitHub multi-protocol (+469 unique | R:680 T:989 V:0)"
   },
   {
@@ -2417,7 +3344,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-17.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 269,
+    "priority": 372,
     "notes": "2026 GitHub multi-protocol (+407 unique | R:905 T:108 V:238)"
   },
   {
@@ -2426,7 +3353,7 @@
     "url": "https://raw.githubusercontent.com/10ium/ScrapeAndCategorize/refs/heads/main/output_configs/Vless.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 270,
+    "priority": 373,
     "notes": "2026 GitHub multi-protocol (+356 unique | R:1371 T:0 V:0)"
   },
   {
@@ -2435,7 +3362,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-27.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 271,
+    "priority": 374,
     "notes": "2026 GitHub multi-protocol (+355 unique | R:1260 T:0 V:0)"
   },
   {
@@ -2444,7 +3371,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-11.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 272,
+    "priority": 375,
     "notes": "2026 GitHub multi-protocol (+287 unique | R:732 T:0 V:1862)"
   },
   {
@@ -2453,7 +3380,7 @@
     "url": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/iran-optimized.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 273,
+    "priority": 376,
     "notes": "2026 GitHub multi-protocol (+281 unique | R:682 T:320 V:451)"
   },
   {
@@ -2462,7 +3389,7 @@
     "url": "https://raw.githubusercontent.com/10Dream/sub-mod/main/sub/split/ipv4.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 274,
+    "priority": 377,
     "notes": "2026 GitHub multi-protocol (+262 unique | R:1013 T:164 V:635)"
   },
   {
@@ -2471,7 +3398,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-36.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 275,
+    "priority": 378,
     "notes": "2026 GitHub multi-protocol (+215 unique | R:1129 T:0 V:0)"
   },
   {
@@ -2480,7 +3407,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs_dev/proxies_chunk_0004.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 276,
+    "priority": 379,
     "notes": "2026 GitHub multi-protocol (+203 unique | R:133 T:32 V:188)"
   },
   {
@@ -2489,7 +3416,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-20.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 277,
+    "priority": 380,
     "notes": "2026 GitHub multi-protocol (+195 unique | R:321 T:31 V:635)"
   },
   {
@@ -2498,7 +3425,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-12.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 278,
+    "priority": 381,
     "notes": "2026 GitHub multi-protocol (+188 unique | R:232 T:637 V:1690)"
   },
   {
@@ -2507,7 +3434,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-28.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 279,
+    "priority": 382,
     "notes": "2026 GitHub multi-protocol (+168 unique | R:1445 T:0 V:0)"
   },
   {
@@ -2516,7 +3443,7 @@
     "url": "https://raw.githubusercontent.com/FLAT447/v2ray-lists/main/sources/output/BLACK_FULL.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 280,
+    "priority": 383,
     "notes": "2026 GitHub multi-protocol (+165 unique | R:298 T:5 V:0)"
   },
   {
@@ -2525,7 +3452,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-16.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 281,
+    "priority": 384,
     "notes": "2026 GitHub multi-protocol (+141 unique | R:809 T:189 V:324)"
   },
   {
@@ -2534,7 +3461,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-34.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 282,
+    "priority": 385,
     "notes": "2026 GitHub multi-protocol (+123 unique | R:1130 T:0 V:0)"
   },
   {
@@ -2543,7 +3470,7 @@
     "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium_mixed_iran.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 283,
+    "priority": 386,
     "notes": "2026 GitHub multi-protocol (+114 unique | R:770 T:239 V:506)"
   },
   {
@@ -2552,7 +3479,7 @@
     "url": "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/cn/all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 284,
+    "priority": 387,
     "notes": "2026 GitHub multi-protocol (+109 unique | R:121 T:41 V:0)"
   },
   {
@@ -2561,7 +3488,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-35.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 285,
+    "priority": 388,
     "notes": "2026 GitHub multi-protocol (+98 unique | R:1042 T:0 V:0)"
   },
   {
@@ -2570,7 +3497,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/PulseProxy/main/githubmirror/31.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 286,
+    "priority": 389,
     "notes": "2026 GitHub multi-protocol (+96 unique | R:168 T:16 V:42)"
   },
   {
@@ -2579,7 +3506,7 @@
     "url": "https://raw.githubusercontent.com/liketolivefree/kobabi/main/sub_all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 287,
+    "priority": 390,
     "notes": "2026 GitHub multi-protocol (+88 unique | R:371 T:0 V:0)"
   },
   {
@@ -2588,7 +3515,7 @@
     "url": "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/lt/all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 288,
+    "priority": 391,
     "notes": "2026 GitHub multi-protocol (+86 unique | R:87 T:30 V:0)"
   },
   {
@@ -2597,7 +3524,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/PulseProxy/main/githubmirror/32.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 289,
+    "priority": 392,
     "notes": "2026 GitHub multi-protocol (+79 unique | R:142 T:16 V:63)"
   },
   {
@@ -2606,7 +3533,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-19.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 290,
+    "priority": 393,
     "notes": "2026 GitHub multi-protocol (+59 unique | R:574 T:163 V:629)"
   },
   {
@@ -2615,7 +3542,7 @@
     "url": "https://raw.githubusercontent.com/mani-moh/pattn/master/subs/categories/pattn-special.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 291,
+    "priority": 394,
     "notes": "2026 GitHub multi-protocol (+52 unique | R:108 T:43 V:6)"
   },
   {
@@ -2624,7 +3551,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-10.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 292,
+    "priority": 395,
     "notes": "2026 GitHub multi-protocol (+44 unique | R:492 T:0 V:0)"
   },
   {
@@ -2633,7 +3560,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-18.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 293,
+    "priority": 396,
     "notes": "2026 GitHub multi-protocol (+40 unique | R:1557 T:106 V:187)"
   },
   {
@@ -2642,7 +3569,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-33.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 294,
+    "priority": 397,
     "notes": "2026 GitHub multi-protocol (+32 unique | R:1161 T:0 V:0)"
   },
   {
@@ -2651,7 +3578,7 @@
     "url": "https://raw.githubusercontent.com/10Dream/sub-mod/main/sub/base64/robin.nscl.ir.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 295,
+    "priority": 398,
     "notes": "2026 GitHub multi-protocol (+30 unique | R:342 T:5 V:334)"
   },
   {
@@ -2660,7 +3587,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/PulseProxy/main/source/config/storage.json",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 296,
+    "priority": 399,
     "notes": "2026 GitHub multi-protocol (+30 unique | R:186 T:0 V:0)"
   },
   {
@@ -2669,7 +3596,7 @@
     "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/refs/heads/main/speed.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 297,
+    "priority": 400,
     "notes": "2026 GitHub multi-protocol (+23 unique | R:54 T:1 V:0)"
   },
   {
@@ -2678,7 +3605,7 @@
     "url": "https://raw.githubusercontent.com/AmirrezaFarnamTaheri/HUNTX/main/outputs/all_sources_sub.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 298,
+    "priority": 401,
     "notes": "2026 GitHub multi-protocol (+21 unique | R:145 T:17 V:20)"
   },
   {
@@ -2687,7 +3614,7 @@
     "url": "https://raw.githubusercontent.com/pie-with-jam/5ubscrpt10n-Reborn/main/mini/m1n1-5ub-14.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 299,
+    "priority": 402,
     "notes": "2026 GitHub multi-protocol (+19 unique | R:50 T:45 V:1167)"
   },
   {
@@ -2696,7 +3623,7 @@
     "url": "https://raw.githubusercontent.com/Z-ikko/ZikkO-Vpn-configs/main/sub/all.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 300,
+    "priority": 403,
     "notes": "2026 GitHub multi-protocol (+13 unique | R:180 T:3 V:42)"
   },
   {
@@ -2705,7 +3632,7 @@
     "url": "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-base64.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 301,
+    "priority": 404,
     "notes": "2026 GitHub multi-protocol (+234 unique | R:300 T:93 V:256)"
   },
   {
@@ -2714,7 +3641,7 @@
     "url": "https://raw.githubusercontent.com/cxddgtb/dljdsjq/HEAD/output/easy_proxy_chatgpt.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 302,
+    "priority": 405,
     "notes": "2026 GitHub multi-protocol (+220 unique | R:1082 T:225 V:1174)"
   },
   {
@@ -2723,7 +3650,7 @@
     "url": "https://raw.githubusercontent.com/Arefgh72/FLLT-Self-Updating-Free-Proxy/HEAD/ALL-C2.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 303,
+    "priority": 406,
     "notes": "2026 GitHub multi-protocol (+50 unique | R:363 T:20 V:933)"
   },
   {
@@ -2732,8 +3659,188 @@
     "url": "https://raw.githubusercontent.com/samur005/free-subs/master/free_subs.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 304,
+    "priority": 407,
     "notes": "2026 GitHub multi-protocol (+32 unique | R:302 T:22 V:34)"
+  },
+  {
+    "id": "tg-v2ry-proxy",
+    "name": "TG @V2ry_Proxy",
+    "url": "https://t.me/s/V2ry_Proxy",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 408,
+    "notes": "Multi-platform t.me PURE REALITY (+66 unique | ru_sni=0)"
+  },
+  {
+    "id": "tg-vmesskhodam",
+    "name": "TG @vmesskhodam",
+    "url": "https://t.me/s/vmesskhodam",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 409,
+    "notes": "Multi-platform t.me PURE REALITY (+13 unique | ru_sni=1)"
+  },
+  {
+    "id": "tg-crackbest2",
+    "name": "TG @Crackbest2",
+    "url": "https://t.me/s/Crackbest2",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 410,
+    "notes": "Multi-platform t.me PURE REALITY (+8 unique | ru_sni=0)"
+  },
+  {
+    "id": "tg-vmessprotocol",
+    "name": "TG @VmessProtocol",
+    "url": "https://t.me/s/VmessProtocol",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 411,
+    "notes": "Multi-platform t.me PURE REALITY (+8 unique | ru_sni=1)"
+  },
+  {
+    "id": "tg-meli-proxyy",
+    "name": "TG @meli_proxyy",
+    "url": "https://t.me/s/meli_proxyy",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 412,
+    "notes": "Multi-platform t.me PURE REALITY (+7 unique | ru_sni=1)"
+  },
+  {
+    "id": "tg-netmellianti",
+    "name": "TG @NETMelliAnti",
+    "url": "https://t.me/s/NETMelliAnti",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 413,
+    "notes": "Multi-platform t.me PURE REALITY (+7 unique | ru_sni=0)"
+  },
+  {
+    "id": "tg-viturey",
+    "name": "TG @Viturey",
+    "url": "https://t.me/s/Viturey",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 414,
+    "notes": "Multi-platform t.me PURE REALITY (+7 unique | ru_sni=0)"
+  },
+  {
+    "id": "tg-savteam",
+    "name": "TG @SAVTEAM",
+    "url": "https://t.me/s/SAVTEAM",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 415,
+    "notes": "Multi-platform t.me PURE REALITY (+5 unique | ru_sni=0)"
+  },
+  {
+    "id": "tg-proxystore11",
+    "name": "TG @proxystore11",
+    "url": "https://t.me/s/proxystore11",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 416,
+    "notes": "Multi-platform t.me PURE REALITY (+4 unique | ru_sni=0)"
+  },
+  {
+    "id": "tg-saghivpnx",
+    "name": "TG @SaghiVpnX",
+    "url": "https://t.me/s/SaghiVpnX",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 417,
+    "notes": "Multi-platform t.me PURE REALITY (+4 unique | ru_sni=0)"
+  },
+  {
+    "id": "gist-1009476063-vpn-subs-qx-txt",
+    "name": "gist 1009476063/vpn_subs_qx.txt",
+    "url": "https://gist.githubusercontent.com/1009476063/98ee639023acbec7a4b086cc87cd2de7/raw/vpn_subs_qx.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 418,
+    "notes": "Multi-platform gist.githubusercontent.com PURE REALITY (+31 unique | ru_sni=0)"
+  },
+  {
+    "id": "bobrrvpn-blacklist-txt-blacklist-txt",
+    "name": "bobrrvpn blacklist.txt/blacklist.txt",
+    "url": "https://bobrrvpn.neocities.org/blacklist.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 419,
+    "notes": "Multi-platform bobrrvpn.neocities.org PURE REALITY (+21 unique | ru_sni=1)"
+  },
+  {
+    "id": "gistpad-raw-greywebs-and-vless-vpn-t",
+    "name": "gistpad raw/greywebs-and-vless-vpn-t",
+    "url": "https://gistpad.com/raw/greywebs-and-vless-vpn-tg-reverse-engineer-s-basement",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 420,
+    "notes": "Multi-platform gistpad.com PURE REALITY (+10 unique | ru_sni=0)"
+  },
+  {
+    "id": "base44-api-694b8f8e3-subscription-t",
+    "name": "base44 api/694b8f8e3_subscription.t",
+    "url": "https://base44.app/api/apps/6a142ae2965f19733954fc09/files/mp/public/6a142ae2965f19733954fc09/694b8f8e3_subscription.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 421,
+    "notes": "Multi-platform base44.app PURE REALITY (+9 unique | ru_sni=0)"
+  },
+  {
+    "id": "gistpad-raw-lumar-vpn-all-tg-reverse",
+    "name": "gistpad raw/lumar-vpn-all-tg-reverse",
+    "url": "https://gistpad.com/raw/lumar-vpn-all-tg-reverse-engineer-s-basement",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 422,
+    "notes": "Multi-platform gistpad.com PURE REALITY (+5 unique | ru_sni=0)"
+  },
+  {
+    "id": "raw-47agent-47-configs-txt",
+    "name": "raw 47AgEnT-47/configs.txt",
+    "url": "https://raw.githubusercontent.com/47AgEnT-47/vpn-configs/refs/heads/main/configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 423,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+75 unique | ru_sni=2)"
+  },
+  {
+    "id": "raw-rezaxanii-configs-txt",
+    "name": "raw rezaxanii/configs.txt",
+    "url": "https://raw.githubusercontent.com/rezaxanii/Config-Station/main/configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 424,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+56 unique | ru_sni=0)"
+  },
+  {
+    "id": "raw-matinghanbari-sub5-txt",
+    "name": "raw MatinGhanbari/sub5.txt",
+    "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub5.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 425,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+48 unique | ru_sni=0)"
+  },
+  {
+    "id": "raw-surfboardv2ray-ir",
+    "name": "raw Surfboardv2ray/ir",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/v2ray-worker-sub/refs/heads/master/providers/ir",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 426,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+31 unique | ru_sni=0)"
+  },
+  {
+    "id": "raw-miuilore-wln",
+    "name": "raw miuilore/wln",
+    "url": "https://raw.githubusercontent.com/miuilore/parsing-vless/refs/heads/main/wln",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 427,
+    "notes": "Multi-platform raw.githubusercontent.com PURE REALITY (+20 unique | ru_sni=0)"
   },
   {
     "id": "alirewa-v2ray-sub2",
@@ -2741,7 +3848,7 @@
     "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub2.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 305,
+    "priority": 428,
     "notes": "Live verified (+31 unique / 43 total REALITY+TLS)"
   },
   {
@@ -2750,7 +3857,7 @@
     "url": "https://raw.githubusercontent.com/LonUp/NodeList/main/TempConfigs/V2ray/007.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 306,
+    "priority": 429,
     "notes": "Live verified (+302 unique / 302 total REALITY+TLS)"
   },
   {
@@ -2759,7 +3866,7 @@
     "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/60edae62767c93bfe9b879b813dcb93055ed51e6/Sub39.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 307,
+    "priority": 430,
     "notes": "Live verified (+74 unique / 101 total REALITY+TLS)"
   },
   {
@@ -2768,7 +3875,7 @@
     "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/9f58d401cb71c094aa5bc3dd9d11b92598d79286/working/countries/Barbados.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 308,
+    "priority": 431,
     "notes": "Live verified (+32 unique / 69 total REALITY+TLS)"
   },
   {
@@ -2777,7 +3884,7 @@
     "url": "https://raw.githubusercontent.com/pog7x/vpn-configs/c5e709f05a72896e4753dcbd3066448d1c46d731/githubmirror/49.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 309,
+    "priority": 432,
     "notes": "Live verified (+14 unique / 62 total REALITY+TLS)"
   },
   {
@@ -2786,7 +3893,7 @@
     "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/60edae62767c93bfe9b879b813dcb93055ed51e6/Sub58.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 310,
+    "priority": 433,
     "notes": "Live verified (+109 unique / 135 total REALITY+TLS)"
   },
   {
@@ -2795,7 +3902,7 @@
     "url": "https://raw.githubusercontent.com/0xAbolfazl/PyroConfig/de3d14d5d225f9923d563aaf21140a7e25281061/Configs/vless.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 311,
+    "priority": 434,
     "notes": "Live verified (+5 unique / 46 total REALITY+TLS)"
   },
   {
@@ -2804,7 +3911,7 @@
     "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/60edae62767c93bfe9b879b813dcb93055ed51e6/Sub47.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 312,
+    "priority": 435,
     "notes": "Live verified (+30 unique / 63 total REALITY+TLS)"
   },
   {
@@ -2813,7 +3920,7 @@
     "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/main/configs/5.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 313,
+    "priority": 436,
     "notes": "Fresh 2026 (+20 brand-new unique / 101 total REALITY+TLS)"
   },
   {
@@ -2822,7 +3929,7 @@
     "url": "https://t.me/s/LonUp_M",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 314,
+    "priority": 437,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=42)"
   },
   {
@@ -2831,7 +3938,7 @@
     "url": "https://t.me/s/SOSkeyNET",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 315,
+    "priority": 438,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=42)"
   },
   {
@@ -2840,7 +3947,7 @@
     "url": "https://t.me/s/Daily_Configs",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 316,
+    "priority": 439,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=38)"
   },
   {
@@ -2849,7 +3956,7 @@
     "url": "https://t.me/s/v2ngfast",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 317,
+    "priority": 440,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=34)"
   },
   {
@@ -2858,7 +3965,7 @@
     "url": "https://t.me/s/vipoutline",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 318,
+    "priority": 441,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=32)"
   },
   {
@@ -2867,7 +3974,7 @@
     "url": "https://t.me/s/V2rayNGX",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 319,
+    "priority": 442,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=27)"
   },
   {
@@ -2876,7 +3983,7 @@
     "url": "https://t.me/s/filembad",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 320,
+    "priority": 443,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=27)"
   },
   {
@@ -2885,7 +3992,7 @@
     "url": "https://t.me/s/MoftConfig",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 321,
+    "priority": 444,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=26)"
   },
   {
@@ -2894,7 +4001,7 @@
     "url": "https://t.me/s/mtmvpn",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 322,
+    "priority": 445,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=22)"
   },
   {
@@ -2903,7 +4010,7 @@
     "url": "https://t.me/s/AZARBAYJAB1",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 323,
+    "priority": 446,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=20)"
   },
   {
@@ -2912,7 +4019,7 @@
     "url": "https://t.me/s/chillguy_vpn",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 324,
+    "priority": 447,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=19)"
   },
   {
@@ -2921,7 +4028,7 @@
     "url": "https://t.me/s/mehrosaboran",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 325,
+    "priority": 448,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=18)"
   },
   {
@@ -2930,7 +4037,7 @@
     "url": "https://t.me/s/i10VPN",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 326,
+    "priority": 449,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=15)"
   },
   {
@@ -2939,7 +4046,7 @@
     "url": "https://t.me/s/ConfigsHub",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 327,
+    "priority": 450,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=5)"
   },
   {
@@ -2948,7 +4055,7 @@
     "url": "https://t.me/s/Express_freevpn",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 328,
+    "priority": 451,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=5)"
   },
   {
@@ -2957,7 +4064,7 @@
     "url": "https://t.me/s/dns68",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 329,
+    "priority": 452,
     "notes": "Live Telegram public channel (REALITY + Trojan TLS, score=3)"
   },
   {
@@ -2966,7 +4073,7 @@
     "url": "https://raw.githubusercontent.com/mermeroo/Loon/refs/heads/main/all.nodes.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 330,
+    "priority": 453,
     "notes": "2026 GitHub multi-protocol (+856 unique | R:62 T:216 V:93)"
   },
   {
@@ -2975,7 +4082,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/MahsaLeaks/26.06.2026/configs_mng_part5.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 331,
+    "priority": 454,
     "notes": "2026 Pure REALITY (+291 unique | ru_sni=1)"
   },
   {
@@ -2984,7 +4091,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub105_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 332,
+    "priority": 455,
     "notes": "2026 Pure REALITY (+49 unique | ru_sni=0)"
   },
   {
@@ -2993,7 +4100,7 @@
     "url": "https://raw.githubusercontent.com/xxx3-lab/ahiteo-vpn/main/my_euro_all_part4.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 333,
+    "priority": 456,
     "notes": "2026 Pure REALITY (+44 unique | ru_sni=2)"
   },
   {
@@ -3002,7 +4109,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub110_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 334,
+    "priority": 457,
     "notes": "2026 Pure REALITY (+44 unique | ru_sni=0)"
   },
   {
@@ -3011,7 +4118,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub116_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 335,
+    "priority": 458,
     "notes": "2026 Pure REALITY (+44 unique | ru_sni=0)"
   },
   {
@@ -3020,7 +4127,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub122_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 336,
+    "priority": 459,
     "notes": "2026 Pure REALITY (+40 unique | ru_sni=0)"
   },
   {
@@ -3029,7 +4136,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub106_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 337,
+    "priority": 460,
     "notes": "2026 Pure REALITY (+38 unique | ru_sni=0)"
   },
   {
@@ -3038,7 +4145,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub109_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 338,
+    "priority": 461,
     "notes": "2026 Pure REALITY (+38 unique | ru_sni=0)"
   },
   {
@@ -3047,7 +4154,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub118_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 339,
+    "priority": 462,
     "notes": "2026 Pure REALITY (+38 unique | ru_sni=0)"
   },
   {
@@ -3056,7 +4163,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub120_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 340,
+    "priority": 463,
     "notes": "2026 Pure REALITY (+38 unique | ru_sni=0)"
   },
   {
@@ -3065,7 +4172,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub103_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 341,
+    "priority": 464,
     "notes": "2026 Pure REALITY (+37 unique | ru_sni=0)"
   },
   {
@@ -3074,7 +4181,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub100_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 342,
+    "priority": 465,
     "notes": "2026 Pure REALITY (+34 unique | ru_sni=0)"
   },
   {
@@ -3083,7 +4190,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub111_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 343,
+    "priority": 466,
     "notes": "2026 Pure REALITY (+33 unique | ru_sni=0)"
   },
   {
@@ -3092,7 +4199,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub119_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 344,
+    "priority": 467,
     "notes": "2026 Pure REALITY (+33 unique | ru_sni=0)"
   },
   {
@@ -3101,7 +4208,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub117_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 345,
+    "priority": 468,
     "notes": "2026 Pure REALITY (+32 unique | ru_sni=0)"
   },
   {
@@ -3110,7 +4217,7 @@
     "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/local/main/kr/mob/wifi.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 346,
+    "priority": 469,
     "notes": "2026 Pure REALITY (+30 unique | ru_sni=1)"
   },
   {
@@ -3119,7 +4226,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub115_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 347,
+    "priority": 470,
     "notes": "2026 Pure REALITY (+30 unique | ru_sni=1)"
   },
   {
@@ -3128,7 +4235,7 @@
     "url": "https://raw.githubusercontent.com/ssavnayt/AWCFG-CONFIG-LIST/main/PersikDUMP",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 348,
+    "priority": 471,
     "notes": "2026 Pure REALITY (+29 unique | ru_sni=0)"
   },
   {
@@ -3137,7 +4244,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub108_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 349,
+    "priority": 472,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=0)"
   },
   {
@@ -3146,7 +4253,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub104_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 350,
+    "priority": 473,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=0)"
   },
   {
@@ -3155,7 +4262,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub114_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 351,
+    "priority": 474,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=0)"
   },
   {
@@ -3164,7 +4271,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub121_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 352,
+    "priority": 475,
     "notes": "2026 Pure REALITY (+28 unique | ru_sni=0)"
   },
   {
@@ -3173,7 +4280,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub113_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 353,
+    "priority": 476,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=1)"
   },
   {
@@ -3182,7 +4289,7 @@
     "url": "https://raw.githubusercontent.com/OceaniaVPN/StekloVPN/main/configs/decoded_1460873080_mvmlfet8.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 354,
+    "priority": 477,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=0)"
   },
   {
@@ -3191,7 +4298,7 @@
     "url": "https://raw.githubusercontent.com/OceaniaVPN/StekloVPN/main/configs/decoded_1460873080_mvmlto0c.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 355,
+    "priority": 478,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=0)"
   },
   {
@@ -3200,7 +4307,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub102_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 356,
+    "priority": 479,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=0)"
   },
   {
@@ -3209,7 +4316,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub107_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 357,
+    "priority": 480,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=0)"
   },
   {
@@ -3218,7 +4325,7 @@
     "url": "https://raw.githubusercontent.com/seitcomaev359-sudo/Net09/Boza09/VLESS.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 358,
+    "priority": 481,
     "notes": "2026 Pure REALITY (+27 unique | ru_sni=0)"
   },
   {
@@ -3227,7 +4334,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub101_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 359,
+    "priority": 482,
     "notes": "2026 Pure REALITY (+25 unique | ru_sni=1)"
   },
   {
@@ -3236,7 +4343,7 @@
     "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/master/Base64/Sub112_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 360,
+    "priority": 483,
     "notes": "2026 Pure REALITY (+23 unique | ru_sni=0)"
   },
   {
@@ -3245,7 +4352,7 @@
     "url": "https://raw.githubusercontent.com/HIDDIFYplas/-HIDDIFY_plas/main/101%40HIDDIFY_plas",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 361,
+    "priority": 484,
     "notes": "2026 Pure REALITY (+20 unique | ru_sni=0)"
   },
   {
@@ -3254,7 +4361,7 @@
     "url": "https://raw.githubusercontent.com/OceaniaVPN/StekloVPN/main/configs/decoded_1898757257_mupwcotp.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 362,
+    "priority": 485,
     "notes": "2026 Pure REALITY (+19 unique | ru_sni=2)"
   },
   {
@@ -3263,7 +4370,7 @@
     "url": "https://raw.githubusercontent.com/AkitaFI/config/main/sub/047667ce_full.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 363,
+    "priority": 486,
     "notes": "2026 Pure REALITY (+15 unique | ru_sni=2)"
   },
   {
@@ -3272,7 +4379,7 @@
     "url": "https://raw.githubusercontent.com/DiDiten/HiN-VPN/refs/heads/main/subscription/hiddify/mix",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 364,
+    "priority": 487,
     "notes": "2026 GitHub multi-protocol (+167 unique | R:59 T:25 V:31)"
   },
   {
@@ -3281,7 +4388,7 @@
     "url": "https://raw.githubusercontent.com/v2raynnodes/v2rayfree/main/nodes/blues.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 365,
+    "priority": 488,
     "notes": "2026 GitHub multi-protocol (+138 unique | R:25 T:33 V:15)"
   },
   {
@@ -3290,7 +4397,7 @@
     "url": "https://raw.githubusercontent.com/DiDiten/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 366,
+    "priority": 489,
     "notes": "2026 GitHub multi-protocol (+78 unique | R:27 T:146 V:67)"
   },
   {
@@ -3299,7 +4406,7 @@
     "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/base64/subs/sub6.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 367,
+    "priority": 490,
     "notes": "2026 GitHub multi-protocol (+22 unique | R:180 T:0 V:0)"
   },
   {
@@ -3308,7 +4415,7 @@
     "url": "https://raw.githubusercontent.com/Huibq/TrojanLinks/master/links/vless",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 368,
+    "priority": 491,
     "notes": "2026 GitHub multi-protocol (+20 unique | R:16 T:0 V:0)"
   },
   {
@@ -3317,7 +4424,7 @@
     "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub31_base64.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 369,
+    "priority": 492,
     "notes": "2026 GitHub multi-protocol (+20 unique | R:38 T:3 V:28)"
   },
   {
@@ -3326,7 +4433,7 @@
     "url": "https://raw.githubusercontent.com/aqayerez/MatnOfficial-VPN/refs/heads/main/MatnOfficial#MatnOfficial",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 370,
+    "priority": 493,
     "notes": "2026 GitHub multi-protocol (+19 unique | R:110 T:46 V:9)"
   },
   {
@@ -3335,7 +4442,7 @@
     "url": "https://raw.githubusercontent.com/LoneKingCode/free-proxy-db/refs/heads/main/proxies/all.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 371,
+    "priority": 494,
     "notes": "2026 GitHub multi-protocol (+12 unique | R:13 T:231 V:0)"
   },
   {
@@ -3344,7 +4451,7 @@
     "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/base64/subs/sub5.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 372,
+    "priority": 495,
     "notes": "2026 GitHub multi-protocol (+12 unique | R:70 T:33 V:0)"
   },
   {
@@ -3353,7 +4460,7 @@
     "url": "https://raw.githubusercontent.com/Surfboardv2ray/v2ray-worker-sub/refs/heads/master/providers/providers",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 373,
+    "priority": 496,
     "notes": "2026 GitHub multi-protocol (+2651 unique | R:846 T:1479 V:543)"
   },
   {
@@ -3362,7 +4469,7 @@
     "url": "https://raw.githubusercontent.com/koffecito/Kneta/main/sub/wl.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 374,
+    "priority": 497,
     "notes": "2026 GitHub multi-protocol (+50 unique | R:58 T:1 V:0)"
   },
   {
@@ -3371,7 +4478,7 @@
     "url": "https://raw.githubusercontent.com/koffecito/Kneta/main/sub/fullbl.txt",
     "tier": "global_pool",
     "enabled": true,
-    "priority": 375,
+    "priority": 498,
     "notes": "2026 GitHub multi-protocol (+38 unique | R:114 T:2 V:22)"
   }
 ]

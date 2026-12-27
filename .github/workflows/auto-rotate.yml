@@ -2,7 +2,7 @@ name: NULLGATE Auto-Rotate & Verify Nodes
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "12,42 * * * *"
   workflow_dispatch:
     inputs:
       reason:
@@ -59,7 +59,7 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/20 (v11 Pure VLESS REALITY 375 Sources + 72K Pool + 4-Pool RU_HTTPS)
+      - name: Run NULLGATE shard ${{ matrix.shard }}/20 (v12 Multi-Platform 498 Sources + 3-Page Telegram + Mandatory 4G RU_HTTPS)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
@@ -67,12 +67,12 @@ jobs:
           --shard-index ${{ matrix.shard }}
           --shard-total 20
           --concurrency 110
-          --max-gate2-seconds 260
-          --target-gemini 260
-          --max-per-country-pool 90
-          --ru-candidates 180
-          --max-servers 260
-          --max-per-country 90
+          --max-gate2-seconds 290
+          --target-gemini 320
+          --max-per-country-pool 110
+          --ru-candidates 200
+          --max-servers 320
+          --max-per-country 110
           --output-json /tmp/shard_${{ matrix.shard }}.json
           --skip-sync
 
