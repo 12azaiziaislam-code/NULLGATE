@@ -31,7 +31,7 @@ DEFAULT_SOURCES_PATH = ROOT_DIR / "data" / "sources.json"
 #      (Russian 4G mobile carriers block 8443/7443/high ports even when Wi-Fi allows them)
 #   3) ZERO `*.cloudflare.com` SNIs anywhere (including port 443!)
 #      (Russian TSPU enforces a 16KB TCP stream freeze on all Cloudflare SNIs)
-ALLOWED_REALITY_NETWORKS = {"tcp", "xhttp", "grpc"}
+ALLOWED_REALITY_NETWORKS = {"tcp", "xhttp"}
 ALLOWED_TLS_NETWORKS = {"tcp", "ws", "xhttp", "grpc"}
 UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"

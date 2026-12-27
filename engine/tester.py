@@ -124,6 +124,7 @@ class VerifiedServer:
     ru_verified: int = 0
     ru_nodes_passed: int = 0
     ru_nodes_total: int = 0
+    ru_mobile_passed: int = 0
     google_gl: str = ""
     google_clean: bool = False
     remark: str = ""
@@ -1095,14 +1096,13 @@ async def _verify_via_globalping(
             rtk_loc = rtk_pool[(shard_index * 5 + idx) % len(rtk_pool)]
             metro_loc = metro_res_pool[(shard_index * 7 + idx) % len(metro_res_pool)]
             reg_loc = reg_res_pool[(shard_index * 11 + idx) % len(reg_res_pool)]
-            # Alternate Phase A across ALL 4 real consumer/mobile Russian pools (20 probes instead of 10!)
-            # Eliminates mobile-probe congestion across 24 shards while preserving strict >=2 Russian ISP TLS gate.
-            if (shard_index + idx) % 2 == 0:
-                phase_a_locs = [mob_loc, metro_loc]
-                phase_b_locs = [rtk_loc, reg_loc]
-            else:
-                phase_a_locs = [rtk_loc, reg_loc]
-                phase_b_locs = [mob_loc, metro_loc]
+            # ALWAYS include 1 real Russian 4G Mobile probe (MTS/Beeline) in Phase A so Wi-Fi-only
+            # servers (blocked on 4G!) can NEVER slip through without passing 4G Mobile!
+            broadband_all = [metro_loc, rtk_loc, reg_loc]
+            bb_a = broadband_all[(shard_index + idx) % 3]
+            bb_b = [b for b in broadband_all if b is not bb_a]
+            phase_a_locs = [mob_loc, bb_a]
+            phase_b_locs = bb_b
         else:
             phase_a_locs = [
                 {"country": "RU", "asn": 8359, "limit": 1},
@@ -1113,8 +1113,8 @@ async def _verify_via_globalping(
                 {"country": "RU", "asn": 41733, "limit": 1},
             ]
 
-        async def _run_tls_probe_batch(locs: list[dict[str, Any]]) -> tuple[int, int, list[int], bool]:
-            """Submit & poll a 2-probe Russian HTTPS/TLS measurement. Returns (passed, total, rtts, ok_call)."""
+        async def _run_tls_probe_batch(locs: list[dict[str, Any]]) -> tuple[int, int, int, list[int], bool]:
+            """Submit & poll a 2-probe Russian HTTPS/TLS measurement. Returns (passed, mobile_passed, total, rtts, ok_call)."""
             payload = {
                 "type": "http",
                 "target": target,
@@ -1131,7 +1131,7 @@ async def _verify_via_globalping(
             }
             mid = await _post_measurement(payload, len(locs))
             if not mid:
-                return 0, 0, [], False
+                return 0, 0, 0, [], False
 
             m_data: dict[str, Any] | None = None
             for wait_s in (3.5, 4.0, 4.5):
@@ -1152,10 +1152,11 @@ async def _verify_via_globalping(
                     continue
 
             if not m_data:
-                return 0, 0, [], True
+                return 0, 0, 0, [], True
 
             results = m_data.get("results") or []
             ok_cnt = 0
+            mob_ok_cnt = 0
             rtts: list[int] = []
             for item in results:
                 probe = item.get("probe") or {}
@@ -1201,6 +1202,8 @@ async def _verify_via_globalping(
                 )
                 if tls_completed or cert_reached:
                     ok_cnt += 1
+                    if probe_asn in RU_MOBILE_CARRIER_ASNS:
+                        mob_ok_cnt += 1
                     try:
                         combined = float(tcp_ms or 0) + float(tls_ms or 0)
                         if combined <= 0:
@@ -1208,19 +1211,20 @@ async def _verify_via_globalping(
                         rtts.append(max(12, int(round(combined))))
                     except (TypeError, ValueError):
                         pass
-            return ok_cnt, len(results) or len(locs), rtts, True
+            return ok_cnt, mob_ok_cnt, len(results) or len(locs), rtts, True
 
         async with sem:
-            # --- 2-PHASE ADAPTIVE RU_HTTPS GATE (2x Globalping capacity, ZERO quality loss!) ---
-            # Phase A (2 credits): 1 real 4G Mobile (MTS/Beeline) + 1 Metro Broadband (MGTS/Dom.ru/SkyNET)
-            #   - 0/2 -> reject immediately (saves 50% of all Globalping credits!)
-            #   - 2/2 -> ALREADY passed both 4G Mobile & Metro Broadband -> admit immediately (2 credits!)
-            #   - 1/2 -> Phase B confirmation (2 credits on Rostelecom + Regional) -> admit ONLY if >=2/4!
-            p_a, tot_a, rtts_a, ok_a = await _run_tls_probe_batch(phase_a_locs)
+            # --- 2-PHASE MANDATORY-4G ADAPTIVE RU_HTTPS GATE ---
+            # Phase A (2 credits): ALWAYS 1 real 4G Mobile (MTS/Beeline) + 1 Broadband (MGTS/Dom.ru/Rostelecom/Regional)
+            #   - 0/2 -> reject immediately
+            #   - 2/2 -> PASSED BOTH 4G Mobile & Wi-Fi Broadband -> admit immediately!
+            #   - 1/2 -> if 4G Mobile passed (`mob_a == 1`), run Phase B broadband confirmation (`>=2/4`);
+            #            if 4G Mobile failed (`mob_a == 0`), reject immediately so Wi-Fi-only nodes never break phones!
+            p_a, mob_a, tot_a, rtts_a, ok_a = await _run_tls_probe_batch(phase_a_locs)
             if not ok_a:
                 unchecked_out.append(srv)
                 return
-            if p_a == 0:
+            if p_a == 0 or mob_a == 0:
                 return
 
             total_passed = p_a
@@ -1228,15 +1232,15 @@ async def _verify_via_globalping(
             all_rtts = list(rtts_a)
 
             if p_a == 1:
-                p_b, tot_b, rtts_b, ok_b = await _run_tls_probe_batch(phase_b_locs)
+                p_b, _mob_b, tot_b, rtts_b, ok_b = await _run_tls_probe_batch(phase_b_locs)
                 if ok_b:
                     total_passed += p_b
                     total_tested += tot_b
                     all_rtts.extend(rtts_b)
 
             srv.ru_nodes_total = total_tested or 2
-            if total_passed >= 2 and all_rtts:
-                # Preserve strict >=2 real Russian consumer/mobile carriers requirement!
+            srv.ru_mobile_passed = 1 if mob_a > 0 else 0
+            if total_passed >= 2 and mob_a >= 1 and all_rtts:
                 srv.ru_nodes_passed = total_passed
                 srv.ru_verified = 1
                 best_ms = min(all_rtts)

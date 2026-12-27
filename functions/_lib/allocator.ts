@@ -23,9 +23,6 @@ const AI_GEMINI_DOMAINS = [
   'domain:jules.google.com',
   'domain:clients6.google.com',
   'domain:googleapis.com',
-  'domain:google.com',
-  'domain:gstatic.com',
-  'domain:g.co',
   'domain:chatgpt.com',
   'domain:openai.com',
   'domain:oaistatic.com',
@@ -38,10 +35,30 @@ const AI_GEMINI_DOMAINS = [
   'domain:copilot.microsoft.com',
 ];
 
+// Keep Happ's Ping Check (`gstatic.com/generate_204`, `google.com/generate_204`) on 1-hop `proxy`
+// (strictly ABOVE `geoip:ru -> direct`) so Happ never measures slow 2-hop ping or false `n/a`!
+const GOOGLE_1HOP_PROXY_DOMAINS = [
+  'domain:gstatic.com',
+  'domain:google.com',
+  'domain:googleusercontent.com',
+  'domain:g.co',
+];
+
+// Low-latency European, Nordic & Eurasia egress regions prioritized for Russian users
+const FAST_RU_EGRESS_COUNTRIES = new Set([
+  'SE', 'FI', 'EE', 'LV', 'LT', 'DK', 'NO', 'DE', 'NL', 'PL',
+  'CZ', 'AT', 'CH', 'FR', 'BE', 'LU', 'GB', 'IE', 'RO', 'BG',
+  'SK', 'HU', 'ES', 'IT', 'PT', 'HR', 'SI', 'GR', 'MD', 'TR',
+  'KZ', 'UA', 'US',
+]);
+
+const MAX_ALLOCATED_PING_MS = 900;
+
 export interface CachedServerNode {
   id: string;
   country_code: string;
   country_name: string;
+  flag: string;
   remark: string;
   port: number;
   protocol: string;
@@ -49,6 +66,7 @@ export interface CachedServerNode {
   injected_xray_json: string;
   cluster_key: string;
   ru_nodes_passed: number;
+  ru_mobile_passed: boolean;
   network: string;
   google_gl: string;
   google_clean: boolean;
@@ -60,6 +78,7 @@ interface RawServerDbRow {
   id: string;
   country_code: string;
   country_name: string;
+  flag: string;
   remark: string;
   port: number;
   protocol: string;
@@ -110,7 +129,7 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
 
   const rows = await db
     .prepare(
-      `SELECT id, country_code, country_name, remark, port, protocol, ping_ms, raw_params_json, injected_xray_json
+      `SELECT id, country_code, country_name, flag, remark, port, protocol, ping_ms, raw_params_json, injected_xray_json
        FROM servers
        WHERE is_active = 1
        ORDER BY ping_ms ASC`
@@ -123,6 +142,7 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     if (!raw.startsWith('{') || !raw.endsWith('}')) continue;
     let clusterKey = r.id;
     let ruNodesPassed = 1;
+    let ruMobilePassed = true;
     let network = 'tcp';
     let googleGl = '';
     let googleClean = false;
@@ -134,6 +154,7 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
           uuid?: string;
           publicKey?: string;
           ruNodesPassed?: number;
+          ruMobilePassed?: number | boolean;
           network?: string;
           googleGl?: string;
           googleClean?: boolean;
@@ -145,6 +166,11 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         }
         if (typeof rp.ruNodesPassed === 'number') {
           ruNodesPassed = rp.ruNodesPassed;
+        }
+        if (typeof rp.ruMobilePassed === 'boolean') {
+          ruMobilePassed = rp.ruMobilePassed;
+        } else if (typeof rp.ruMobilePassed === 'number') {
+          ruMobilePassed = rp.ruMobilePassed > 0;
         }
         if (typeof rp.network === 'string' && rp.network) {
           network = rp.network.toLowerCase();
@@ -165,10 +191,15 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         // non-fatal
       }
     }
+    // Exclude gRPC (0% pass rate on Russian 4G & Wi-Fi)
+    if (network === 'grpc' || r.protocol.toUpperCase().includes('GRPC')) {
+      continue;
+    }
     nodes.push({
       id: r.id,
       country_code: r.country_code,
       country_name: r.country_name,
+      flag: r.flag || '🌐',
       remark: r.remark,
       port: r.port,
       protocol: r.protocol,
@@ -176,6 +207,7 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
       injected_xray_json: raw,
       cluster_key: clusterKey,
       ru_nodes_passed: ruNodesPassed,
+      ru_mobile_passed: ruMobilePassed,
       network,
       google_gl: googleGl,
       google_clean: googleClean,
@@ -184,8 +216,14 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     });
   }
 
-  // Prioritize: native Google-clean GeoIP (1-hop Gemini) -> highest RU carrier score -> mobile port -> TCP REALITY -> lowest ping
+  // Prioritize: 4G-mobile verified -> TCP REALITY over XHTTP -> native Google-clean GeoIP -> highest RU score -> mobile port -> lowest ping
   nodes.sort((a, b) => {
+    if (a.ru_mobile_passed !== b.ru_mobile_passed) {
+      return a.ru_mobile_passed ? -1 : 1;
+    }
+    const aTcp = a.network === 'tcp' ? 0 : 1;
+    const bTcp = b.network === 'tcp' ? 0 : 1;
+    if (aTcp !== bTcp) return aTcp - bTcp;
     if (a.google_clean !== b.google_clean) {
       return a.google_clean ? -1 : 1;
     }
@@ -195,12 +233,6 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     const aPort = MOBILE_FRIENDLY_PORTS.has(a.port) ? 0 : 1;
     const bPort = MOBILE_FRIENDLY_PORTS.has(b.port) ? 0 : 1;
     if (aPort !== bPort) return aPort - bPort;
-    const aNet = a.network === 'tcp' ? 0 : a.network === 'grpc' ? 1 : 2;
-    const bNet = b.network === 'tcp' ? 0 : b.network === 'grpc' ? 1 : 2;
-    if (aNet !== bNet) return aNet - bNet;
-    const aRel = a.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
-    const bRel = b.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
-    if (aRel !== bRel) return aRel - bRel;
     return a.ping_ms - b.ping_ms;
   });
 
@@ -231,6 +263,22 @@ export async function selectServersForUser(
     const filtered = fullPool.filter((n) => allowedSet.has((n.country_code || '').toUpperCase()));
     if (filtered.length > 0) {
       pool = filtered;
+    }
+  } else {
+    // Filter out distant high-latency regions (Nigeria/Japan/Singapore) & >900ms laggy servers
+    // whenever we have enough fast EU/Nordic/Eurasia servers to fill the user's subscription!
+    const fastEu = fullPool.filter(
+      (n) =>
+        FAST_RU_EGRESS_COUNTRIES.has((n.country_code || '').toUpperCase()) &&
+        n.ping_ms <= MAX_ALLOCATED_PING_MS
+    );
+    if (fastEu.length >= targetCount) {
+      pool = fastEu;
+    } else {
+      const fastAny = fullPool.filter((n) => n.ping_ms <= MAX_ALLOCATED_PING_MS);
+      if (fastAny.length >= targetCount) {
+        pool = fastAny;
+      }
     }
   }
 
@@ -286,6 +334,12 @@ export async function selectServersForUser(
   }
 
   selected.sort((a, b) => {
+    if (a.ru_mobile_passed !== b.ru_mobile_passed) {
+      return a.ru_mobile_passed ? -1 : 1;
+    }
+    const aTcp = a.network === 'tcp' ? 0 : 1;
+    const bTcp = b.network === 'tcp' ? 0 : 1;
+    if (aTcp !== bTcp) return aTcp - bTcp;
     if (a.google_clean !== b.google_clean) {
       return a.google_clean ? -1 : 1;
     }
@@ -308,19 +362,21 @@ function extractProxyOutbound(rawXrayJson: string): Record<string, unknown> | nu
 
 /**
  * Dynamically upgrades each server's Happ Xray JSON with:
- * 1) Strict UDP/443 QUIC block on Google/Gemini/AI domains (eliminates Android Gemini QUIC leaks)
- * 2) Explicit AI/Gemini routing rule placed ABOVE `geoip:ru -> direct` (prevents Russian GGC leaks)
- * 3) Zero-server-loss Smart AI-Hop (`dialerProxy: "proxy"`): if the primary server's IP is
- *    Google-internally tagged as `RU` (`!google_clean`), chains ONLY Gemini/AI domains through a
- *    live, verified `google_clean === true` relay from D1 while keeping YouTube/Telegram/Web 1-hop fast!
+ * 1) Clean sequential per-user remark (no duplicates like `Kazakhstan` x2 or gaps like `Sweden #5`!)
+ * 2) Strict UDP/443 QUIC block ONLY on Gemini/AI domains (eliminates Android Gemini QUIC leaks)
+ * 3) Explicit AI/Gemini routing -> `ai-proxy` (or `proxy` if native clean) ABOVE `geoip:ru -> direct`
+ * 4) Explicit 1-hop `proxy` routing for `gstatic.com` / `google.com` so Happ's Ping Check ALWAYS
+ *    measures true fast 1-hop latency without 2nd-hop inflation or false `n/a`!
  */
 function enhanceServerConfigForGemini(
   node: CachedServerNode,
+  cleanRemark: string,
   cleanRelayOutbounds: Array<{ id: string; clusterKey: string; subnet16: string; outbound: Record<string, unknown> }>,
   relaySlot: number
 ): string {
   try {
     const cfg = JSON.parse(node.injected_xray_json) as {
+      remarks?: string;
       outbounds?: Array<Record<string, unknown>>;
       routing?: {
         domainMatcher?: string;
@@ -328,8 +384,9 @@ function enhanceServerConfigForGemini(
         rules?: Array<Record<string, unknown>>;
       };
     };
+    cfg.remarks = cleanRemark;
     if (!Array.isArray(cfg.outbounds) || cfg.outbounds.length === 0) {
-      return node.injected_xray_json;
+      return JSON.stringify(cfg);
     }
 
     // Remove any stale `ai-proxy` outbound before deciding whether to inject a fresh live one
@@ -364,10 +421,11 @@ function enhanceServerConfigForGemini(
       const cleanedRules: Array<Record<string, unknown>> = [];
       for (const rule of cfg.routing.rules) {
         if (!rule || typeof rule !== 'object') continue;
-        // Strip previous AI/Gemini rules so we never duplicate them
+        // Strip previous AI/Gemini or Google-1hop rules so we never duplicate them
         if (
           Array.isArray(rule.domain) &&
-          rule.domain.includes('domain:gemini.google.com')
+          (rule.domain.includes('domain:gemini.google.com') ||
+            rule.domain.includes('domain:gstatic.com'))
         ) {
           continue;
         }
@@ -399,9 +457,14 @@ function enhanceServerConfigForGemini(
           domain: AI_GEMINI_DOMAINS,
           outboundTag: aiTargetTag,
         },
+        {
+          type: 'field',
+          domain: GOOGLE_1HOP_PROXY_DOMAINS,
+          outboundTag: 'proxy',
+        },
       ];
 
-      // Place AI rules right after bittorrent (and strictly BEFORE `geoip:ru -> direct`)
+      // Place AI + Google-1hop rules right after bittorrent (and strictly BEFORE `geoip:ru -> direct`)
       const btIdx = cleanedRules.findIndex(
         (r) => Array.isArray(r.protocol) && r.protocol.includes('bittorrent')
       );
@@ -456,9 +519,16 @@ export async function buildUserHappPayload(
     if (cleanRelays.length >= 10) break;
   }
 
+  // Assign clean sequential per-user remarks (`🇸🇪 Sweden`, `🇸🇪 Sweden #2`, `🇰🇿 Kazakhstan`, `🇰🇿 Kazakhstan #2`)
+  const perCountryCount = new Map<string, number>();
   const userSlot = fnv1aHash(`${user.id}:${Number(user.sub_salt) || 0}`);
-  const enhanced = selected.map((s, idx) =>
-    enhanceServerConfigForGemini(s, cleanRelays, userSlot + idx)
-  );
+  const enhanced = selected.map((s, idx) => {
+    const cc = (s.country_code || 'XX').toUpperCase();
+    const cnt = (perCountryCount.get(cc) ?? 0) + 1;
+    perCountryCount.set(cc, cnt);
+    const cleanRemark =
+      cnt === 1 ? `${s.flag} ${s.country_name}` : `${s.flag} ${s.country_name} #${cnt}`;
+    return enhanceServerConfigForGemini(s, cleanRemark, cleanRelays, userSlot + idx);
+  });
   return `[${enhanced.join(',')}]`;
 }

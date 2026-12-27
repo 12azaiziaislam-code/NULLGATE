@@ -59,9 +59,6 @@ AI_GEMINI_DOMAINS: list[str] = [
     "domain:jules.google.com",
     "domain:clients6.google.com",
     "domain:googleapis.com",
-    "domain:google.com",
-    "domain:gstatic.com",
-    "domain:g.co",
     "domain:chatgpt.com",
     "domain:openai.com",
     "domain:oaistatic.com",
@@ -72,6 +69,14 @@ AI_GEMINI_DOMAINS: list[str] = [
     "domain:grok.com",
     "domain:x.ai",
     "domain:copilot.microsoft.com",
+]
+
+# Keep Happ Ping Check (`gstatic.com/generate_204`, `google.com`) on 1-hop `proxy` (above `geoip:ru -> direct`)
+GOOGLE_1HOP_PROXY_DOMAINS: list[str] = [
+    "domain:gstatic.com",
+    "domain:google.com",
+    "domain:googleusercontent.com",
+    "domain:g.co",
 ]
 
 # Rule 4: Complete deduplicated Russian domestic split-tunneling domains & regexps
@@ -544,6 +549,11 @@ def build_production_config(
                     "type": "field",
                     "domain": AI_GEMINI_DOMAINS,
                     "outboundTag": ai_target_tag,
+                },
+                {
+                    "type": "field",
+                    "domain": GOOGLE_1HOP_PROXY_DOMAINS,
+                    "outboundTag": "proxy",
                 },
                 {
                     "type": "field",
