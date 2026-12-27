@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from dataclasses import asdict
 import json
 import os
 import sys
@@ -224,8 +225,11 @@ async def run_pipeline(args: argparse.Namespace) -> int:
         if args.shard_total > 1
         else ""
     )
-    print(f"{shard_tag}[1/4] Harvesting VLESS REALITY/TLS sources from data/sources.json...")
-    candidates, harvest_meta = await harvest_sources(DEFAULT_SOURCES_PATH)
+    print(f"{shard_tag}[1/4] Harvesting VLESS REALITY + Hysteria2 Salamander sources from data/sources.json...")
+    candidates, harvest_meta = await harvest_sources(
+        DEFAULT_SOURCES_PATH,
+        shard_index=args.shard_index,
+    )
     print(
         f"      Sources OK: {harvest_meta['sources_ok']}/{harvest_meta['sources_total']} | "
         f"Raw VLESS: {harvest_meta['raw_vless_links']} | "
@@ -271,6 +275,26 @@ async def run_pipeline(args: argparse.Namespace) -> int:
             f"{k}={v}" for k, v in list(gemini_stats["failure_breakdown"].items())[:5]
         )
         print(f"      Top rejections: {top_errs}")
+
+    if args.gate2_only:
+        finished_at = int(time.time())
+        out_path = Path(args.output_json or f"/tmp/g2_shard_{args.shard_index}.json")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        bundle = {
+            "shard_index": args.shard_index,
+            "shard_total": args.shard_total,
+            "started_at": started_at,
+            "finished_at": finished_at,
+            "harvest_meta": harvest_meta,
+            "gemini_stats": gemini_stats,
+            "candidates": [asdict(srv) for srv in gemini_verified],
+        }
+        out_path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+        print(
+            f"[SHARD-G2] Wrote {len(gemini_verified)} Gate-2 Gemini-verified candidates "
+            f"to {out_path} ({finished_at - started_at}s)."
+        )
+        return 0
 
     print(
         f"{shard_tag}[3/4] Running Russia TCP reachability check via Globalping + check-host.net "
@@ -415,6 +439,11 @@ def parse_args() -> argparse.Namespace:
         "--skip-sync",
         action="store_true",
         help="Skip remote API sync even if SYNC_API_URL is set.",
+    )
+    parser.add_argument(
+        "--gate2-only",
+        action="store_true",
+        help="Stop after Gate 2 (Xray + Gemini + GeoIP) and export raw VerifiedServer candidates for decongested Gate 3.",
     )
     return parser.parse_args()
 

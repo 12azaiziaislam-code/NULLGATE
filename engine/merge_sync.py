@@ -158,7 +158,11 @@ async def run_merge(args: argparse.Namespace) -> int:
 
     started_at = min(int(s.get("started_at", int(time.time()))) for s in shards)
     finished_at = int(time.time())
-    harvest_meta = shards[0].get("harvest_meta") or {}
+    harvest_meta = max(
+        (s.get("harvest_meta") or {} for s in shards),
+        key=lambda m: int(m.get("sources_ok") or 0),
+        default={},
+    )
 
     total_tested = sum(int((s.get("gemini_stats") or {}).get("tested", 0)) for s in shards)
     total_gemini = sum(int((s.get("gemini_stats") or {}).get("gemini_verified", 0)) for s in shards)

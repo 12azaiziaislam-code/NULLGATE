@@ -20,7 +20,7 @@ concurrency:
 jobs:
   scan-shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
@@ -59,32 +59,80 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/20 (v14 624 Sources + VLESS REALITY + Hysteria2 QUIC + Dual-4G)
+      - name: Stage 1 Gate-2 Shard ${{ matrix.shard }}/20 (624 Sources + REALITY + HY2 Salamander)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
           python engine/main.py
           --shard-index ${{ matrix.shard }}
           --shard-total 20
-          --concurrency 110
-          --max-gate2-seconds 260
-          --target-gemini 320
+          --gate2-only
+          --concurrency 75
+          --max-gate2-seconds 220
+          --target-gemini 350
           --max-per-country-pool 110
-          --ru-candidates 200
-          --max-servers 320
-          --max-per-country 110
-          --output-json /tmp/shard_${{ matrix.shard }}.json
+          --output-json /tmp/g2_shard_${{ matrix.shard }}.json
           --skip-sync
 
-      - name: Upload shard artifact
+      - name: Upload Gate-2 artifact
         uses: actions/upload-artifact@v7
         with:
-          name: nullgate-shard-${{ matrix.shard }}
-          path: /tmp/shard_${{ matrix.shard }}.json
+          name: nullgate-g2-${{ matrix.shard }}
+          path: /tmp/g2_shard_${{ matrix.shard }}.json
+          retention-days: 1
+
+  ru-verify:
+    needs: scan-shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        ru_shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "engine/requirements.txt"
+
+      - name: Install Python dependencies
+        run: pip install -r engine/requirements.txt
+
+      - name: Download all Gate-2 candidate artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: nullgate-g2-*
+          path: /tmp/g2
+
+      - name: Stage 2 Decongested RU 4G + Broadband Verify ${{ matrix.ru_shard }}/6
+        env:
+          TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
+        run: >
+          python engine/ru_verify_shard.py
+          --input-dir /tmp/g2
+          --ru-shard ${{ matrix.ru_shard }}
+          --ru-total 6
+          --concurrency 2
+          --ru-candidates 140
+          --max-servers 200
+          --max-per-country 45
+          --output-json /tmp/shard_${{ matrix.ru_shard }}.json
+
+      - name: Upload verified RU shard artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: nullgate-shard-${{ matrix.ru_shard }}
+          path: /tmp/shard_${{ matrix.ru_shard }}.json
           retention-days: 1
 
   merge-and-sync:
-    needs: scan-shard
+    needs: ru-verify
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -102,7 +150,7 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r engine/requirements.txt
 
-      - name: Download all shard artifacts
+      - name: Download all RU-verified shard artifacts
         uses: actions/download-artifact@v8
         with:
           pattern: nullgate-shard-*

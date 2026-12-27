@@ -1110,7 +1110,7 @@ async def _verify_via_globalping(
         "User-Agent": "NULLGATE-Engine/6.2",
     }
     if shard_index > 0:
-        await asyncio.sleep(0.45 * (shard_index % 12))
+        await asyncio.sleep(1.8 * (shard_index % 12))
 
     mobile_pool, rtk_pool, metro_res_pool, reg_res_pool = await _discover_ru_carrier_pools(session)
     has_live_pools = bool(mobile_pool and rtk_pool and metro_res_pool and reg_res_pool)
@@ -1132,6 +1132,8 @@ async def _verify_via_globalping(
             if rate_limited or remaining_credits < cost:
                 return ""
             remaining_credits -= cost
+            # Polite 250ms pacing prevents burst-flooding Russia's 2 mobile Globalping probes!
+            await asyncio.sleep(0.25)
 
         for attempt in range(2):
             try:
@@ -1499,18 +1501,19 @@ async def verify_russia_reachability(
     max_per_country: int = 24,
     shard_index: int = 0,
     submit_delay_s: float = 1.5,
+    concurrency: int = 2,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Gate 3: Load-balanced 3-Carrier Russia HTTPS/TLS reachability verification."""
+    """Gate 3: Decongested Dual-Carrier 4G + Consumer ISP Russia HTTPS/TLS verification."""
     shortlist = _select_diverse_shortlist(candidates, top_n)
     if not shortlist:
         return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
 
-    connector = aiohttp.TCPConnector(limit=20, force_close=False)
+    connector = aiohttp.TCPConnector(limit=16, force_close=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         ru_verified_list, _unchecked, gp_meta = await _verify_via_globalping(
             session,
             shortlist,
-            concurrency=3,
+            concurrency=max(1, concurrency),
             shard_index=shard_index,
         )
         ch_nodes: list[str] = []

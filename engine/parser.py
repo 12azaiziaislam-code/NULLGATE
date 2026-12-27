@@ -489,7 +489,9 @@ def parse_hysteria2_uri(
 
     obfs = get_param("obfs", "").lower()
     obfs_pwd = get_param("obfs-password") or get_param("obfs_password") or ""
-    if obfs and obfs != "salamander":
+    # Empirically proven from live Russian ISP: plain QUIC Hysteria2 is 0/3 (0%) while
+    # Salamander-obfuscated Hysteria2 is 100% (235ms). Strictly require Salamander obfs!
+    if obfs != "salamander" or not obfs_pwd:
         return None
 
     fp_hash = compute_fingerprint_hash(address, port, auth, obfs_pwd, "hysteria")
@@ -727,50 +729,64 @@ TG_BEFORE_RE = re.compile(r'href="/s/[^"?]+\?before=(\d+)"')
 async def _fetch_source(
     session: aiohttp.ClientSession,
     source: dict[str, Any],
-    timeout_s: float = 10.0,
+    timeout_s: float = 12.0,
 ) -> tuple[dict[str, Any], str | None, str | None]:
     url = source["url"]
-    try:
-        async with session.get(
-            url,
-            timeout=aiohttp.ClientTimeout(total=timeout_s),
-            headers={"User-Agent": USER_AGENT},
-        ) as resp:
-            if resp.status != 200:
-                return source, None, f"HTTP {resp.status}"
-            body = await resp.text(errors="ignore")
-            # For live Telegram public channels (`https://t.me/s/<channel>`), walk 1 page back
-            # (`?before=<msg_id>`) so we double fresh messages without slowing shard startup!
-            if url.startswith("https://t.me/s/") and "tgme_widget_message" in body:
-                m = TG_BEFORE_RE.search(body)
-                if m:
-                    try:
-                        async with session.get(
-                            f"{url}?before={m.group(1)}",
-                            timeout=aiohttp.ClientTimeout(total=6.0),
-                            headers={"User-Agent": USER_AGENT},
-                        ) as r2:
-                            if r2.status == 200:
-                                body = body + "\n" + (await r2.text(errors="ignore"))
-                    except Exception:
-                        pass
-            return source, body, None
-    except Exception as exc:
-        return source, None, str(exc)
+    last_err = ""
+    for attempt in range(2):
+        try:
+            async with session.get(
+                url,
+                timeout=aiohttp.ClientTimeout(total=timeout_s),
+                headers={"User-Agent": USER_AGENT},
+            ) as resp:
+                if resp.status != 200:
+                    last_err = f"HTTP {resp.status}"
+                    if resp.status in (429, 500, 502, 503, 504) and attempt == 0:
+                        await asyncio.sleep(1.5)
+                        continue
+                    return source, None, last_err
+                body = await resp.text(errors="ignore")
+                # For live Telegram public channels (`https://t.me/s/<channel>`), walk 1 page back
+                # (`?before=<msg_id>`) so we double fresh messages without slowing shard startup!
+                if url.startswith("https://t.me/s/") and "tgme_widget_message" in body:
+                    m = TG_BEFORE_RE.search(body)
+                    if m:
+                        try:
+                            async with session.get(
+                                f"{url}?before={m.group(1)}",
+                                timeout=aiohttp.ClientTimeout(total=6.0),
+                                headers={"User-Agent": USER_AGENT},
+                            ) as r2:
+                                if r2.status == 200:
+                                    body = body + "\n" + (await r2.text(errors="ignore"))
+                        except Exception:
+                            pass
+                return source, body, None
+        except Exception as exc:
+            last_err = str(exc)
+            if attempt == 0:
+                await asyncio.sleep(1.5)
+                continue
+    return source, None, last_err or "fetch failed"
 
 
 async def harvest_sources(
     sources_path: Path = DEFAULT_SOURCES_PATH,
     max_per_source: int = 12000,
+    shard_index: int = 0,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
-    """Fetch all enabled sources concurrently, parse VLESS/Trojan/VMess TLS, deduplicate, and prioritize."""
+    """Fetch all enabled sources concurrently, parse VLESS/Hysteria2-Salamander, deduplicate, and prioritize."""
+    if shard_index > 0:
+        await asyncio.sleep(0.65 * (shard_index % 20))
+
     sources = load_sources(sources_path)
     source_stats: list[dict[str, Any]] = []
     seen_fingerprints: dict[str, ParsedNode] = {}
     seen_host_sni: set[str] = set()
     total_raw_links = 0
 
-    connector = aiohttp.TCPConnector(limit=120, ssl=False)
+    connector = aiohttp.TCPConnector(limit=55, ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         tasks = [_fetch_source(session, src) for src in sources]
         results = await asyncio.gather(*tasks)
@@ -896,9 +912,8 @@ async def harvest_sources(
                 break
             idx += 1
 
-    # Interleave all valid-cert Hysteria2 QUIC/Salamander nodes near the front (1 HY2 per 4 REALITY)
-    # so the ~1,000 high-survival Hysteria2 nodes across all 624 sources are ALWAYS tested
-    # rather than buried behind 50,000+ REALITY links in global_pool!
+    # Interleave Salamander Hysteria2 nodes using step 7 (coprime with 20 shards!)
+    # so they distribute evenly across ALL 20 shards instead of bunching in 4 shards!
     hy2_nodes = [n for n in nodes if n.protocol == "hysteria"]
     other_nodes = [n for n in nodes if n.protocol != "hysteria"]
     if hy2_nodes:
@@ -906,8 +921,8 @@ async def harvest_sources(
         hi = 0
         oi = 0
         while hi < len(hy2_nodes) and oi < len(other_nodes):
-            interleaved.extend(other_nodes[oi : oi + 4])
-            oi += 4
+            interleaved.extend(other_nodes[oi : oi + 6])
+            oi += 6
             interleaved.append(hy2_nodes[hi])
             hi += 1
         interleaved.extend(hy2_nodes[hi:])
