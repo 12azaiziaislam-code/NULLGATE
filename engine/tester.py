@@ -13,6 +13,7 @@ import asyncio
 import ipaddress
 import json
 import os
+import re
 import shutil
 import socket
 import tempfile
@@ -121,6 +122,8 @@ class VerifiedServer:
     ru_verified: int = 0
     ru_nodes_passed: int = 0
     ru_nodes_total: int = 0
+    google_gl: str = ""
+    google_clean: bool = False
     remark: str = ""
     checked_at: int = 0
 
@@ -263,6 +266,45 @@ async def _check_gemini(
         return False, MAX_LATENCY_MS + 1, f"error:{type(exc).__name__}"
 
 
+_YT_GL_RE = re.compile(rb'"(?:GL|countryCode)":"([A-Z]{2})"')
+
+
+async def _check_google_internal_gl(session: aiohttp.ClientSession) -> tuple[str, bool]:
+    """Query Google's own internal IP GeoIP database via youtube.com/red (~65KB stream).
+
+    Detects European VPS IPs that Google internally re-geolocated to RU/BY/CN/HK
+    (causing Gemini error 1060 even when MaxMind/country.is reports NL/DE/SE/FI).
+    Returns (google_gl, is_clean_for_gemini).
+    """
+    headers = {
+        "User-Agent": DESKTOP_UA,
+        "Accept-Language": "en-US,en;q=0.9",
+        "Cookie": "SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiAo_CmBg",
+    }
+    try:
+        async with session.get(
+            "https://www.youtube.com/red",
+            headers=headers,
+            allow_redirects=True,
+            max_redirects=5,
+            timeout=aiohttp.ClientTimeout(total=5.5),
+        ) as resp:
+            if resp.status != 200:
+                return "", False
+            buf = b""
+            async for chunk in resp.content.iter_chunked(32768):
+                buf += chunk
+                m = _YT_GL_RE.search(buf)
+                if m:
+                    gl = m.group(1).decode("ascii", errors="ignore").upper()
+                    return gl, (len(gl) == 2 and gl not in BLOCKED_EXIT_COUNTRIES)
+                if len(buf) >= 262144:
+                    break
+    except Exception:
+        pass
+    return "", False
+
+
 async def _lookup_exit_geoip(
     session: aiohttp.ClientSession,
 ) -> tuple[str, str, str] | None:
@@ -359,6 +401,8 @@ async def _test_single_node(
             if cc in BLOCKED_EXIT_COUNTRIES:
                 return None, f"blocked_exit_country:{cc}"
 
+            google_gl, google_clean = await _check_google_internal_gl(session)
+
             return (
                 VerifiedServer(
                     node=node,
@@ -369,6 +413,8 @@ async def _test_single_node(
                     ping_ms=ping_ms,
                     gemini_verified=1,
                     ru_verified=0,
+                    google_gl=google_gl,
+                    google_clean=google_clean,
                     checked_at=int(time.time()),
                 ),
                 "ok",
@@ -574,6 +620,8 @@ async def _probe_node_via_port(
                 if cc in BLOCKED_EXIT_COUNTRIES:
                     return None, f"blocked_exit_country:{cc}"
 
+                google_gl, google_clean = await _check_google_internal_gl(session)
+
                 return (
                     VerifiedServer(
                         node=node,
@@ -584,6 +632,8 @@ async def _probe_node_via_port(
                         ping_ms=ping_ms,
                         gemini_verified=1,
                         ru_verified=0,
+                        google_gl=google_gl,
+                        google_clean=google_clean,
                         checked_at=int(time.time()),
                     ),
                     "ok",

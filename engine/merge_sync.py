@@ -40,8 +40,8 @@ def _extract_uuid(rec: dict[str, Any]) -> str:
     return ""
 
 
-def _record_rank(rec: dict[str, Any]) -> tuple[float, int, int, int]:
-    """Rank 100%-pass RU TLS ratio (2/2, 4/4) -> mobile port -> TCP REALITY -> lowest RU ping."""
+def _record_rank(rec: dict[str, Any]) -> tuple[float, int, int, int, int]:
+    """Rank 100%-pass RU TLS ratio -> native Google-clean GeoIP -> mobile port -> TCP REALITY -> lowest ping."""
     ru_passed = int(rec.get("ru_nodes_passed") or 0)
     ru_total = max(1, int(rec.get("ru_nodes_total") or 2))
     pass_ratio = ru_passed / ru_total
@@ -49,8 +49,19 @@ def _record_rank(rec: dict[str, Any]) -> tuple[float, int, int, int]:
     proto = str(rec.get("protocol") or "").upper()
     is_tcp_reality = 0 if ("TCP" in proto and "REALITY" in proto) else 1
     ping = int(rec.get("ping_ms") or 9999)
+    google_clean = 1
+    raw = rec.get("raw_params_json")
+    if isinstance(raw, str):
+        try:
+            if json.loads(raw).get("googleClean") is True:
+                google_clean = 0
+        except Exception:
+            pass
+    elif isinstance(raw, dict) and raw.get("googleClean") is True:
+        google_clean = 0
     return (
         -pass_ratio,
+        google_clean,
         0 if port in MOBILE_FRIENDLY_PORTS else 1,
         is_tcp_reality,
         ping,

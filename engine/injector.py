@@ -28,13 +28,50 @@ FINALMASK_TCP_FRAGMENT: dict[str, Any] = {
     ]
 }
 
-# Rule 2: Push notification services routed direct so mobile notifications never stall
+# Rule 2: Apple push notification services routed direct so mobile notifications never stall
 PUSH_NOTIFICATION_DOMAINS: list[str] = [
-    "domain:mtalk.google.com",
     "domain:push.apple.com",
     "domain:api.push.apple.com",
     "domain:push-apple.com.akadns.net",
     "regexp:^.*-courier\\.push\\.apple\\.com$",
+]
+
+# Rule 3: Explicit AI & Google Gemini domains routed strictly BEFORE `geoip:ru -> direct`
+# Prevents Google Russian GGC IPs from leaking to `direct` and enables seamless `ai-proxy`
+# 2-hop clean-GeoIP routing on European servers whose IP Google internally tagged as `RU`.
+AI_GEMINI_DOMAINS: list[str] = [
+    "domain:gemini.google.com",
+    "domain:bard.google.com",
+    "domain:aistudio.google.com",
+    "domain:ai.google.dev",
+    "domain:makersuite.google.com",
+    "domain:generativelanguage.googleapis.com",
+    "domain:alkalimakersuite-pa.clients6.google.com",
+    "domain:robinfrontend-pa.googleapis.com",
+    "domain:proactivebackend-pa.googleapis.com",
+    "domain:geller-pa.googleapis.com",
+    "domain:assistant-s3-pa.googleapis.com",
+    "domain:scone-pa.clients6.google.com",
+    "domain:waa-pa.clients6.google.com",
+    "domain:notebooklm.google.com",
+    "domain:labs.google",
+    "domain:deepmind.google",
+    "domain:jules.google.com",
+    "domain:clients6.google.com",
+    "domain:googleapis.com",
+    "domain:google.com",
+    "domain:gstatic.com",
+    "domain:g.co",
+    "domain:chatgpt.com",
+    "domain:openai.com",
+    "domain:oaistatic.com",
+    "domain:oaiusercontent.com",
+    "domain:claude.ai",
+    "domain:anthropic.com",
+    "domain:perplexity.ai",
+    "domain:grok.com",
+    "domain:x.ai",
+    "domain:copilot.microsoft.com",
 ]
 
 # Rule 4: Complete deduplicated Russian domestic split-tunneling domains & regexps
@@ -393,8 +430,58 @@ def build_batch_prune_config(
     }
 
 
-def build_production_config(node: ParsedNode, remark: str) -> dict[str, Any]:
-    """Build the full Happ-compatible production Xray JSON with finalmask + RU split-tunneling."""
+def build_production_config(
+    node: ParsedNode,
+    remark: str,
+    ai_relay_outbound: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build the full Happ-compatible production Xray JSON with RU split-tunneling & Gemini AI routing."""
+    outbounds: list[dict[str, Any]] = [
+        # Pure native VLESS/Trojan/VMess without aggressive 10-20B tiny-MSS fragmentation:
+        # A/B proven on Russian Wi-Fi: RU_HTTPS 4/4 REALITY servers drop with 10-20B fragment
+        # (`FAIL`) yet connect cleanly in 253ms without tiny-packet fragmentation!
+        _build_proxy_outbound(node, inject_finalmask=False),
+    ]
+
+    ai_target_tag = "proxy"
+    if ai_relay_outbound is not None:
+        ai_ob = dict(ai_relay_outbound)
+        ai_ob["tag"] = "ai-proxy"
+        stream_copy = dict(ai_ob.get("streamSettings") or {})
+        sockopt_copy = dict(stream_copy.get("sockopt") or {})
+        sockopt_copy["dialerProxy"] = "proxy"
+        stream_copy["sockopt"] = sockopt_copy
+        ai_ob["streamSettings"] = stream_copy
+        outbounds.append(ai_ob)
+        ai_target_tag = "ai-proxy"
+
+    outbounds.extend(
+        [
+            {
+                "tag": "direct",
+                "protocol": "freedom",
+                "streamSettings": {
+                    "sockopt": {
+                        "domainStrategy": "ForceIPv4",
+                    }
+                },
+            },
+            {
+                "tag": "block",
+                "protocol": "blackhole",
+                "settings": {
+                    "response": {
+                        "type": "http",
+                    }
+                },
+            },
+            {
+                "tag": "dns-out",
+                "protocol": "dns",
+            },
+        ]
+    )
+
     return {
         "remarks": remark,
         "log": {
@@ -436,34 +523,7 @@ def build_production_config(node: ParsedNode, remark: str) -> dict[str, Any]:
                 },
             },
         ],
-        "outbounds": [
-            # Pure native VLESS REALITY without aggressive 10-20B tiny-MSS fragmentation:
-            # A/B proven on Russian Wi-Fi: RU_HTTPS 4/4 REALITY servers drop with 10-20B fragment
-            # (`FAIL`) yet connect cleanly in 253ms without tiny-packet fragmentation!
-            _build_proxy_outbound(node, inject_finalmask=False),
-            {
-                "tag": "direct",
-                "protocol": "freedom",
-                "streamSettings": {
-                    "sockopt": {
-                        "domainStrategy": "ForceIPv4",
-                    }
-                },
-            },
-            {
-                "tag": "block",
-                "protocol": "blackhole",
-                "settings": {
-                    "response": {
-                        "type": "http",
-                    }
-                },
-            },
-            {
-                "tag": "dns-out",
-                "protocol": "dns",
-            },
-        ],
+        "outbounds": outbounds,
         "routing": {
             "domainMatcher": "hybrid",
             "domainStrategy": "IPIfNonMatch",
@@ -472,6 +532,18 @@ def build_production_config(node: ParsedNode, remark: str) -> dict[str, Any]:
                     "type": "field",
                     "protocol": ["bittorrent"],
                     "outboundTag": "direct",
+                },
+                {
+                    "type": "field",
+                    "network": "udp",
+                    "port": "443",
+                    "domain": AI_GEMINI_DOMAINS,
+                    "outboundTag": "block",
+                },
+                {
+                    "type": "field",
+                    "domain": AI_GEMINI_DOMAINS,
+                    "outboundTag": ai_target_tag,
                 },
                 {
                     "type": "field",

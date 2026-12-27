@@ -54,6 +54,8 @@ def _build_sync_payload(verified_servers: list[VerifiedServer]) -> list[dict[str
         raw_params["geminiPingMs"] = srv.gemini_ping_ms
         raw_params["ruNodesPassed"] = srv.ru_nodes_passed
         raw_params["ruNodesTotal"] = srv.ru_nodes_total
+        raw_params["googleGl"] = srv.google_gl
+        raw_params["googleClean"] = srv.google_clean
 
         records.append(
             {

@@ -3,6 +3,41 @@ import type { UserRow } from './types';
 export const SERVERS_PER_SUBSCRIPTION = 30;
 const MOBILE_FRIENDLY_PORTS = new Set([443, 8443, 2053, 2083, 2087, 2096]);
 
+const AI_GEMINI_DOMAINS = [
+  'domain:gemini.google.com',
+  'domain:bard.google.com',
+  'domain:aistudio.google.com',
+  'domain:ai.google.dev',
+  'domain:makersuite.google.com',
+  'domain:generativelanguage.googleapis.com',
+  'domain:alkalimakersuite-pa.clients6.google.com',
+  'domain:robinfrontend-pa.googleapis.com',
+  'domain:proactivebackend-pa.googleapis.com',
+  'domain:geller-pa.googleapis.com',
+  'domain:assistant-s3-pa.googleapis.com',
+  'domain:scone-pa.clients6.google.com',
+  'domain:waa-pa.clients6.google.com',
+  'domain:notebooklm.google.com',
+  'domain:labs.google',
+  'domain:deepmind.google',
+  'domain:jules.google.com',
+  'domain:clients6.google.com',
+  'domain:googleapis.com',
+  'domain:google.com',
+  'domain:gstatic.com',
+  'domain:g.co',
+  'domain:chatgpt.com',
+  'domain:openai.com',
+  'domain:oaistatic.com',
+  'domain:oaiusercontent.com',
+  'domain:claude.ai',
+  'domain:anthropic.com',
+  'domain:perplexity.ai',
+  'domain:grok.com',
+  'domain:x.ai',
+  'domain:copilot.microsoft.com',
+];
+
 export interface CachedServerNode {
   id: string;
   country_code: string;
@@ -15,6 +50,8 @@ export interface CachedServerNode {
   cluster_key: string;
   ru_nodes_passed: number;
   network: string;
+  google_gl: string;
+  google_clean: boolean;
 }
 
 interface RawServerDbRow {
@@ -85,6 +122,8 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     let clusterKey = r.id;
     let ruNodesPassed = 1;
     let network = 'tcp';
+    let googleGl = '';
+    let googleClean = false;
     if (r.raw_params_json) {
       try {
         const rp = JSON.parse(r.raw_params_json) as {
@@ -92,6 +131,8 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
           publicKey?: string;
           ruNodesPassed?: number;
           network?: string;
+          googleGl?: string;
+          googleClean?: boolean;
         };
         if (rp.uuid) {
           clusterKey = `${rp.uuid.toLowerCase()}:${(rp.publicKey || '').slice(0, 12)}`;
@@ -101,6 +142,12 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         }
         if (typeof rp.network === 'string' && rp.network) {
           network = rp.network.toLowerCase();
+        }
+        if (typeof rp.googleGl === 'string') {
+          googleGl = rp.googleGl.toUpperCase();
+        }
+        if (typeof rp.googleClean === 'boolean') {
+          googleClean = rp.googleClean;
         }
       } catch {
         // non-fatal
@@ -118,11 +165,16 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
       cluster_key: clusterKey,
       ru_nodes_passed: ruNodesPassed,
       network,
+      google_gl: googleGl,
+      google_clean: googleClean,
     });
   }
 
-  // Prioritize: highest 4G Mobile + multi-carrier RU score (4=3/3+Mobile, 3=2/3+Mobile, 2=2/3) -> port 443 -> TCP REALITY -> lowest RU ping
+  // Prioritize: native Google-clean GeoIP (1-hop Gemini) -> highest RU carrier score -> mobile port -> TCP REALITY -> lowest ping
   nodes.sort((a, b) => {
+    if (a.google_clean !== b.google_clean) {
+      return a.google_clean ? -1 : 1;
+    }
     if (a.ru_nodes_passed !== b.ru_nodes_passed) {
       return b.ru_nodes_passed - a.ru_nodes_passed;
     }
@@ -219,15 +271,159 @@ export async function selectServersForUser(
     }
   }
 
-  selected.sort((a, b) => a.ping_ms - b.ping_ms);
+  selected.sort((a, b) => {
+    if (a.google_clean !== b.google_clean) {
+      return a.google_clean ? -1 : 1;
+    }
+    return a.ping_ms - b.ping_ms;
+  });
   return selected;
+}
+
+function extractProxyOutbound(rawXrayJson: string): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(rawXrayJson) as { outbounds?: Array<Record<string, unknown>> };
+    const obs = parsed.outbounds;
+    if (!Array.isArray(obs) || obs.length === 0) return null;
+    const found = obs.find((o) => o && o.tag === 'proxy') ?? obs[0];
+    return found ? (JSON.parse(JSON.stringify(found)) as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Dynamically upgrades each server's Happ Xray JSON with:
+ * 1) Strict UDP/443 QUIC block on Google/Gemini/AI domains (eliminates Android Gemini QUIC leaks)
+ * 2) Explicit AI/Gemini routing rule placed ABOVE `geoip:ru -> direct` (prevents Russian GGC leaks)
+ * 3) Zero-server-loss Smart AI-Hop (`dialerProxy: "proxy"`): if the primary server's IP is
+ *    Google-internally tagged as `RU` (`!google_clean`), chains ONLY Gemini/AI domains through a
+ *    live, verified `google_clean === true` relay from D1 while keeping YouTube/Telegram/Web 1-hop fast!
+ */
+function enhanceServerConfigForGemini(
+  node: CachedServerNode,
+  cleanRelayOutbounds: Array<{ id: string; outbound: Record<string, unknown> }>,
+  relaySlot: number
+): string {
+  try {
+    const cfg = JSON.parse(node.injected_xray_json) as {
+      outbounds?: Array<Record<string, unknown>>;
+      routing?: {
+        domainMatcher?: string;
+        domainStrategy?: string;
+        rules?: Array<Record<string, unknown>>;
+      };
+    };
+    if (!Array.isArray(cfg.outbounds) || cfg.outbounds.length === 0) {
+      return node.injected_xray_json;
+    }
+
+    // Remove any stale `ai-proxy` outbound before deciding whether to inject a fresh live one
+    cfg.outbounds = cfg.outbounds.filter((o) => o && o.tag !== 'ai-proxy');
+
+    let aiTargetTag = 'proxy';
+    if (!node.google_clean && cleanRelayOutbounds.length > 0) {
+      const eligible = cleanRelayOutbounds.filter((r) => r.id !== node.id);
+      const pool = eligible.length > 0 ? eligible : cleanRelayOutbounds;
+      const chosen = pool[relaySlot % pool.length];
+      const aiOb = JSON.parse(JSON.stringify(chosen.outbound)) as Record<string, unknown>;
+      aiOb.tag = 'ai-proxy';
+      const stream = (aiOb.streamSettings && typeof aiOb.streamSettings === 'object'
+        ? { ...(aiOb.streamSettings as Record<string, unknown>) }
+        : {}) as Record<string, unknown>;
+      const sockopt = (stream.sockopt && typeof stream.sockopt === 'object'
+        ? { ...(stream.sockopt as Record<string, unknown>) }
+        : {}) as Record<string, unknown>;
+      sockopt.dialerProxy = 'proxy';
+      stream.sockopt = sockopt;
+      aiOb.streamSettings = stream;
+      cfg.outbounds.splice(1, 0, aiOb);
+      aiTargetTag = 'ai-proxy';
+    }
+
+    if (cfg.routing && Array.isArray(cfg.routing.rules)) {
+      const cleanedRules: Array<Record<string, unknown>> = [];
+      for (const rule of cfg.routing.rules) {
+        if (!rule || typeof rule !== 'object') continue;
+        // Strip previous AI/Gemini rules so we never duplicate them
+        if (
+          Array.isArray(rule.domain) &&
+          rule.domain.includes('domain:gemini.google.com')
+        ) {
+          continue;
+        }
+        // Remove `domain:mtalk.google.com` from `direct` push rule so no Google endpoint leaks RU IP
+        if (
+          rule.outboundTag === 'direct' &&
+          Array.isArray(rule.domain) &&
+          rule.domain.includes('domain:mtalk.google.com')
+        ) {
+          const filtered = rule.domain.filter((d) => d !== 'domain:mtalk.google.com');
+          if (filtered.length > 0) {
+            cleanedRules.push({ ...rule, domain: filtered });
+          }
+          continue;
+        }
+        cleanedRules.push(rule);
+      }
+
+      const aiRules: Array<Record<string, unknown>> = [
+        {
+          type: 'field',
+          network: 'udp',
+          port: '443',
+          domain: AI_GEMINI_DOMAINS,
+          outboundTag: 'block',
+        },
+        {
+          type: 'field',
+          domain: AI_GEMINI_DOMAINS,
+          outboundTag: aiTargetTag,
+        },
+      ];
+
+      // Place AI rules right after bittorrent (and strictly BEFORE `geoip:ru -> direct`)
+      const btIdx = cleanedRules.findIndex(
+        (r) => Array.isArray(r.protocol) && r.protocol.includes('bittorrent')
+      );
+      if (btIdx >= 0) {
+        cleanedRules.splice(btIdx + 1, 0, ...aiRules);
+      } else {
+        cleanedRules.unshift(...aiRules);
+      }
+      cfg.routing.rules = cleanedRules;
+    }
+
+    return JSON.stringify(cfg);
+  } catch {
+    return node.injected_xray_json;
+  }
 }
 
 export async function buildUserHappPayload(
   db: D1Database,
   user: Pick<UserRow, 'id' | 'server_limit' | 'preferred_countries' | 'sub_salt'>
 ): Promise<string> {
+  const fullPool = await getActiveServerPool(db);
   const selected = await selectServersForUser(db, user);
   if (selected.length === 0) return '[]';
-  return `[${selected.map((s) => s.injected_xray_json.trim()).join(',')}]`;
+
+  // Collect live, verified Google-clean relay outbounds (deduplicated by cluster, fastest first)
+  const cleanRelays: Array<{ id: string; outbound: Record<string, unknown> }> = [];
+  const seenRelayClusters = new Set<string>();
+  for (const cand of fullPool) {
+    if (!cand.google_clean) continue;
+    if (seenRelayClusters.has(cand.cluster_key)) continue;
+    const ob = extractProxyOutbound(cand.injected_xray_json);
+    if (!ob) continue;
+    seenRelayClusters.add(cand.cluster_key);
+    cleanRelays.push({ id: cand.id, outbound: ob });
+    if (cleanRelays.length >= 24) break;
+  }
+
+  const userSlot = fnv1aHash(`${user.id}:${Number(user.sub_salt) || 0}`);
+  const enhanced = selected.map((s, idx) =>
+    enhanceServerConfigForGemini(s, cleanRelays, userSlot + idx)
+  );
+  return `[${enhanced.join(',')}]`;
 }
