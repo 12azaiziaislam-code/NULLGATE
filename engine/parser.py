@@ -114,9 +114,9 @@ RU_PREFERRED_SNI_TOKENS = (
     "speedtest.net",
 )
 
-# Anti-clone cap across DISTINCT hosts: allow multi-node Marzban/Remnawave panels (up to 200 servers)
+# Anti-clone cap across DISTINCT hosts: allow multi-node Russian Whitelist / Marzban panels (up to 600 servers)
 # while preventing single-provider mega-dumps from monopolizing the test queue
-MAX_CANDIDATES_PER_UUID = 200
+MAX_CANDIDATES_PER_UUID = 600
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -339,14 +339,15 @@ def parse_vless_uri(
         return unquote(vals[0]).strip()
 
     security = get_param("security", "").lower()
-    if security not in ("reality", "tls"):
+    # Empirically proven on Russian 4G Mobile (MTS/Beeline) + Wi-Fi:
+    # VMess TLS (0%), Trojan TLS (0%), Shadowsocks (0%), VLESS plain TLS (0%) fail TSPU DPI;
+    # ONLY VLESS REALITY (TCP / XHTTP / gRPC) survives at high speed!
+    if security != "reality":
         return None
 
     raw_net = get_param("type", "tcp").lower()
     network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
-    if security == "reality" and network not in ALLOWED_REALITY_NETWORKS:
-        return None
-    if security == "tls" and network not in ALLOWED_TLS_NETWORKS:
+    if network not in ALLOWED_REALITY_NETWORKS:
         return None
 
     host_header = get_param("host")
@@ -662,7 +663,7 @@ async def harvest_sources(
     seen_host_sni: set[str] = set()
     total_raw_links = 0
 
-    connector = aiohttp.TCPConnector(limit=55, ssl=False)
+    connector = aiohttp.TCPConnector(limit=75, ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         tasks = [_fetch_source(session, src) for src in sources]
         results = await asyncio.gather(*tasks)
@@ -692,9 +693,7 @@ async def harvest_sources(
 
         decoded = _maybe_decode_base64(body)
         vless_links = VLESS_LINK_RE.findall(decoded)
-        trojan_links = TROJAN_LINK_RE.findall(decoded)
-        vmess_links = VMESS_LINK_RE.findall(decoded)
-        raw_count = len(vless_links) + len(trojan_links) + len(vmess_links)
+        raw_count = len(vless_links)
         total_raw_links += raw_count
 
         parsed_count = 0
@@ -724,32 +723,6 @@ async def harvest_sources(
             _accept(
                 parse_vless_uri(
                     link.rstrip(".,;)]}"),
-                    source_id=sid,
-                    source_name=sname,
-                    source_tier=tier,
-                    source_priority=prio,
-                )
-            )
-
-        for link in trojan_links:
-            if added_count >= max_per_source:
-                break
-            _accept(
-                parse_trojan_uri(
-                    link,
-                    source_id=sid,
-                    source_name=sname,
-                    source_tier=tier,
-                    source_priority=prio,
-                )
-            )
-
-        for link in vmess_links:
-            if added_count >= max_per_source:
-                break
-            _accept(
-                parse_vmess_uri(
-                    link,
                     source_id=sid,
                     source_name=sname,
                     source_tier=tier,

@@ -25,7 +25,8 @@ LAST_SCAN_PATH = ROOT_DIR / "data" / "last_scan.json"
 
 
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
-MAX_PER_UUID_FLEET = 120
+MAX_PER_UUID_FLEET = 250
+MAX_PER_EXIT_IP_FLEET = 4
 
 
 def _extract_uuid(rec: dict[str, Any]) -> str:
@@ -177,8 +178,9 @@ async def run_merge(args: argparse.Namespace) -> int:
     # Sort all verified records: 2/2 Russian consumer ISPs -> mobile-friendly port -> lowest RU ping
     all_records.sort(key=_record_rank)
 
-    # Deduplicate strictly by exit_ip, address:port, fingerprint_hash, AND cap per-UUID clones
-    seen_exit_ips: set[str] = set()
+    # Deduplicate strictly by address:port & fingerprint_hash, allowing up to 4 distinct Russian
+    # White-CIDR ingress relays sharing an EU exit IP while capping per-UUID clusters.
+    per_exit_ip: dict[str, int] = {}
     seen_endpoints: set[str] = set()
     seen_fps: set[str] = set()
     per_uuid: dict[str, int] = {}
@@ -190,14 +192,16 @@ async def run_merge(args: argparse.Namespace) -> int:
         fp = str(rec.get("fingerprint_hash") or "")
         endpoint = f"{str(rec.get('address') or '').strip().lower()}:{rec.get('port')}"
         exit_ip = str(rec.get("exit_ip") or endpoint)
-        if not fp or fp in seen_fps or exit_ip in seen_exit_ips or endpoint in seen_endpoints:
+        if not fp or fp in seen_fps or endpoint in seen_endpoints:
+            continue
+        if per_exit_ip.get(exit_ip, 0) >= MAX_PER_EXIT_IP_FLEET:
             continue
         ukey = _extract_uuid(rec)
         if ukey and per_uuid.get(ukey, 0) >= MAX_PER_UUID_FLEET:
             continue
         seen_fps.add(fp)
-        seen_exit_ips.add(exit_ip)
         seen_endpoints.add(endpoint)
+        per_exit_ip[exit_ip] = per_exit_ip.get(exit_ip, 0) + 1
         if ukey:
             per_uuid[ukey] = per_uuid.get(ukey, 0) + 1
 

@@ -33,11 +33,13 @@ ENGINE_DIR = Path(__file__).resolve().parent
 
 # Countries where Google Gemini is geo-blocked or restricted (including HK/MO!)
 BLOCKED_EXIT_COUNTRIES = {"RU", "BY", "CN", "HK", "MO", "IR", "KP", "SY", "CU", "AF", "MM", "VE"}
-MAX_LATENCY_MS = 1800
+# GitHub Actions runners sit in the US, so Russian White-CIDR relays traverse USA->RU->EU->Gemini (~1800-3500ms)
+# even when real Russian RTT is 90-180ms! Gate 3 ranks by true Russian RTT.
+MAX_LATENCY_MS = 3600
 GEMINI_URL = "https://gemini.google.com/app"
 STABILITY_204_URL = "https://www.google.com/generate_204"
-GEMINI_TIMEOUT_S = 8.2
-GEOIP_TIMEOUT_S = 3.8
+GEMINI_TIMEOUT_S = 8.8
+GEOIP_TIMEOUT_S = 4.2
 
 # Ports that pass Russian 4G mobile TSPU far more reliably than random high ports
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
@@ -716,17 +718,19 @@ async def _run_batch_chunk(
 async def run_gemini_pool(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 72,
+    concurrency: int = 96,
     base_port: int = 20000,
-    target_verified: int = 125,
-    max_per_country: int = 45,
-    max_per_uuid: int = 35,
-    batch_size: int = 64,
-    max_duration_s: float = 185.0,
+    target_verified: int = 260,
+    max_per_country: int = 90,
+    max_per_uuid: int = 90,
+    max_per_exit_ip: int = 4,
+    batch_size: int = 80,
+    max_duration_s: float = 260.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
-    """Run high-throughput Multi-Port Batch Xray-core verification with time, country & UUID diversity caps."""
+    """Run high-throughput Multi-Port Batch Xray-core verification with time, country, exit-IP & UUID diversity caps."""
     xray_bin = resolve_xray_binary()
-    seen_exit_ips: dict[str, VerifiedServer] = {}
+    seen_endpoints: dict[str, VerifiedServer] = {}
+    exit_ip_counts: dict[str, int] = {}
     country_counts: dict[str, int] = {}
     uuid_counts: dict[str, int] = {}
     tested_count = 0
@@ -738,9 +742,9 @@ async def run_gemini_pool(
         tmp_dir = Path(tmp_str)
         batch_idx = 0
         for start in range(0, len(candidates), batch_size):
-            if len(seen_exit_ips) >= target_verified:
+            if len(seen_endpoints) >= target_verified:
                 break
-            if time.monotonic() >= deadline and len(seen_exit_ips) >= 25:
+            if time.monotonic() >= deadline and len(seen_endpoints) >= 25:
                 break
 
             chunk = candidates[start : start + batch_size]
@@ -753,39 +757,47 @@ async def run_gemini_pool(
                 tested_count += 1
                 if res is not None:
                     res.gemini_ping_ms = res.ping_ms
+                    ep_key = f"{res.node.address}:{res.node.port}"
                     ukey = res.node.uuid.lower()
-                    existing = seen_exit_ips.get(res.exit_ip)
+                    existing = seen_endpoints.get(ep_key)
                     if existing is not None:
                         if res.ping_ms < existing.ping_ms:
                             old_u = existing.node.uuid.lower()
                             if old_u != ukey:
                                 uuid_counts[old_u] = max(0, uuid_counts.get(old_u, 1) - 1)
                                 uuid_counts[ukey] = uuid_counts.get(ukey, 0) + 1
-                            seen_exit_ips[res.exit_ip] = res
+                            seen_endpoints[ep_key] = res
                     else:
+                        if exit_ip_counts.get(res.exit_ip, 0) >= max_per_exit_ip:
+                            failure_reasons["exit_ip_cap"] = failure_reasons.get("exit_ip_cap", 0) + 1
+                            continue
                         if uuid_counts.get(ukey, 0) >= max_per_uuid:
                             failure_reasons["uuid_cluster_cap"] = failure_reasons.get("uuid_cluster_cap", 0) + 1
                             continue
                         cc = res.country_code
                         if country_counts.get(cc, 0) < max_per_country:
-                            seen_exit_ips[res.exit_ip] = res
+                            seen_endpoints[ep_key] = res
+                            exit_ip_counts[res.exit_ip] = exit_ip_counts.get(res.exit_ip, 0) + 1
                             country_counts[cc] = country_counts.get(cc, 0) + 1
                             uuid_counts[ukey] = uuid_counts.get(ukey, 0) + 1
                         else:
                             slowest = max(
-                                (s for s in seen_exit_ips.values() if s.country_code == cc),
+                                (s for s in seen_endpoints.values() if s.country_code == cc),
                                 key=lambda s: s.ping_ms,
                             )
                             if res.ping_ms < slowest.ping_ms:
+                                old_ep = f"{slowest.node.address}:{slowest.node.port}"
                                 old_u = slowest.node.uuid.lower()
                                 uuid_counts[old_u] = max(0, uuid_counts.get(old_u, 1) - 1)
-                                del seen_exit_ips[slowest.exit_ip]
-                                seen_exit_ips[res.exit_ip] = res
+                                exit_ip_counts[slowest.exit_ip] = max(0, exit_ip_counts.get(slowest.exit_ip, 1) - 1)
+                                del seen_endpoints[old_ep]
+                                seen_endpoints[ep_key] = res
+                                exit_ip_counts[res.exit_ip] = exit_ip_counts.get(res.exit_ip, 0) + 1
                                 uuid_counts[ukey] = uuid_counts.get(ukey, 0) + 1
                 else:
                     failure_reasons[reason] = failure_reasons.get(reason, 0) + 1
 
-    verified = sorted(seen_exit_ips.values(), key=lambda s: s.ping_ms)
+    verified = sorted(seen_endpoints.values(), key=lambda s: s.ping_ms)
     stats = {
         "tested": tested_count,
         "gemini_verified": len(verified),
@@ -1377,15 +1389,20 @@ async def verify_russia_reachability(
         )
     )
     deduped: list[VerifiedServer] = []
-    seen_keys: set[str] = set()
+    seen_endpoints: set[str] = set()
+    exit_ip_kept: dict[str, int] = {}
     per_country_kept: dict[str, int] = {}
     overflow: list[VerifiedServer] = []
 
     for srv in ru_verified_list:
-        key = srv.exit_ip or f"{srv.node.address}:{srv.node.port}"
-        if key in seen_keys:
+        ep_key = f"{srv.node.address}:{srv.node.port}"
+        if ep_key in seen_endpoints:
             continue
-        seen_keys.add(key)
+        ex_key = srv.exit_ip or ep_key
+        if exit_ip_kept.get(ex_key, 0) >= 4:
+            continue
+        seen_endpoints.add(ep_key)
+        exit_ip_kept[ex_key] = exit_ip_kept.get(ex_key, 0) + 1
         cc = srv.country_code
         if per_country_kept.get(cc, 0) < max_per_country:
             deduped.append(srv)
