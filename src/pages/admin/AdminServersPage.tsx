@@ -56,30 +56,42 @@ function SignalMeter({ ms }: { ms: number }) {
 
 function ProtocolBadges({ protocol }: { protocol: string }) {
   const upper = protocol.toUpperCase();
+  const isHysteria = upper.includes('HYSTERIA');
   const isReality = upper.includes('REALITY');
   const hasFrag = upper.includes('FRAGMENT');
-  const net = upper.includes('GRPC')
-    ? 'GRPC'
-    : upper.includes('WS')
-      ? 'WS'
-      : upper.includes('XHTTP')
-        ? 'XHTTP'
-        : 'TCP';
+  const hasSalamander = upper.includes('SALAMANDER');
+  const net = isHysteria
+    ? 'QUIC'
+    : upper.includes('GRPC')
+      ? 'GRPC'
+      : upper.includes('WS')
+        ? 'WS'
+        : upper.includes('XHTTP')
+          ? 'XHTTP'
+          : 'TCP';
 
   return (
     <div dir="ltr" className="inline-flex flex-wrap items-center gap-1.5 font-mono-tech text-[10px]">
       <span
         className={`rounded-md border px-2 py-0.5 font-semibold ${
-          isReality
-            ? 'border-[#2DD4BF]/30 bg-[#2DD4BF]/10 text-[#5EEAD4]'
-            : 'border-indigo-400/30 bg-indigo-400/10 text-indigo-200'
+          isHysteria
+            ? 'border-amber-400/35 bg-amber-400/12 text-amber-200'
+            : isReality
+              ? 'border-[#2DD4BF]/30 bg-[#2DD4BF]/10 text-[#5EEAD4]'
+              : 'border-indigo-400/30 bg-indigo-400/10 text-indigo-200'
         }`}
       >
-        {isReality ? 'REALITY' : 'TLS'}
+        {isHysteria ? 'HYSTERIA2' : isReality ? 'REALITY' : 'TLS'}
       </span>
       <span className="rounded-md border border-white/[0.09] bg-white/[0.04] px-1.5 py-0.5 text-slate-200">
         {net}
       </span>
+      {hasSalamander && (
+        <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-amber-200">
+          <Shield className="h-2.5 w-2.5" />
+          OBFS
+        </span>
+      )}
       {hasFrag && (
         <span className="inline-flex items-center gap-1 rounded-md border border-[#10B981]/25 bg-[#10B981]/10 px-1.5 py-0.5 text-[#6ee7b7]">
           <Shield className="h-2.5 w-2.5" />
@@ -104,7 +116,7 @@ export function AdminServersPage() {
 
   // Interactive Filters & Sort
   const [countryFilter, setCountryFilter] = useState<string>('ALL');
-  const [protoFilter, setProtoFilter] = useState<'ALL' | 'REALITY' | 'TLS'>('ALL');
+  const [protoFilter, setProtoFilter] = useState<'ALL' | 'REALITY' | 'HY2'>('ALL');
   const [sortBy, setSortBy] = useState<'ping' | 'country'>('ping');
   const [search, setSearch] = useState('');
 
@@ -166,11 +178,15 @@ export function AdminServersPage() {
     const realityCount = servers.filter((s) =>
       s.protocol.toUpperCase().includes('REALITY')
     ).length;
+    const hy2Count = servers.filter((s) =>
+      s.protocol.toUpperCase().includes('HYSTERIA')
+    ).length;
     return {
       countries: countrySummaries.length,
       avgPing,
       bestPing,
       realityCount,
+      hy2Count,
     };
   }, [servers, countrySummaries]);
 
@@ -183,7 +199,7 @@ export function AdminServersPage() {
       if (protoFilter === 'REALITY' && !srv.protocol.toUpperCase().includes('REALITY')) {
         return false;
       }
-      if (protoFilter === 'TLS' && srv.protocol.toUpperCase().includes('REALITY')) {
+      if (protoFilter === 'HY2' && !srv.protocol.toUpperCase().includes('HYSTERIA')) {
         return false;
       }
       if (!q) return true;
@@ -286,7 +302,10 @@ export function AdminServersPage() {
           {
             label: a.servers.kpiNodes,
             val: String(servers.length),
-            sub: `${metrics.realityCount} REALITY`,
+            sub:
+              metrics.hy2Count > 0
+                ? `${metrics.realityCount} REALITY · ${metrics.hy2Count} HY2`
+                : `${metrics.realityCount} REALITY`,
             icon: Server,
             dot: 'bg-[#2DD4BF]',
           },
@@ -406,7 +425,7 @@ export function AdminServersPage() {
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#111216] p-0.5 font-mono-tech text-[11px]">
-                {(['ALL', 'REALITY', 'TLS'] as const).map((mode) => (
+                {(['ALL', 'REALITY', 'HY2'] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"

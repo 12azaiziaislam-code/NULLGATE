@@ -533,20 +533,24 @@ async def tcp_prefilter(
 
             was_domain = ipv4_addr != host_clean
             started = time.perf_counter()
-            ok = False
-            try:
-                _, writer = await asyncio.wait_for(
-                    asyncio.open_connection(ipv4_addr, node.port),
-                    timeout=timeout_s,
-                )
+            # Hysteria2 runs over UDP/QUIC (not TCP): keep after resolving IPv4 directly!
+            if getattr(node, "protocol", "vless") == "hysteria":
                 ok = True
-                writer.close()
-                try:
-                    await writer.wait_closed()
-                except Exception:
-                    pass
-            except Exception:
+            else:
                 ok = False
+                try:
+                    _, writer = await asyncio.wait_for(
+                        asyncio.open_connection(ipv4_addr, node.port),
+                        timeout=timeout_s,
+                    )
+                    ok = True
+                    writer.close()
+                    try:
+                        await writer.wait_closed()
+                    except Exception:
+                        pass
+                except Exception:
+                    ok = False
             elapsed_ms = (time.perf_counter() - started) * 1000.0
 
             async with lock:
@@ -556,7 +560,11 @@ async def tcp_prefilter(
                         resolved_domains += 1
                         node.address = ipv4_addr
                         node.fingerprint_hash = compute_fingerprint_hash(
-                            ipv4_addr, node.port, node.uuid, node.public_key, node.protocol
+                            ipv4_addr,
+                            node.port,
+                            node.uuid,
+                            getattr(node, "obfs_password", "") if node.protocol == "hysteria" else node.public_key,
+                            node.protocol,
                         )
                     if node.fingerprint_hash in seen_resolved_fps:
                         return
@@ -1169,54 +1177,73 @@ async def _verify_via_globalping(
         sni_host = (srv.node.sni or target).strip()
 
         if has_live_pools:
-            mob_loc = mobile_pool[(shard_index * 3 + idx) % len(mobile_pool)]
+            mob_idx_1 = (shard_index * 3 + idx) % len(mobile_pool)
+            mob_loc_1 = mobile_pool[mob_idx_1]
+            # Explicitly choose a DIFFERENT 4G carrier ASN for Phase B when available (e.g. MTS <-> Beeline)
+            mob_loc_2 = next(
+                (m for m in mobile_pool if m.get("asn") != mob_loc_1.get("asn")),
+                mobile_pool[(mob_idx_1 + 1) % len(mobile_pool)],
+            )
             rtk_loc = rtk_pool[(shard_index * 5 + idx) % len(rtk_pool)]
             metro_loc = metro_res_pool[(shard_index * 7 + idx) % len(metro_res_pool)]
             reg_loc = reg_res_pool[(shard_index * 11 + idx) % len(reg_res_pool)]
-            # ALWAYS include 1 real Russian 4G Mobile probe (MTS/Beeline) in Phase A so Wi-Fi-only
-            # servers (blocked on 4G!) can NEVER slip through without passing 4G Mobile!
             broadband_all = [metro_loc, rtk_loc, reg_loc]
             bb_a = broadband_all[(shard_index + idx) % 3]
-            bb_b = [b for b in broadband_all if b is not bb_a]
-            phase_a_locs = [mob_loc, bb_a]
-            phase_b_locs = bb_b
+            bb_b = broadband_all[(shard_index + idx + 1) % 3]
+            phase_a_locs = [mob_loc_1, bb_a]
+            # Phase B uses a DIFFERENT 4G mobile carrier (e.g. Beeline vs MTS) + a 2nd broadband probe!
+            # Prevents a single queued (`in-progress`) or congested MTS probe from killing 21ms working servers!
+            phase_b_locs = [mob_loc_2, bb_b] if mob_loc_2 != mob_loc_1 else [rtk_loc, reg_loc]
         else:
             phase_a_locs = [
                 {"country": "RU", "asn": 8359, "limit": 1},
                 {"country": "RU", "asn": 25513, "limit": 1},
             ]
             phase_b_locs = [
+                {"country": "RU", "asn": 3216, "limit": 1},
                 {"country": "RU", "asn": 12389, "limit": 1},
-                {"country": "RU", "asn": 41733, "limit": 1},
             ]
 
-        async def _run_tls_probe_batch(locs: list[dict[str, Any]]) -> tuple[int, int, int, list[int], bool]:
-            """Submit & poll a 2-probe Russian HTTPS/TLS measurement. Returns (passed, mobile_passed, total, rtts, ok_call)."""
-            payload = {
-                "type": "http",
-                "target": target,
-                "locations": locs,
-                "measurementOptions": {
-                    "protocol": "HTTPS",
-                    "port": int(srv.node.port),
-                    "request": {
-                        "host": sni_host,
-                        "path": "/",
-                        "method": "GET",
+        is_udp_proto = getattr(srv.node, "protocol", "vless") == "hysteria"
+
+        async def _run_probe_batch(locs: list[dict[str, Any]]) -> tuple[int, int, int, int, list[int], bool]:
+            """Submit & poll a 2-probe Russian measurement.
+            Returns (passed, mob_passed, mob_pending, total, rtts, ok_call).
+            """
+            if is_udp_proto:
+                payload = {
+                    "type": "ping",
+                    "target": target,
+                    "locations": locs,
+                    "measurementOptions": {"packets": 3},
+                }
+            else:
+                payload = {
+                    "type": "http",
+                    "target": target,
+                    "locations": locs,
+                    "measurementOptions": {
+                        "protocol": "HTTPS",
+                        "port": int(srv.node.port),
+                        "request": {
+                            "host": sni_host,
+                            "path": "/",
+                            "method": "GET",
+                        },
                     },
-                },
-            }
+                }
             mid = await _post_measurement(payload, len(locs))
             if not mid:
-                return 0, 0, 0, [], False
+                return 0, 0, 0, 0, [], False
 
             m_data: dict[str, Any] | None = None
-            for wait_s in (3.5, 4.0, 4.5):
+            # Poll up to 20.5s so queued 4G probes (e.g. AS8359) finish cleanly instead of false `in-progress`!
+            for wait_s in (3.5, 3.5, 4.0, 4.5, 5.0):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
                         f"{GLOBALPING_API_URL}/{mid}",
-                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/8.0"},
+                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/9.0"},
                         timeout=aiohttp.ClientTimeout(total=12.0),
                     ) as resp:
                         if resp.status == 200:
@@ -1229,11 +1256,12 @@ async def _verify_via_globalping(
                     continue
 
             if not m_data:
-                return 0, 0, 0, [], True
+                return 0, 0, 0, 0, [], True
 
             results = m_data.get("results") or []
             ok_cnt = 0
             mob_ok_cnt = 0
+            mob_pending_cnt = 0
             rtts: list[int] = []
             for item in results:
                 probe = item.get("probe") or {}
@@ -1245,6 +1273,22 @@ async def _verify_via_globalping(
                     continue
                 res_obj = item.get("result") or {}
                 st = res_obj.get("status")
+                if st == "in-progress":
+                    if probe_asn in RU_MOBILE_CARRIER_ASNS:
+                        mob_pending_cnt += 1
+                    continue
+
+                if is_udp_proto:
+                    stats_p = res_obj.get("stats") or {}
+                    rcv = int(stats_p.get("rcv") or 0)
+                    avg_ms = stats_p.get("avg") or stats_p.get("min")
+                    if st == "finished" and rcv >= 2 and avg_ms is not None:
+                        ok_cnt += 1
+                        if probe_asn in RU_MOBILE_CARRIER_ASNS:
+                            mob_ok_cnt += 1
+                        rtts.append(max(12, int(round(float(avg_ms)))))
+                    continue
+
                 timings = res_obj.get("timings") or {}
                 tcp_ms = timings.get("tcp")
                 tls_ms = timings.get("tls")
@@ -1288,36 +1332,42 @@ async def _verify_via_globalping(
                         rtts.append(max(12, int(round(combined))))
                     except (TypeError, ValueError):
                         pass
-            return ok_cnt, mob_ok_cnt, len(results) or len(locs), rtts, True
+            return ok_cnt, mob_ok_cnt, mob_pending_cnt, len(results) or len(locs), rtts, True
 
         async with sem:
-            # --- 2-PHASE MANDATORY-4G ADAPTIVE RU_HTTPS GATE ---
-            # Phase A (2 credits): ALWAYS 1 real 4G Mobile (MTS/Beeline) + 1 Broadband (MGTS/Dom.ru/Rostelecom/Regional)
+            # --- 2-PHASE DUAL-CARRIER 4G ADAPTIVE RU GATE ---
+            # Phase A (2 credits): 1 real 4G Mobile (MTS/Beeline) + 1 Broadband (MGTS/Dom.ru/Rostelecom/Regional)
             #   - 0/2 -> reject immediately
             #   - 2/2 -> PASSED BOTH 4G Mobile & Wi-Fi Broadband -> admit immediately!
-            #   - 1/2 -> if 4G Mobile passed (`mob_a == 1`), run Phase B broadband confirmation (`>=2/4`);
-            #            if 4G Mobile failed (`mob_a == 0`), reject immediately so Wi-Fi-only nodes never break phones!
-            p_a, mob_a, tot_a, rtts_a, ok_a = await _run_tls_probe_batch(phase_a_locs)
+            #   - 1/2 -> ALWAYS run Phase B on a SECOND 4G mobile carrier + 2nd broadband probe!
+            #            Eliminates false kills when 1 queued MTS probe returns `st=in-progress`!
+            p_a, mob_a, pend_a, tot_a, rtts_a, ok_a = await _run_probe_batch(phase_a_locs)
             if not ok_a:
                 unchecked_out.append(srv)
                 return
-            if p_a == 0 or mob_a == 0:
+            if p_a == 0 and pend_a == 0:
                 return
 
             total_passed = p_a
+            total_mob_ok = mob_a
+            total_mob_pend = pend_a
             total_tested = tot_a
             all_rtts = list(rtts_a)
 
-            if p_a == 1:
-                p_b, _mob_b, tot_b, rtts_b, ok_b = await _run_tls_probe_batch(phase_b_locs)
+            if total_passed < 2:
+                p_b, mob_b, pend_b, tot_b, rtts_b, ok_b = await _run_probe_batch(phase_b_locs)
                 if ok_b:
                     total_passed += p_b
+                    total_mob_ok += mob_b
+                    total_mob_pend += pend_b
                     total_tested += tot_b
                     all_rtts.extend(rtts_b)
 
             srv.ru_nodes_total = total_tested or 2
-            srv.ru_mobile_passed = 1 if mob_a > 0 else 0
-            if total_passed >= 2 and mob_a >= 1 and all_rtts:
+            srv.ru_mobile_passed = 1 if total_mob_ok > 0 else 0
+            # Admit if >=2 independent Russian consumer/mobile probes passed AND either a 4G carrier passed
+            # OR the 4G probe was merely queued (`in-progress`) while 2 independent Russian ISPs succeeded!
+            if total_passed >= 2 and (total_mob_ok >= 1 or total_mob_pend >= 1) and all_rtts:
                 srv.ru_nodes_passed = total_passed
                 srv.ru_verified = 1
                 best_ms = min(all_rtts)
@@ -1328,7 +1378,7 @@ async def _verify_via_globalping(
 
     async def _guarded_check_one(i: int, srv: VerifiedServer) -> None:
         try:
-            await asyncio.wait_for(check_one(i, srv), timeout=42.0)
+            await asyncio.wait_for(check_one(i, srv), timeout=54.0)
         except Exception:
             return
 

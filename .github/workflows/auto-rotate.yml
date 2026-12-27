@@ -44,7 +44,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: engine/xray
-          key: xray-core-linux-amd64-v26-2
+          key: xray-core-linux-amd64-v26-3
 
       - name: Download latest Xray-core (Linux amd64)
         if: steps.cache-xray.outputs.cache-hit != 'true'
@@ -59,7 +59,7 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/20 (v12 Multi-Platform 498 Sources + 3-Page Telegram + Mandatory 4G RU_HTTPS)
+      - name: Run NULLGATE shard ${{ matrix.shard }}/20 (v14 624 Sources + VLESS REALITY + Hysteria2 QUIC + Dual-4G)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >

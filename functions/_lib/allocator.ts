@@ -491,12 +491,14 @@ export async function buildUserHappPayload(
   if (selected.length === 0) return '[]';
 
   // Collect top ultra-reliable Google-clean relay outbounds:
-  // Strongly prefer `relay_verified === true` (live-tested 2-hop dialerProxy relays!),
-  // then fast `VLESS / TCP / REALITY` Google-clean nodes with distinct clusters & subnets.
+  // Strictly use VLESS/TCP/REALITY (never UDP Hysteria2) so dialerProxy TCP chaining is 100% stable!
   const cleanRelays: Array<{ id: string; clusterKey: string; subnet16: string; outbound: Record<string, unknown> }> = [];
   const seenRelayClusters = new Set<string>();
-  const verifiedOnly = fullPool.filter((c) => c.google_clean && c.relay_verified);
-  const baseClean = verifiedOnly.length >= 2 ? verifiedOnly : fullPool.filter((c) => c.google_clean);
+  const tcpGoogleClean = fullPool.filter(
+    (c) => c.google_clean && !c.protocol.toUpperCase().includes('HYSTERIA')
+  );
+  const verifiedOnly = tcpGoogleClean.filter((c) => c.relay_verified);
+  const baseClean = verifiedOnly.length >= 2 ? verifiedOnly : tcpGoogleClean;
   const cleanPool = baseClean.sort((a, b) => {
     if (a.relay_verified !== b.relay_verified) return a.relay_verified ? -1 : 1;
     const aTcpRel = a.network === 'tcp' && a.protocol.toUpperCase().includes('REALITY') ? 0 : 1;

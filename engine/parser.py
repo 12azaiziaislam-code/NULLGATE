@@ -39,6 +39,7 @@ UUID_RE = re.compile(
 VLESS_LINK_RE = re.compile(r"vless://[^\s<>\"'`\\]+", re.IGNORECASE)
 TROJAN_LINK_RE = re.compile(r"trojan://[^\s<>\"'`\\]+", re.IGNORECASE)
 VMESS_LINK_RE = re.compile(r"vmess://[A-Za-z0-9+/=_-]{24,}", re.IGNORECASE)
+HY2_LINK_RE = re.compile(r"(?:hysteria2|hy2)://[^\s<>\"'`\\]+", re.IGNORECASE)
 
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
 
@@ -140,7 +141,9 @@ class ParsedNode:
     public_key: str
     short_id: str
     spider_x: str
-    protocol: str = "vless"  # "vless" | "trojan" | "vmess"
+    protocol: str = "vless"  # "vless" | "hysteria"
+    obfs_type: str = ""
+    obfs_password: str = ""
     alpn: list[str] = field(default_factory=list)
     host_header: str = ""
     path: str = ""
@@ -158,15 +161,18 @@ class ParsedNode:
     def priority_score(self) -> tuple[int, int, int, int, int, int, int]:
         """Lower tuple sorts earlier (higher priority)."""
         tier_rank = 0 if self.source_tier == "russia_priority" else 1
-        sec_rank = 0 if self.security == "reality" else 1
-        proto_rank = {"vless": 0, "trojan": 1, "vmess": 2}.get(self.protocol, 3)
-        net_rank = {"tcp": 0, "xhttp": 1, "grpc": 2, "ws": 3}.get(self.network, 4)
+        sec_rank = 0 if (self.security == "reality" or self.protocol == "hysteria") else 1
+        proto_rank = {"vless": 0, "hysteria": 0, "trojan": 1, "vmess": 2}.get(self.protocol, 3)
+        net_rank = {"tcp": 0, "hysteria": 0, "xhttp": 1, "grpc": 2, "ws": 3}.get(self.network, 4)
         port_rank = 0 if self.port == 443 else (1 if self.port in MOBILE_FRIENDLY_PORTS else 2)
-        flow_rank = 0 if self.flow == "xtls-rprx-vision" else 1
+        flow_rank = 0 if (self.flow == "xtls-rprx-vision" or self.protocol == "hysteria") else 1
         return (tier_rank, sec_rank, proto_rank, net_rank, port_rank, flow_rank, self.source_priority)
 
     @property
     def protocol_label(self) -> str:
+        if self.protocol == "hysteria":
+            obfs = "SALAMANDER" if self.obfs_type == "salamander" and self.obfs_password else "TLS"
+            return f"HYSTERIA2 / QUIC / {obfs}"
         proto = self.protocol.upper()
         net = self.network.upper()
         sec = self.security.upper()
@@ -195,6 +201,7 @@ class ParsedNode:
             "grpcMode": self.grpc_mode,
             "xhttpMode": self.xhttp_mode,
             "headerType": self.header_type,
+            "obfsType": self.obfs_type,
             "fragmentInjected": False,
             "sourceId": self.source_id,
             "sourceTier": self.source_tier,
@@ -241,7 +248,7 @@ def _maybe_decode_base64(text: str) -> str:
     """Unescape Telegram HTML entities and decode base64 subscription blobs if needed."""
     text = html.unescape(text)
     low = text.lower()
-    if "vless://" in low or "trojan://" in low or "vmess://" in low:
+    if "vless://" in low or "hysteria2://" in low or "hy2://" in low:
         return text
     compact = "".join(text.strip().split())
     if not compact or len(compact) < 16:
@@ -252,7 +259,7 @@ def _maybe_decode_base64(text: str) -> str:
         try:
             decoded = decoder(padded.encode("ascii")).decode("utf-8", errors="ignore")
             dlow = decoded.lower()
-            if "vless://" in dlow or "trojan://" in dlow or "vmess://" in dlow:
+            if "vless://" in dlow or "hysteria2://" in dlow or "hy2://" in dlow:
                 return decoded
         except Exception:
             continue
@@ -423,6 +430,88 @@ def parse_vless_uri(
         grpc_mode=grpc_mode,
         xhttp_mode=xhttp_mode,
         header_type=header_type,
+        source_id=source_id,
+        source_name=source_name,
+        source_tier=source_tier,
+        source_priority=source_priority,
+        original_remark=remark,
+    )
+
+
+def parse_hysteria2_uri(
+    uri: str,
+    *,
+    source_id: str = "",
+    source_name: str = "",
+    source_tier: str = "global_pool",
+    source_priority: int = 99,
+) -> ParsedNode | None:
+    """Parse and strictly validate a Hysteria2 (`hy2://` / `hysteria2://`) URI for Xray 26 + Happ.
+
+    Requires valid TLS certificate (`insecure=0` / omitted) since Xray 26 removed `allowInsecure`,
+    and rejects blocked/Cloudflare SNIs.
+    """
+    uri = uri.strip().rstrip(".,;)]}")
+    low = uri.lower()
+    if not (low.startswith("hysteria2://") or low.startswith("hy2://")):
+        return None
+    try:
+        parts = urlsplit(uri)
+    except ValueError:
+        return None
+
+    auth = unquote(parts.username or "").strip()
+    if parts.password:
+        auth = f"{auth}:{unquote(parts.password).strip()}"
+    if not auth or len(auth) < 3 or len(auth) > 160 or " " in auth:
+        return None
+
+    address = (parts.hostname or "").strip()
+    if not _is_valid_public_host(address):
+        return None
+
+    try:
+        port = parts.port or 443
+    except ValueError:
+        return None
+    if port < 1 or port > 65535:
+        return None
+
+    qs = parse_qs(parts.query, keep_blank_values=True)
+    get_param = lambda k, d="": unquote(qs[k][0]).strip() if qs.get(k) else d
+
+    if get_param("insecure", "0").lower() in ("1", "true", "yes"):
+        return None
+
+    sni = get_param("sni") or get_param("peer") or (address if _is_domain_host(address) else "")
+    if sni and _is_blocked_sni(sni):
+        return None
+
+    obfs = get_param("obfs", "").lower()
+    obfs_pwd = get_param("obfs-password") or get_param("obfs_password") or ""
+    if obfs and obfs != "salamander":
+        return None
+
+    fp_hash = compute_fingerprint_hash(address, port, auth, obfs_pwd, "hysteria")
+    remark = unquote(parts.fragment or "").strip()
+
+    return ParsedNode(
+        fingerprint_hash=fp_hash,
+        address=address,
+        port=port,
+        uuid=auth,
+        security="tls",
+        network="hysteria",
+        encryption="none",
+        flow="",
+        sni=sni,
+        fingerprint="chrome",
+        public_key="",
+        short_id="",
+        spider_x="/",
+        protocol="hysteria",
+        obfs_type=obfs,
+        obfs_password=obfs_pwd,
         source_id=source_id,
         source_name=source_name,
         source_tier=source_tier,
@@ -711,7 +800,8 @@ async def harvest_sources(
 
         decoded = _maybe_decode_base64(body)
         vless_links = VLESS_LINK_RE.findall(decoded)
-        raw_count = len(vless_links)
+        hy2_links = HY2_LINK_RE.findall(decoded)
+        raw_count = len(vless_links) + len(hy2_links)
         total_raw_links += raw_count
 
         parsed_count = 0
@@ -741,6 +831,19 @@ async def harvest_sources(
             _accept(
                 parse_vless_uri(
                     link.rstrip(".,;)]}"),
+                    source_id=sid,
+                    source_name=sname,
+                    source_tier=tier,
+                    source_priority=prio,
+                )
+            )
+
+        for link in hy2_links:
+            if added_count >= max_per_source:
+                break
+            _accept(
+                parse_hysteria2_uri(
+                    link,
                     source_id=sid,
                     source_name=sname,
                     source_tier=tier,
@@ -793,12 +896,31 @@ async def harvest_sources(
                 break
             idx += 1
 
+    # Interleave all valid-cert Hysteria2 QUIC/Salamander nodes near the front (1 HY2 per 4 REALITY)
+    # so the ~1,000 high-survival Hysteria2 nodes across all 624 sources are ALWAYS tested
+    # rather than buried behind 50,000+ REALITY links in global_pool!
+    hy2_nodes = [n for n in nodes if n.protocol == "hysteria"]
+    other_nodes = [n for n in nodes if n.protocol != "hysteria"]
+    if hy2_nodes:
+        interleaved: list[ParsedNode] = []
+        hi = 0
+        oi = 0
+        while hi < len(hy2_nodes) and oi < len(other_nodes):
+            interleaved.extend(other_nodes[oi : oi + 4])
+            oi += 4
+            interleaved.append(hy2_nodes[hi])
+            hi += 1
+        interleaved.extend(hy2_nodes[hi:])
+        interleaved.extend(other_nodes[oi:])
+        nodes = interleaved
+
     meta = {
         "sources_total": len(sources),
         "sources_ok": sum(1 for s in source_stats if s["ok"]),
         "raw_vless_links": total_raw_links,
         "unique_valid_candidates": len(nodes),
         "reality_candidates": sum(1 for n in nodes if n.security == "reality"),
+        "hy2_candidates": len(hy2_nodes),
         "tls_candidates": sum(1 for n in nodes if n.security == "tls"),
         "sources": source_stats,
     }

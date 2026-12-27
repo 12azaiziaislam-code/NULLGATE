@@ -268,8 +268,45 @@ def _build_stream_settings(node: ParsedNode, *, inject_finalmask: bool) -> dict[
 
 
 def _build_proxy_outbound(node: ParsedNode, *, inject_finalmask: bool) -> dict[str, Any]:
-    stream = _build_stream_settings(node, inject_finalmask=inject_finalmask)
     proto = getattr(node, "protocol", "vless") or "vless"
+
+    if proto == "hysteria":
+        # Xray 26+ native Hysteria2 outbound format (1:1 Happ passthrough, no removed allowInsecure!)
+        tls_cfg: dict[str, Any] = {}
+        if node.sni:
+            tls_cfg["serverName"] = node.sni
+        hy_stream: dict[str, Any] = {
+            "network": "hysteria",
+            "security": "tls",
+            "tlsSettings": tls_cfg,
+            "hysteriaSettings": {
+                "version": 2,
+                "auth": node.uuid,
+            },
+        }
+        obfs_type = getattr(node, "obfs_type", "") or ""
+        obfs_pwd = getattr(node, "obfs_password", "") or ""
+        if obfs_type == "salamander" and obfs_pwd:
+            hy_stream["finalmask"] = {
+                "udp": [
+                    {
+                        "type": "salamander",
+                        "settings": {"password": obfs_pwd},
+                    }
+                ]
+            }
+        return {
+            "tag": "proxy",
+            "protocol": "hysteria",
+            "settings": {
+                "version": 2,
+                "address": node.address,
+                "port": node.port,
+            },
+            "streamSettings": hy_stream,
+        }
+
+    stream = _build_stream_settings(node, inject_finalmask=inject_finalmask)
 
     if proto == "trojan":
         # Xray 26+ flat Trojan outbound settings format (required by Xray 26.x and modern Happ)

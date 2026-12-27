@@ -271,22 +271,31 @@ async def run_pruner() -> int:
                         {"country": "RU", "asn": 25513, "limit": 1},
                     ]
                 )
-                payload = {
-                    "type": "http",
-                    "target": addr,
-                    "locations": locs,
-                    "measurementOptions": {
-                        "protocol": "HTTPS",
-                        "port": port,
-                        "request": {"host": sni, "path": "/", "method": "GET"},
-                    },
-                }
+                is_udp_hy2 = proto == "hysteria"
+                if is_udp_hy2:
+                    payload = {
+                        "type": "ping",
+                        "target": addr,
+                        "locations": locs,
+                        "measurementOptions": {"packets": 3},
+                    }
+                else:
+                    payload = {
+                        "type": "http",
+                        "target": addr,
+                        "locations": locs,
+                        "measurementOptions": {
+                            "protocol": "HTTPS",
+                            "port": port,
+                            "request": {"host": sni, "path": "/", "method": "GET"},
+                        },
+                    }
                 async with gp_sem:
                     try:
                         async with gp_sess.post(
                             GLOBALPING_API_URL,
                             json=payload,
-                            headers={"Content-Type": "application/json", "User-Agent": "NULLGATE-Pruner/4.0"},
+                            headers={"Content-Type": "application/json", "User-Agent": "NULLGATE-Pruner/5.0"},
                             timeout=aiohttp.ClientTimeout(total=12.0),
                         ) as pr:
                             if pr.status == 429:
@@ -297,11 +306,11 @@ async def run_pruner() -> int:
                         if not mid:
                             return sid, True, "gp_no_id_skip"
                         m_data = None
-                        for w in (3.5, 3.5, 3.0):
+                        for w in (3.5, 3.5, 4.0, 4.5):
                             await asyncio.sleep(w)
                             async with gp_sess.get(
                                 f"{GLOBALPING_API_URL}/{mid}",
-                                headers={"User-Agent": "NULLGATE-Pruner/4.0"},
+                                headers={"User-Agent": "NULLGATE-Pruner/5.0"},
                                 timeout=aiohttp.ClientTimeout(total=10.0),
                             ) as gr:
                                 if gr.status == 200:
@@ -313,11 +322,20 @@ async def run_pruner() -> int:
                         if not m_data:
                             return sid, True, "gp_poll_skip"
                         passed = 0
+                        finished_probes = 0
                         for it in m_data.get("results") or []:
                             pb = it.get("probe") or {}
                             if int(pb.get("asn") or 0) in RU_LAX_DATACENTER_ASNS:
                                 continue
                             rs = it.get("result") or {}
+                            if rs.get("status") == "in-progress":
+                                continue
+                            finished_probes += 1
+                            if is_udp_hy2:
+                                stats_p = rs.get("stats") or {}
+                                if rs.get("status") == "finished" and int(stats_p.get("rcv") or 0) >= 2:
+                                    passed += 1
+                                continue
                             tm = rs.get("timings") or {}
                             raw_o = str(rs.get("rawOutput") or "").lower()
                             tspu_blk = any(
@@ -339,11 +357,10 @@ async def run_pruner() -> int:
                                 or cert_ok
                             ):
                                 passed += 1
-                        # Server already passed >=2/4 at admission; tolerate 1/4 transient probe jitter
-                        # while pruning immediately if 0/4 across all 4 Russian carriers (TSPU blocked!)
-                        if passed >= 1:
-                            return sid, True, f"ru_tls_{passed}of4"
-                        return sid, False, f"ru_tspu_blocked_{passed}of4"
+                        # Only prune on RU TSPU failure if >=2 probes ACTUALLY FINISHED (not `in-progress`!) and 0 passed!
+                        if passed >= 1 or finished_probes < 2:
+                            return sid, True, f"ru_ok_{passed}of{finished_probes}"
+                        return sid, False, f"ru_tspu_blocked_0of{finished_probes}"
                     except Exception:
                         return sid, True, "gp_exc_skip"
 
