@@ -475,8 +475,8 @@ def _is_usable_public_ipv4(ip_str: str) -> bool:
 async def tcp_prefilter(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 240,
-    timeout_s: float = 2.5,
+    concurrency: int = 280,
+    timeout_s: float = 2.0,
     max_alive: int = 4500,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
     """Pre-resolve all domain addresses to raw public IPv4 & drop dead IPs via async TCP check.

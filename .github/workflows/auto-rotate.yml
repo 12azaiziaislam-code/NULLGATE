@@ -15,12 +15,12 @@ permissions:
 
 concurrency:
   group: nullgate-auto-rotate
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   scan-shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -67,7 +67,7 @@ jobs:
           --shard-index ${{ matrix.shard }}
           --shard-total 20
           --concurrency 110
-          --max-gate2-seconds 290
+          --max-gate2-seconds 260
           --target-gemini 320
           --max-per-country-pool 110
           --ru-candidates 200
