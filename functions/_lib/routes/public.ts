@@ -676,10 +676,10 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       }
 
       // Self-Healing Accumulating Fleet:
-      // Retain healthy RU_HTTPS >= 2/4 servers from recent scans up to 8 hours (the 20-minute
+      // Retain healthy RU_HTTPS >= 2/4 servers from recent scans up to 18 hours (the 20-minute
       // dual-gate pruner continuously deletes any node that drops off Gemini OR Russian HTTPS/TLS!),
-      // so our 100%-working fleet accumulates cleanly across hourly scans instead of resetting to 3-8!
-      const staleCutoff = now - 60 * 60 * 8;
+      // so our 100%-working fleet scales organically toward 100-500+ across hourly cycles!
+      const staleCutoff = now - 60 * 60 * 18;
       await c.env.DB.batch([
         c.env.DB.prepare('DELETE FROM servers WHERE checked_at < ?').bind(staleCutoff),
         c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(

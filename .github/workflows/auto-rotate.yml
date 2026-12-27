@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -59,20 +59,20 @@ jobs:
           chmod +x engine/xray
           ./engine/xray version
 
-      - name: Run NULLGATE shard ${{ matrix.shard }}/16 (Expanded REALITY+XHTTP+TLS + Strict 2/4 RU HTTPS)
+      - name: Run NULLGATE shard ${{ matrix.shard }}/20 (2-Phase Adaptive RU_HTTPS + Massive Pool)
         env:
           TRIGGER_REASON: ${{ github.event.inputs.reason || github.event_name }}
         run: >
           python engine/main.py
           --shard-index ${{ matrix.shard }}
-          --shard-total 16
-          --concurrency 72
-          --max-gate2-seconds 175
-          --target-gemini 110
-          --max-per-country-pool 26
-          --ru-candidates 58
-          --max-servers 110
-          --max-per-country 24
+          --shard-total 20
+          --concurrency 80
+          --max-gate2-seconds 185
+          --target-gemini 125
+          --max-per-country-pool 45
+          --ru-candidates 110
+          --max-servers 120
+          --max-per-country 45
           --output-json /tmp/shard_${{ matrix.shard }}.json
           --skip-sync
 
@@ -116,8 +116,8 @@ jobs:
         run: >
           python engine/merge_sync.py
           --input-dir /tmp/shards
-          --max-servers 550
-          --max-per-country 45
+          --max-servers 800
+          --max-per-country 90
 
       - name: Commit updated last_scan.json if changed
         run: |

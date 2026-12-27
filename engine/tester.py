@@ -666,13 +666,13 @@ async def _run_batch_chunk(
 async def run_gemini_pool(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 56,
+    concurrency: int = 72,
     base_port: int = 20000,
-    target_verified: int = 115,
-    max_per_country: int = 24,
-    max_per_uuid: int = 10,
+    target_verified: int = 125,
+    max_per_country: int = 45,
+    max_per_uuid: int = 35,
     batch_size: int = 64,
-    max_duration_s: float = 155.0,
+    max_duration_s: float = 185.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
     """Run high-throughput Multi-Port Batch Xray-core verification with time, country & UUID diversity caps."""
     xray_bin = resolve_xray_binary()
@@ -1033,27 +1033,24 @@ async def _verify_via_globalping(
             rtk_loc = rtk_pool[(shard_index * 5 + idx) % len(rtk_pool)]
             metro_loc = metro_res_pool[(shard_index * 7 + idx) % len(metro_res_pool)]
             reg_loc = reg_res_pool[(shard_index * 11 + idx) % len(reg_res_pool)]
-            tls_locations = [mob_loc, rtk_loc, metro_loc, reg_loc]
+            phase_a_locs = [mob_loc, metro_loc]
+            phase_b_locs = [rtk_loc, reg_loc]
         else:
-            tls_locations = [
+            phase_a_locs = [
                 {"country": "RU", "asn": 8359, "limit": 1},
-                {"country": "RU", "asn": 12389, "limit": 1},
                 {"country": "RU", "asn": 25513, "limit": 1},
+            ]
+            phase_b_locs = [
+                {"country": "RU", "asn": 12389, "limit": 1},
                 {"country": "RU", "asn": 41733, "limit": 1},
             ]
 
-        async with sem:
-            # --- STRICT 4-CARRIER REAL RUSSIAN HTTPS/TLS + SNI GATE (ZERO TCP-ONLY FALSE POSITIVES!) ---
-            # Forensically proven on live Russian Wi-Fi & 4G Mobile:
-            #   - 100% (3/3) of servers passing >=2/4 Russian consumer/mobile HTTPS/TLS worked on phone
-            #   - 89.5% (17/19) of servers with 0/4 HTTPS/TLS (TCP-only) returned `n/a` on phone!
-            # We test real HTTPS GET / on the server's EXACT port and REALITY SNI across 4 real
-            # non-datacenter Russian ISPs (4G Mobile + Rostelecom + Metro Broadband + Regional)
-            # and strictly require >= 2/4 full TLS handshakes to pass!
-            tls_payload = {
+        async def _run_tls_probe_batch(locs: list[dict[str, Any]]) -> tuple[int, int, list[int], bool]:
+            """Submit & poll a 2-probe Russian HTTPS/TLS measurement. Returns (passed, total, rtts, ok_call)."""
+            payload = {
                 "type": "http",
                 "target": target,
-                "locations": tls_locations,
+                "locations": locs,
                 "measurementOptions": {
                     "protocol": "HTTPS",
                     "port": int(srv.node.port),
@@ -1064,18 +1061,17 @@ async def _verify_via_globalping(
                     },
                 },
             }
-            mid_tls = await _post_measurement(tls_payload, 4)
-            if not mid_tls:
-                unchecked_out.append(srv)
-                return
+            mid = await _post_measurement(payload, len(locs))
+            if not mid:
+                return 0, 0, [], False
 
             m_data: dict[str, Any] | None = None
-            for wait_s in (3.5, 3.5, 3.5):
+            for wait_s in (3.4, 3.3, 3.3):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
-                        f"{GLOBALPING_API_URL}/{mid_tls}",
-                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/7.0"},
+                        f"{GLOBALPING_API_URL}/{mid}",
+                        headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/8.0"},
                         timeout=aiohttp.ClientTimeout(total=12.0),
                     ) as resp:
                         if resp.status == 200:
@@ -1088,12 +1084,11 @@ async def _verify_via_globalping(
                     continue
 
             if not m_data:
-                error_count += 1
-                return
+                return 0, 0, [], True
 
             results = m_data.get("results") or []
-            consumer_tls_passed = 0
-            rtts_ms: list[int] = []
+            ok_cnt = 0
+            rtts: list[int] = []
             for item in results:
                 probe = item.get("probe") or {}
                 city = probe.get("city")
@@ -1112,22 +1107,46 @@ async def _verify_via_globalping(
                 tls_completed = st == "finished" and (tls_ms is not None or status_code is not None)
                 cert_reached = "certificate" in raw_out or "altnames" in raw_out or "self-signed" in raw_out
                 if tls_completed or cert_reached:
-                    consumer_tls_passed += 1
+                    ok_cnt += 1
                     try:
                         combined = float(tcp_ms or 0) + float(tls_ms or 0)
                         if combined <= 0:
                             combined = float(timings.get("total") or srv.gemini_ping_ms or 150)
-                        rtts_ms.append(max(12, int(round(combined))))
+                        rtts.append(max(12, int(round(combined))))
                     except (TypeError, ValueError):
                         pass
+            return ok_cnt, len(results) or len(locs), rtts, True
 
-            # STRICT ZERO-N/A RULE: require >= 2 out of 4 independent real Russian ISPs to
-            # complete the FULL TLS 1.3 + SNI handshake on the server's exact port!
-            srv.ru_nodes_total = len(results) or 4
-            if consumer_tls_passed >= 2 and rtts_ms:
-                srv.ru_nodes_passed = consumer_tls_passed
+        async with sem:
+            # --- 2-PHASE ADAPTIVE RU_HTTPS GATE (2x Globalping capacity, ZERO quality loss!) ---
+            # Phase A (2 credits): 1 real 4G Mobile (MTS/Beeline) + 1 Metro Broadband (MGTS/Dom.ru/SkyNET)
+            #   - 0/2 -> reject immediately (saves 50% of all Globalping credits!)
+            #   - 2/2 -> ALREADY passed both 4G Mobile & Metro Broadband -> admit immediately (2 credits!)
+            #   - 1/2 -> Phase B confirmation (2 credits on Rostelecom + Regional) -> admit ONLY if >=2/4!
+            p_a, tot_a, rtts_a, ok_a = await _run_tls_probe_batch(phase_a_locs)
+            if not ok_a:
+                unchecked_out.append(srv)
+                return
+            if p_a == 0:
+                return
+
+            total_passed = p_a
+            total_tested = tot_a
+            all_rtts = list(rtts_a)
+
+            if p_a == 1:
+                p_b, tot_b, rtts_b, ok_b = await _run_tls_probe_batch(phase_b_locs)
+                if ok_b:
+                    total_passed += p_b
+                    total_tested += tot_b
+                    all_rtts.extend(rtts_b)
+
+            srv.ru_nodes_total = total_tested or 2
+            if total_passed >= 2 and all_rtts:
+                # Preserve strict >=2 real Russian consumer/mobile carriers requirement!
+                srv.ru_nodes_passed = total_passed
                 srv.ru_verified = 1
-                best_ms = min(rtts_ms)
+                best_ms = min(all_rtts)
                 srv.ru_ping_ms = best_ms
                 srv.ping_ms = best_ms
                 srv.checked_at = int(time.time())
@@ -1256,12 +1275,12 @@ async def verify_russia_reachability(
     if not shortlist:
         return [], {"ru_checked": 0, "ru_verified": 0, "ru_nodes_used": []}
 
-    connector = aiohttp.TCPConnector(limit=16, force_close=False)
+    connector = aiohttp.TCPConnector(limit=20, force_close=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         ru_verified_list, _unchecked, gp_meta = await _verify_via_globalping(
             session,
             shortlist,
-            concurrency=4,
+            concurrency=5,
             shard_index=shard_index,
         )
         ch_nodes: list[str] = []

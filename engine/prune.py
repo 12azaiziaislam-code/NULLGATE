@@ -228,16 +228,12 @@ async def run_pruner() -> int:
                 locs = (
                     [
                         mob_p[idx % len(mob_p)],
-                        rtk_p[idx % len(rtk_p)],
-                        met_p[idx % len(met_p)],
-                        reg_p[idx % len(reg_p)],
+                        met_p[idx % len(met_p)] if idx % 2 == 0 else rtk_p[idx % len(rtk_p)],
                     ]
                     if has_pools
                     else [
                         {"country": "RU", "asn": 8359, "limit": 1},
-                        {"country": "RU", "asn": 12389, "limit": 1},
                         {"country": "RU", "asn": 25513, "limit": 1},
-                        {"country": "RU", "asn": 41733, "limit": 1},
                     ]
                 )
                 payload = {
@@ -303,7 +299,7 @@ async def run_pruner() -> int:
                         return sid, True, "gp_exc_skip"
 
             ru_results = await asyncio.gather(
-                *(check_ru_tls(i, sid, ob) for i, (sid, ob) in enumerate(alive_items[:55]))
+                *(check_ru_tls(i, sid, ob) for i, (sid, ob) in enumerate(alive_items[:115]))
             )
             for sid, ok, rsn in ru_results:
                 if ok:
@@ -311,8 +307,8 @@ async def run_pruner() -> int:
                 else:
                     dead_ids.append(sid)
                     reasons[rsn] = reasons.get(rsn, 0) + 1
-            if len(alive_items) > 55:
-                ru_alive_count += len(alive_items) - 55
+            if len(alive_items) > 115:
+                ru_alive_count += len(alive_items) - 115
 
     alive_count = ru_alive_count
     elapsed = int(time.perf_counter() - started)

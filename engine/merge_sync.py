@@ -25,7 +25,7 @@ LAST_SCAN_PATH = ROOT_DIR / "data" / "last_scan.json"
 
 
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
-MAX_PER_UUID_FLEET = 10
+MAX_PER_UUID_FLEET = 50
 
 
 def _extract_uuid(rec: dict[str, Any]) -> str:
@@ -40,15 +40,17 @@ def _extract_uuid(rec: dict[str, Any]) -> str:
     return ""
 
 
-def _record_rank(rec: dict[str, Any]) -> tuple[int, int, int, int]:
-    """Rank 4G-Mobile + multi-carrier RU TLS score descending -> port 443 -> TCP REALITY -> lowest RU ping."""
+def _record_rank(rec: dict[str, Any]) -> tuple[float, int, int, int]:
+    """Rank 100%-pass RU TLS ratio (2/2, 4/4) -> mobile port -> TCP REALITY -> lowest RU ping."""
     ru_passed = int(rec.get("ru_nodes_passed") or 0)
+    ru_total = max(1, int(rec.get("ru_nodes_total") or 2))
+    pass_ratio = ru_passed / ru_total
     port = int(rec.get("port") or 0)
     proto = str(rec.get("protocol") or "").upper()
     is_tcp_reality = 0 if ("TCP" in proto and "REALITY" in proto) else 1
     ping = int(rec.get("ping_ms") or 9999)
     return (
-        -ru_passed,
+        -pass_ratio,
         0 if port in MOBILE_FRIENDLY_PORTS else 1,
         is_tcp_reality,
         ping,
