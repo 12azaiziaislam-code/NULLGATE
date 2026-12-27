@@ -52,6 +52,8 @@ export interface CachedServerNode {
   network: string;
   google_gl: string;
   google_clean: boolean;
+  relay_verified: boolean;
+  subnet16: string;
 }
 
 interface RawServerDbRow {
@@ -124,6 +126,8 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     let network = 'tcp';
     let googleGl = '';
     let googleClean = false;
+    let relayVerified = false;
+    let subnet16 = '';
     if (r.raw_params_json) {
       try {
         const rp = JSON.parse(r.raw_params_json) as {
@@ -133,6 +137,8 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
           network?: string;
           googleGl?: string;
           googleClean?: boolean;
+          relayVerified?: boolean;
+          address?: string;
         };
         if (rp.uuid) {
           clusterKey = `${rp.uuid.toLowerCase()}:${(rp.publicKey || '').slice(0, 12)}`;
@@ -148,6 +154,12 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         }
         if (typeof rp.googleClean === 'boolean') {
           googleClean = rp.googleClean;
+        }
+        if (typeof rp.relayVerified === 'boolean') {
+          relayVerified = rp.relayVerified;
+        }
+        if (typeof rp.address === 'string' && /^\d+\.\d+\./.test(rp.address)) {
+          subnet16 = rp.address.split('.').slice(0, 2).join('.');
         }
       } catch {
         // non-fatal
@@ -167,6 +179,8 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
       network,
       google_gl: googleGl,
       google_clean: googleClean,
+      relay_verified: relayVerified,
+      subnet16,
     });
   }
 
@@ -302,7 +316,7 @@ function extractProxyOutbound(rawXrayJson: string): Record<string, unknown> | nu
  */
 function enhanceServerConfigForGemini(
   node: CachedServerNode,
-  cleanRelayOutbounds: Array<{ id: string; outbound: Record<string, unknown> }>,
+  cleanRelayOutbounds: Array<{ id: string; clusterKey: string; subnet16: string; outbound: Record<string, unknown> }>,
   relaySlot: number
 ): string {
   try {
@@ -323,9 +337,14 @@ function enhanceServerConfigForGemini(
 
     let aiTargetTag = 'proxy';
     if (!node.google_clean && cleanRelayOutbounds.length > 0) {
-      const eligible = cleanRelayOutbounds.filter((r) => r.id !== node.id);
-      const pool = eligible.length > 0 ? eligible : cleanRelayOutbounds;
-      const chosen = pool[relaySlot % pool.length];
+      const eligible = cleanRelayOutbounds.filter(
+        (r) =>
+          r.id !== node.id &&
+          r.clusterKey !== node.cluster_key &&
+          (!node.subnet16 || r.subnet16 !== node.subnet16)
+      );
+      const pool = eligible.length > 0 ? eligible : cleanRelayOutbounds.filter((r) => r.id !== node.id);
+      const chosen = (pool.length > 0 ? pool : cleanRelayOutbounds)[relaySlot % Math.max(1, pool.length || cleanRelayOutbounds.length)];
       const aiOb = JSON.parse(JSON.stringify(chosen.outbound)) as Record<string, unknown>;
       aiOb.tag = 'ai-proxy';
       const stream = (aiOb.streamSettings && typeof aiOb.streamSettings === 'object'
@@ -409,26 +428,32 @@ export async function buildUserHappPayload(
   if (selected.length === 0) return '[]';
 
   // Collect top ultra-reliable Google-clean relay outbounds:
-  // Strongly prefer fast `VLESS / TCP / REALITY` nodes (lowest ping, highest RU stability)
-  // so 2-hop `dialerProxy` AI requests complete in ~400-900ms with zero relay timeouts!
-  const cleanRelays: Array<{ id: string; outbound: Record<string, unknown> }> = [];
+  // Strongly prefer `relay_verified === true` (live-tested 2-hop dialerProxy relays!),
+  // then fast `VLESS / TCP / REALITY` Google-clean nodes with distinct clusters & subnets.
+  const cleanRelays: Array<{ id: string; clusterKey: string; subnet16: string; outbound: Record<string, unknown> }> = [];
   const seenRelayClusters = new Set<string>();
-  const cleanPool = fullPool
-    .filter((c) => c.google_clean)
-    .sort((a, b) => {
-      const aTcpRel = a.network === 'tcp' && a.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
-      const bTcpRel = b.network === 'tcp' && b.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
-      if (aTcpRel !== bTcpRel) return aTcpRel - bTcpRel;
-      return a.ping_ms - b.ping_ms;
-    });
+  const verifiedOnly = fullPool.filter((c) => c.google_clean && c.relay_verified);
+  const baseClean = verifiedOnly.length >= 2 ? verifiedOnly : fullPool.filter((c) => c.google_clean);
+  const cleanPool = baseClean.sort((a, b) => {
+    if (a.relay_verified !== b.relay_verified) return a.relay_verified ? -1 : 1;
+    const aTcpRel = a.network === 'tcp' && a.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
+    const bTcpRel = b.network === 'tcp' && b.protocol.toUpperCase().includes('REALITY') ? 0 : 1;
+    if (aTcpRel !== bTcpRel) return aTcpRel - bTcpRel;
+    return a.ping_ms - b.ping_ms;
+  });
 
   for (const cand of cleanPool) {
     if (seenRelayClusters.has(cand.cluster_key)) continue;
     const ob = extractProxyOutbound(cand.injected_xray_json);
     if (!ob) continue;
     seenRelayClusters.add(cand.cluster_key);
-    cleanRelays.push({ id: cand.id, outbound: ob });
-    if (cleanRelays.length >= 8) break;
+    cleanRelays.push({
+      id: cand.id,
+      clusterKey: cand.cluster_key,
+      subnet16: cand.subnet16,
+      outbound: ob,
+    });
+    if (cleanRelays.length >= 10) break;
   }
 
   const userSlot = fnv1aHash(`${user.id}:${Number(user.sub_salt) || 0}`);
