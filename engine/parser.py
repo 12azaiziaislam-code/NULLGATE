@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import hashlib
+import html
 import ipaddress
 import json
 import re
@@ -35,7 +36,9 @@ ALLOWED_TLS_NETWORKS = {"tcp", "ws", "xhttp", "grpc"}
 UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
-VLESS_LINK_RE = re.compile(r"vless://[^\s<>\"'`]+", re.IGNORECASE)
+VLESS_LINK_RE = re.compile(r"vless://[^\s<>\"'`\\]+", re.IGNORECASE)
+TROJAN_LINK_RE = re.compile(r"trojan://[^\s<>\"'`\\]+", re.IGNORECASE)
+VMESS_LINK_RE = re.compile(r"vmess://[A-Za-z0-9+/=_-]{24,}", re.IGNORECASE)
 
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
 
@@ -111,9 +114,9 @@ RU_PREFERRED_SNI_TOKENS = (
     "speedtest.net",
 )
 
-# Anti-clone cap across DISTINCT hosts: allow multi-node Marzban/Remnawave panels (up to 45 servers)
+# Anti-clone cap across DISTINCT hosts: allow multi-node Marzban/Remnawave panels (up to 200 servers)
 # while preventing single-provider mega-dumps from monopolizing the test queue
-MAX_CANDIDATES_PER_UUID = 45
+MAX_CANDIDATES_PER_UUID = 200
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -137,6 +140,7 @@ class ParsedNode:
     public_key: str
     short_id: str
     spider_x: str
+    protocol: str = "vless"  # "vless" | "trojan" | "vmess"
     alpn: list[str] = field(default_factory=list)
     host_header: str = ""
     path: str = ""
@@ -151,24 +155,27 @@ class ParsedNode:
     original_remark: str = ""
 
     @property
-    def priority_score(self) -> tuple[int, int, int, int, int, int]:
+    def priority_score(self) -> tuple[int, int, int, int, int, int, int]:
         """Lower tuple sorts earlier (higher priority)."""
         tier_rank = 0 if self.source_tier == "russia_priority" else 1
         sec_rank = 0 if self.security == "reality" else 1
+        proto_rank = {"vless": 0, "trojan": 1, "vmess": 2}.get(self.protocol, 3)
         net_rank = {"tcp": 0, "xhttp": 1, "grpc": 2, "ws": 3}.get(self.network, 4)
         port_rank = 0 if self.port == 443 else (1 if self.port in MOBILE_FRIENDLY_PORTS else 2)
         flow_rank = 0 if self.flow == "xtls-rprx-vision" else 1
-        return (tier_rank, sec_rank, net_rank, port_rank, flow_rank, self.source_priority)
+        return (tier_rank, sec_rank, proto_rank, net_rank, port_rank, flow_rank, self.source_priority)
 
     @property
     def protocol_label(self) -> str:
+        proto = self.protocol.upper()
         net = self.network.upper()
         sec = self.security.upper()
-        return f"VLESS / {net} / {sec}"
+        return f"{proto} / {net} / {sec}"
 
     def to_raw_params(self) -> dict[str, Any]:
         """Structured parameter metadata for Admin Panel inspector."""
         return {
+            "protocol": self.protocol,
             "address": self.address,
             "port": self.port,
             "uuid": self.uuid,
@@ -188,7 +195,7 @@ class ParsedNode:
             "grpcMode": self.grpc_mode,
             "xhttpMode": self.xhttp_mode,
             "headerType": self.header_type,
-            "fragmentInjected": self.network == "tcp" and self.security in ("reality", "tls"),
+            "fragmentInjected": False,
             "sourceId": self.source_id,
             "sourceTier": self.source_tier,
         }
@@ -231,8 +238,10 @@ def _is_valid_public_host(host: str) -> bool:
 
 
 def _maybe_decode_base64(text: str) -> str:
-    """Decode base64/urlsafe-base64 subscription blobs if not already plain links."""
-    if "vless://" in text.lower():
+    """Unescape Telegram HTML entities and decode base64 subscription blobs if needed."""
+    text = html.unescape(text)
+    low = text.lower()
+    if "vless://" in low or "trojan://" in low or "vmess://" in low:
         return text
     compact = "".join(text.strip().split())
     if not compact or len(compact) < 16:
@@ -242,17 +251,48 @@ def _maybe_decode_base64(text: str) -> str:
     for decoder in (base64.b64decode, base64.urlsafe_b64decode):
         try:
             decoded = decoder(padded.encode("ascii")).decode("utf-8", errors="ignore")
-            if "vless://" in decoded.lower():
+            dlow = decoded.lower()
+            if "vless://" in dlow or "trojan://" in dlow or "vmess://" in dlow:
                 return decoded
         except Exception:
             continue
     return text
 
 
-def compute_fingerprint_hash(address: str, port: int, uuid: str, public_key: str) -> str:
-    """Deterministic SHA-256 fingerprint of address+port+uuid+pbk."""
-    canonical = f"{address.strip().lower()}:{port}:{uuid.strip().lower()}:{public_key.strip()}"
+def compute_fingerprint_hash(
+    address: str,
+    port: int,
+    uuid: str,
+    public_key: str,
+    protocol: str = "vless",
+) -> str:
+    """Deterministic SHA-256 fingerprint of protocol+address+port+uuid+pbk."""
+    prefix = "" if protocol == "vless" else f"{protocol.lower()}:"
+    canonical = f"{prefix}{address.strip().lower()}:{port}:{uuid.strip().lower()}:{public_key.strip()}"
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:32]
+
+
+def _is_domain_host(host: str) -> bool:
+    h = host.strip("[]")
+    if not h or "." not in h:
+        return False
+    try:
+        ipaddress.ip_address(h)
+        return False
+    except ValueError:
+        return True
+
+
+def _is_blocked_sni(sni: str) -> bool:
+    sni_lower = (sni or "").strip().lower().rstrip(".")
+    if not sni_lower or "." not in sni_lower or "cloudflare" in sni_lower:
+        return True
+    try:
+        ipaddress.ip_address(sni_lower.strip("[]"))
+        return True
+    except ValueError:
+        pass
+    return any(sni_lower == suf or sni_lower.endswith(f".{suf}") for suf in RU_BLOCKED_SNI_SUFFIXES)
 
 
 def parse_vless_uri(
@@ -311,6 +351,8 @@ def parse_vless_uri(
 
     host_header = get_param("host")
     sni = get_param("sni") or get_param("peer") or get_param("servername") or host_header
+    if not sni and security == "tls" and _is_domain_host(address):
+        sni = address
     public_key = get_param("pbk")
     short_id = get_param("sid")
     spider_x = get_param("spx", "/") or "/"
@@ -352,13 +394,10 @@ def parse_vless_uri(
         short_id = ""
 
     # Reject SNIs actively blocked or 16KB-frozen by Russian RKN/TSPU DPI (including *.cloudflare.com!)
-    sni_lower = sni.strip().lower().rstrip(".")
-    if any(sni_lower == suf or sni_lower.endswith(f".{suf}") for suf in RU_BLOCKED_SNI_SUFFIXES):
-        return None
-    if "cloudflare" in sni_lower:
+    if _is_blocked_sni(sni):
         return None
 
-    fp_hash = compute_fingerprint_hash(address, port, uuid, public_key)
+    fp_hash = compute_fingerprint_hash(address, port, uuid, public_key, "vless")
     remark = unquote(parts.fragment or "").strip()
 
     return ParsedNode(
@@ -375,6 +414,7 @@ def parse_vless_uri(
         public_key=public_key,
         short_id=short_id,
         spider_x=spider_x,
+        protocol="vless",
         alpn=alpn,
         host_header=host_header,
         path=path,
@@ -382,6 +422,207 @@ def parse_vless_uri(
         grpc_mode=grpc_mode,
         xhttp_mode=xhttp_mode,
         header_type=header_type,
+        source_id=source_id,
+        source_name=source_name,
+        source_tier=source_tier,
+        source_priority=source_priority,
+        original_remark=remark,
+    )
+
+
+def parse_trojan_uri(
+    uri: str,
+    *,
+    source_id: str = "",
+    source_name: str = "",
+    source_tier: str = "global_pool",
+    source_priority: int = 99,
+) -> ParsedNode | None:
+    """Parse and strictly validate a single trojan:// TLS/REALITY URI."""
+    uri = uri.strip().rstrip(".,;)]}")
+    if not uri.lower().startswith("trojan://"):
+        return None
+    try:
+        parts = urlsplit(uri)
+    except ValueError:
+        return None
+
+    password = unquote(parts.username or "").strip()
+    if not password or len(password) < 4 or len(password) > 128 or " " in password:
+        return None
+
+    address = (parts.hostname or "").strip()
+    if not _is_valid_public_host(address):
+        return None
+
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if not port or port < 1 or port > 65535:
+        return None
+
+    qs = parse_qs(parts.query, keep_blank_values=True)
+    get_param = lambda k, d="": unquote(qs[k][0]).strip() if qs.get(k) else d
+
+    security = (get_param("security", "tls") or "tls").lower()
+    if security not in ("tls", "reality"):
+        return None
+
+    raw_net = get_param("type", "tcp").lower()
+    network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
+    if security == "reality" and network not in ALLOWED_REALITY_NETWORKS:
+        return None
+    if security == "tls" and network not in ALLOWED_TLS_NETWORKS:
+        return None
+
+    host_header = get_param("host")
+    sni = get_param("sni") or get_param("peer") or get_param("servername") or host_header
+    if not sni and _is_domain_host(address):
+        sni = address
+    if _is_blocked_sni(sni):
+        return None
+
+    public_key = get_param("pbk")
+    short_id = get_param("sid")
+    spider_x = get_param("spx", "/") or "/"
+    if security == "reality":
+        if not public_key or len(public_key) < 32:
+            return None
+        if short_id and (len(short_id) > 16 or not re.fullmatch(r"[0-9a-fA-F]+", short_id)):
+            return None
+    else:
+        public_key = ""
+        short_id = ""
+
+    raw_fp = (get_param("fp") or "chrome").lower()
+    fingerprint = raw_fp if raw_fp in ("chrome", "firefox", "safari", "ios", "edge") else "chrome"
+    path = get_param("path", "/")
+    service_name = get_param("serviceName") or get_param("servicename")
+    grpc_mode = get_param("mode", "gun") or "gun"
+    xhttp_mode = get_param("mode", "auto") or "auto"
+    alpn_raw = get_param("alpn")
+    alpn = [a.strip() for a in alpn_raw.split(",") if a.strip()] if alpn_raw else []
+
+    fp_hash = compute_fingerprint_hash(address, port, password, public_key, "trojan")
+    remark = unquote(parts.fragment or "").strip()
+
+    return ParsedNode(
+        fingerprint_hash=fp_hash,
+        address=address,
+        port=port,
+        uuid=password,
+        security=security,
+        network=network,
+        encryption="none",
+        flow="",
+        sni=sni,
+        fingerprint=fingerprint,
+        public_key=public_key,
+        short_id=short_id,
+        spider_x=spider_x,
+        protocol="trojan",
+        alpn=alpn,
+        host_header=host_header,
+        path=path,
+        service_name=service_name,
+        grpc_mode=grpc_mode,
+        xhttp_mode=xhttp_mode,
+        header_type="none",
+        source_id=source_id,
+        source_name=source_name,
+        source_tier=source_tier,
+        source_priority=source_priority,
+        original_remark=remark,
+    )
+
+
+def parse_vmess_uri(
+    uri: str,
+    *,
+    source_id: str = "",
+    source_name: str = "",
+    source_tier: str = "global_pool",
+    source_priority: int = 99,
+) -> ParsedNode | None:
+    """Parse and strictly validate a TLS-encrypted vmess:// JSON URI."""
+    uri = uri.strip()
+    if not uri.lower().startswith("vmess://"):
+        return None
+    raw_b64 = uri[8:].strip()
+    if len(raw_b64) < 20:
+        return None
+    padded = raw_b64 + "=" * ((4 - len(raw_b64) % 4) % 4)
+    obj = None
+    for dec in (base64.b64decode, base64.urlsafe_b64decode):
+        try:
+            obj = json.loads(dec(padded.encode("ascii")).decode("utf-8", errors="ignore"))
+            if isinstance(obj, dict):
+                break
+        except Exception:
+            continue
+    if not isinstance(obj, dict):
+        return None
+
+    if str(obj.get("tls") or "").strip().lower() != "tls":
+        return None
+
+    uuid = str(obj.get("id") or "").strip()
+    if not UUID_RE.match(uuid):
+        return None
+
+    address = str(obj.get("add") or "").strip()
+    if not _is_valid_public_host(address):
+        return None
+
+    try:
+        port = int(str(obj.get("port") or "0").strip())
+    except ValueError:
+        return None
+    if port < 1 or port > 65535:
+        return None
+
+    raw_net = str(obj.get("net") or "tcp").strip().lower()
+    network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
+    if network not in ALLOWED_TLS_NETWORKS:
+        return None
+
+    host_header = str(obj.get("host") or "").strip()
+    sni = str(obj.get("sni") or "").strip() or host_header or (address if _is_domain_host(address) else "")
+    if _is_blocked_sni(sni):
+        return None
+
+    raw_fp = str(obj.get("fp") or "chrome").strip().lower()
+    fingerprint = raw_fp if raw_fp in ("chrome", "firefox", "safari", "ios", "edge") else "chrome"
+    path = str(obj.get("path") or "/").strip() or "/"
+    alpn_raw = str(obj.get("alpn") or "").strip()
+    alpn = [a.strip() for a in alpn_raw.split(",") if a.strip()] if alpn_raw else []
+    remark = str(obj.get("ps") or "").strip()
+
+    fp_hash = compute_fingerprint_hash(address, port, uuid, "", "vmess")
+
+    return ParsedNode(
+        fingerprint_hash=fp_hash,
+        address=address,
+        port=port,
+        uuid=uuid,
+        security="tls",
+        network=network,
+        encryption=str(obj.get("scy") or "auto").strip() or "auto",
+        flow="",
+        sni=sni,
+        fingerprint=fingerprint,
+        public_key="",
+        short_id="",
+        spider_x="/",
+        protocol="vmess",
+        alpn=alpn,
+        host_header=host_header,
+        path=path,
+        service_name=path if network == "grpc" else "",
+        grpc_mode="gun",
+        xhttp_mode="auto",
+        header_type="none",
         source_id=source_id,
         source_name=source_name,
         source_tier=source_tier,
@@ -412,16 +653,16 @@ async def _fetch_source(
 
 async def harvest_sources(
     sources_path: Path = DEFAULT_SOURCES_PATH,
-    max_per_source: int = 6000,
+    max_per_source: int = 12000,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
-    """Fetch all enabled sources concurrently, parse, filter, deduplicate, and prioritize."""
+    """Fetch all enabled sources concurrently, parse VLESS/Trojan/VMess TLS, deduplicate, and prioritize."""
     sources = load_sources(sources_path)
     source_stats: list[dict[str, Any]] = []
     seen_fingerprints: dict[str, ParsedNode] = {}
     seen_host_sni: set[str] = set()
     total_raw_links = 0
 
-    connector = aiohttp.TCPConnector(limit=35, ssl=False)
+    connector = aiohttp.TCPConnector(limit=55, ssl=False)
     async with aiohttp.ClientSession(connector=connector) as session:
         tasks = [_fetch_source(session, src) for src in sources]
         results = await asyncio.gather(*tasks)
@@ -450,39 +691,71 @@ async def harvest_sources(
             continue
 
         decoded = _maybe_decode_base64(body)
-        links = VLESS_LINK_RE.findall(decoded)
-        total_raw_links += len(links)
+        vless_links = VLESS_LINK_RE.findall(decoded)
+        trojan_links = TROJAN_LINK_RE.findall(decoded)
+        vmess_links = VMESS_LINK_RE.findall(decoded)
+        raw_count = len(vless_links) + len(trojan_links) + len(vmess_links)
+        total_raw_links += raw_count
 
         parsed_count = 0
         added_count = 0
 
-        for link in links:
-            if added_count >= max_per_source:
-                break
-            node = parse_vless_uri(
-                link,
-                source_id=sid,
-                source_name=sname,
-                source_tier=tier,
-                source_priority=prio,
-            )
+        def _accept(node: ParsedNode | None) -> bool:
+            nonlocal parsed_count, added_count
             if node is None:
-                continue
+                return False
             parsed_count += 1
-
             if node.fingerprint_hash in seen_fingerprints:
                 existing = seen_fingerprints[node.fingerprint_hash]
                 if node.priority_score < existing.priority_score:
                     seen_fingerprints[node.fingerprint_hash] = node
-                continue
-
-            host_sni_key = f"{node.address.strip().lower()}:{node.port}:{node.sni.strip().lower()}"
+                return False
+            host_sni_key = f"{node.protocol}:{node.address.strip().lower()}:{node.port}:{node.sni.strip().lower()}"
             if host_sni_key in seen_host_sni:
-                continue
+                return False
             seen_host_sni.add(host_sni_key)
-
             seen_fingerprints[node.fingerprint_hash] = node
             added_count += 1
+            return True
+
+        for link in vless_links:
+            if added_count >= max_per_source:
+                break
+            _accept(
+                parse_vless_uri(
+                    link.rstrip(".,;)]}"),
+                    source_id=sid,
+                    source_name=sname,
+                    source_tier=tier,
+                    source_priority=prio,
+                )
+            )
+
+        for link in trojan_links:
+            if added_count >= max_per_source:
+                break
+            _accept(
+                parse_trojan_uri(
+                    link,
+                    source_id=sid,
+                    source_name=sname,
+                    source_tier=tier,
+                    source_priority=prio,
+                )
+            )
+
+        for link in vmess_links:
+            if added_count >= max_per_source:
+                break
+            _accept(
+                parse_vmess_uri(
+                    link,
+                    source_id=sid,
+                    source_name=sname,
+                    source_tier=tier,
+                    source_priority=prio,
+                )
+            )
 
         source_stats.append(
             {
@@ -491,7 +764,7 @@ async def harvest_sources(
                 "tier": tier,
                 "ok": True,
                 "error": None,
-                "raw_vless": len(links),
+                "raw_vless": raw_count,
                 "parsed": parsed_count,
                 "added": added_count,
             }

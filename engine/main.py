@@ -237,7 +237,7 @@ async def run_pipeline(args: argparse.Namespace) -> int:
             f"assigned {len(candidates)} disjoint candidates."
         )
 
-    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 2200
+    alive_cap = max(args.limit * 2, 120) if args.limit and args.limit > 0 else 4500
     candidates, tcp_stats = await tcp_prefilter(candidates, max_alive=alive_cap)
     print(
         f"      TCP Pre-Filter: {tcp_stats['tcp_alive']} alive / {tcp_stats['tcp_probed']} probed"

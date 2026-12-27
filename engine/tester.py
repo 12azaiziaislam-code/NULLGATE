@@ -426,9 +426,9 @@ def _is_usable_public_ipv4(ip_str: str) -> bool:
 async def tcp_prefilter(
     candidates: list[ParsedNode],
     *,
-    concurrency: int = 160,
+    concurrency: int = 240,
     timeout_s: float = 1.8,
-    max_alive: int = 1600,
+    max_alive: int = 4500,
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
     """Pre-resolve all domain addresses to raw public IPv4 & drop dead IPs via async TCP check.
 
@@ -507,7 +507,7 @@ async def tcp_prefilter(
                         resolved_domains += 1
                         node.address = ipv4_addr
                         node.fingerprint_hash = compute_fingerprint_hash(
-                            ipv4_addr, node.port, node.uuid, node.public_key
+                            ipv4_addr, node.port, node.uuid, node.public_key, node.protocol
                         )
                     if node.fingerprint_hash in seen_resolved_fps:
                         return
@@ -962,7 +962,7 @@ async def _verify_via_globalping(
         "User-Agent": "NULLGATE-Engine/6.2",
     }
     if shard_index > 0:
-        await asyncio.sleep(0.25 * (shard_index % 6))
+        await asyncio.sleep(0.45 * (shard_index % 12))
 
     mobile_pool, rtk_pool, metro_res_pool, reg_res_pool = await _discover_ru_carrier_pools(session)
     has_live_pools = bool(mobile_pool and rtk_pool and metro_res_pool and reg_res_pool)
@@ -1033,8 +1033,14 @@ async def _verify_via_globalping(
             rtk_loc = rtk_pool[(shard_index * 5 + idx) % len(rtk_pool)]
             metro_loc = metro_res_pool[(shard_index * 7 + idx) % len(metro_res_pool)]
             reg_loc = reg_res_pool[(shard_index * 11 + idx) % len(reg_res_pool)]
-            phase_a_locs = [mob_loc, metro_loc]
-            phase_b_locs = [rtk_loc, reg_loc]
+            # Alternate Phase A across ALL 4 real consumer/mobile Russian pools (20 probes instead of 10!)
+            # Eliminates mobile-probe congestion across 24 shards while preserving strict >=2 Russian ISP TLS gate.
+            if (shard_index + idx) % 2 == 0:
+                phase_a_locs = [mob_loc, metro_loc]
+                phase_b_locs = [rtk_loc, reg_loc]
+            else:
+                phase_a_locs = [rtk_loc, reg_loc]
+                phase_b_locs = [mob_loc, metro_loc]
         else:
             phase_a_locs = [
                 {"country": "RU", "asn": 8359, "limit": 1},
@@ -1066,7 +1072,7 @@ async def _verify_via_globalping(
                 return 0, 0, [], False
 
             m_data: dict[str, Any] | None = None
-            for wait_s in (3.4, 3.3, 3.3):
+            for wait_s in (3.5, 4.0, 4.5):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
@@ -1104,8 +1110,33 @@ async def _verify_via_globalping(
                 tls_ms = timings.get("tls")
                 status_code = res_obj.get("statusCode")
                 raw_out = str(res_obj.get("rawOutput") or "").lower()
+                tspu_blocked = any(
+                    tok in raw_out
+                    for tok in (
+                        "econnreset",
+                        "etimedout",
+                        "timeout",
+                        "econnrefused",
+                        "enetunreach",
+                        "ehostunreach",
+                        "socket hang up",
+                        "before secure tls",
+                    )
+                )
                 tls_completed = st == "finished" and (tls_ms is not None or status_code is not None)
-                cert_reached = "certificate" in raw_out or "altnames" in raw_out or "self-signed" in raw_out
+                cert_reached = (not tspu_blocked) and any(
+                    tok in raw_out
+                    for tok in (
+                        "certificate",
+                        "altnames",
+                        "self-signed",
+                        "unable to verify",
+                        "depth_zero",
+                        "x509",
+                        "hpe_invalid",
+                        "http2",
+                    )
+                )
                 if tls_completed or cert_reached:
                     ok_cnt += 1
                     try:
@@ -1280,7 +1311,7 @@ async def verify_russia_reachability(
         ru_verified_list, _unchecked, gp_meta = await _verify_via_globalping(
             session,
             shortlist,
-            concurrency=5,
+            concurrency=3,
             shard_index=shard_index,
         )
         ch_nodes: list[str] = []

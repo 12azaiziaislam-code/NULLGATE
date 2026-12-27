@@ -226,6 +226,36 @@ def _build_stream_settings(node: ParsedNode, *, inject_finalmask: bool) -> dict[
 
 
 def _build_proxy_outbound(node: ParsedNode, *, inject_finalmask: bool) -> dict[str, Any]:
+    stream = _build_stream_settings(node, inject_finalmask=inject_finalmask)
+    proto = getattr(node, "protocol", "vless") or "vless"
+
+    if proto == "trojan":
+        # Xray 26+ flat Trojan outbound settings format (required by Xray 26.x and modern Happ)
+        return {
+            "tag": "proxy",
+            "protocol": "trojan",
+            "settings": {
+                "address": node.address,
+                "port": node.port,
+                "password": node.uuid,
+            },
+            "streamSettings": stream,
+        }
+
+    if proto == "vmess":
+        # Xray 26+ flat VMess outbound settings format (required by Xray 26.x and modern Happ)
+        return {
+            "tag": "proxy",
+            "protocol": "vmess",
+            "settings": {
+                "address": node.address,
+                "port": node.port,
+                "id": node.uuid,
+                "security": node.encryption or "auto",
+            },
+            "streamSettings": stream,
+        }
+
     # Xray 26+ flat VLESS outbound settings format (required by Xray 26.x and modern Happ)
     settings: dict[str, Any] = {
         "address": node.address,
@@ -240,7 +270,7 @@ def _build_proxy_outbound(node: ParsedNode, *, inject_finalmask: bool) -> dict[s
         "tag": "proxy",
         "protocol": "vless",
         "settings": settings,
-        "streamSettings": _build_stream_settings(node, inject_finalmask=inject_finalmask),
+        "streamSettings": stream,
     }
 
 

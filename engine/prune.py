@@ -220,8 +220,18 @@ async def run_pruner() -> int:
                 stream = ob.get("streamSettings") or {}
                 rel = stream.get("realitySettings") or {}
                 tls_s = stream.get("tlsSettings") or {}
-                addr = str(settings.get("address") or "").strip("[]")
-                port = int(settings.get("port") or 443)
+                proto = str(ob.get("protocol") or "vless").lower()
+                if proto == "trojan" and isinstance(settings.get("servers"), list) and settings["servers"]:
+                    srv_obj = settings["servers"][0]
+                    addr = str(srv_obj.get("address") or "").strip("[]")
+                    port = int(srv_obj.get("port") or 443)
+                elif proto == "vmess" and isinstance(settings.get("vnext"), list) and settings["vnext"]:
+                    srv_obj = settings["vnext"][0]
+                    addr = str(srv_obj.get("address") or "").strip("[]")
+                    port = int(srv_obj.get("port") or 443)
+                else:
+                    addr = str(settings.get("address") or "").strip("[]")
+                    port = int(settings.get("port") or 443)
                 sni = str(rel.get("serverName") or tls_s.get("serverName") or addr).strip()
                 if not addr:
                     return sid, False, "missing_addr"
@@ -285,9 +295,23 @@ async def run_pruner() -> int:
                             rs = it.get("result") or {}
                             tm = rs.get("timings") or {}
                             raw_o = str(rs.get("rawOutput") or "").lower()
+                            tspu_blk = any(
+                                t in raw_o
+                                for t in (
+                                    "econnreset", "etimedout", "timeout", "econnrefused",
+                                    "enetunreach", "ehostunreach", "socket hang up", "before secure tls",
+                                )
+                            )
+                            cert_ok = (not tspu_blk) and any(
+                                t in raw_o
+                                for t in (
+                                    "certificate", "altnames", "self-signed", "unable to verify",
+                                    "depth_zero", "x509", "hpe_invalid", "http2",
+                                )
+                            )
                             if (
                                 (rs.get("status") == "finished" and (tm.get("tls") is not None or rs.get("statusCode") is not None))
-                                or ("certificate" in raw_o or "altnames" in raw_o or "self-signed" in raw_o)
+                                or cert_ok
                             ):
                                 passed += 1
                         # Server already passed >=2/4 at admission; tolerate 1/4 transient probe jitter
@@ -298,8 +322,19 @@ async def run_pruner() -> int:
                     except Exception:
                         return sid, True, "gp_exc_skip"
 
+            # Rotate window across large (>120) fleets so every server gets RU-checked across 20m cycles
+            max_ru_batch = 120
+            if len(alive_items) > max_ru_batch:
+                rot = (int(time.time()) // 1200) % max(1, (len(alive_items) + max_ru_batch - 1) // max_ru_batch)
+                start_i = (rot * max_ru_batch) % len(alive_items)
+                ru_batch = (alive_items[start_i:] + alive_items[:start_i])[:max_ru_batch]
+                unchecked_tail = len(alive_items) - len(ru_batch)
+            else:
+                ru_batch = alive_items
+                unchecked_tail = 0
+
             ru_results = await asyncio.gather(
-                *(check_ru_tls(i, sid, ob) for i, (sid, ob) in enumerate(alive_items[:115]))
+                *(check_ru_tls(i, sid, ob) for i, (sid, ob) in enumerate(ru_batch))
             )
             for sid, ok, rsn in ru_results:
                 if ok:
@@ -307,8 +342,7 @@ async def run_pruner() -> int:
                 else:
                     dead_ids.append(sid)
                     reasons[rsn] = reasons.get(rsn, 0) + 1
-            if len(alive_items) > 115:
-                ru_alive_count += len(alive_items) - 115
+            ru_alive_count += unchecked_tail
 
     alive_count = ru_alive_count
     elapsed = int(time.perf_counter() - started)
