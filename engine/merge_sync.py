@@ -25,8 +25,8 @@ LAST_SCAN_PATH = ROOT_DIR / "data" / "last_scan.json"
 
 
 MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
-MAX_PER_UUID_FLEET = 250
-MAX_PER_EXIT_IP_FLEET = 4
+MAX_PER_UUID_FLEET = 300
+MAX_PER_EXIT_IP_FLEET = 8
 
 
 def _extract_uuid(rec: dict[str, Any]) -> str:

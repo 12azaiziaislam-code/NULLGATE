@@ -116,7 +116,7 @@ RU_PREFERRED_SNI_TOKENS = (
 
 # Anti-clone cap across DISTINCT hosts: allow multi-node Russian Whitelist / Marzban panels (up to 600 servers)
 # while preventing single-provider mega-dumps from monopolizing the test queue
-MAX_CANDIDATES_PER_UUID = 600
+MAX_CANDIDATES_PER_UUID = 1000
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "

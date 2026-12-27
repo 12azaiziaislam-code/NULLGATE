@@ -27,10 +27,12 @@ if str(ENGINE_DIR) not in sys.path:
 
 from injector import build_batch_prune_config  # noqa: E402
 from tester import (  # noqa: E402
+    DESKTOP_UA,
     GLOBALPING_API_URL,
     RU_LAX_DATACENTER_ASNS,
     _check_gemini,
     _discover_ru_carrier_pools,
+    _verify_non_gemini_32kb,
     _wait_for_port,
     resolve_xray_binary,
 )
@@ -66,11 +68,34 @@ async def _probe_single_port(
                 max_line_size=65536,
                 max_field_size=65536,
             ) as session:
+                # 1) Fast gstatic 204 check
+                try:
+                    async with session.get(
+                        "https://www.gstatic.com/generate_204",
+                        headers={"User-Agent": DESKTOP_UA},
+                        allow_redirects=False,
+                        timeout=aiohttp.ClientTimeout(total=5.0),
+                    ) as r204:
+                        if r204.status not in (200, 204):
+                            return server_id, False, 0, f"204_http_{r204.status}"
+                except Exception as exc:
+                    return server_id, False, 0, f"204_{type(exc).__name__}"
+
                 ok, ping_ms, reason = await asyncio.wait_for(
-                    _check_gemini(session, run_stability_204=True),
+                    _check_gemini(session, run_stability_204=False),
                     timeout=9.0,
                 )
-                return server_id, ok, ping_ms, reason
+                if ok:
+                    return server_id, True, ping_ms, "ok"
+                rescuable = (
+                    reason in ("error:TooManyRedirects", "http_403", "http_429", "redirected_off_gemini")
+                    or reason.startswith(("blocked_body:", "blocked_url:"))
+                )
+                if rescuable:
+                    ok_32k, ping_32k = await _verify_non_gemini_32kb(session)
+                    if ok_32k:
+                        return server_id, True, ping_32k, "aihop_32k_ok"
+                return server_id, False, ping_ms, reason
         except asyncio.TimeoutError:
             return server_id, False, 0, "hard_timeout"
         except Exception as exc:
