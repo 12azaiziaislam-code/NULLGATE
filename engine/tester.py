@@ -757,11 +757,25 @@ async def _run_batch_chunk(
             right = await _run_batch_chunk(xray_bin, chunk[mid:], base_port, tmp_dir, batch_id * 10 + 2, sem)
             return left + right
 
+        async def _guarded_probe(n: ParsedNode, port: int) -> tuple[VerifiedServer | None, str]:
+            try:
+                return await asyncio.wait_for(
+                    _probe_node_via_port(n, port, sem),
+                    timeout=18.0,
+                )
+            except asyncio.TimeoutError:
+                return None, "probe_outer_timeout"
+            except Exception as exc:
+                return None, f"probe_outer_{type(exc).__name__}"
+
         tasks = [
-            _probe_node_via_port(node, base_port + idx, sem)
+            _guarded_probe(node, base_port + idx)
             for idx, node in enumerate(chunk)
         ]
-        return list(await asyncio.gather(*tasks))
+        try:
+            return list(await asyncio.wait_for(asyncio.gather(*tasks), timeout=38.0))
+        except asyncio.TimeoutError:
+            return [(None, "batch_hard_timeout")] * len(chunk)
     finally:
         if proc is not None and proc.returncode is None:
             try:
@@ -1312,7 +1326,13 @@ async def _verify_via_globalping(
                 srv.checked_at = int(time.time())
                 verified_out.append(srv)
 
-    await asyncio.gather(*(check_one(i, srv) for i, srv in enumerate(candidates)))
+    async def _guarded_check_one(i: int, srv: VerifiedServer) -> None:
+        try:
+            await asyncio.wait_for(check_one(i, srv), timeout=42.0)
+        except Exception:
+            return
+
+    await asyncio.gather(*(_guarded_check_one(i, srv) for i, srv in enumerate(candidates)))
     meta = {
         "gp_submitted": submitted_count,
         "gp_verified": len(verified_out),

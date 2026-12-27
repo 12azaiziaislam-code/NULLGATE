@@ -20,7 +20,7 @@ concurrency:
 jobs:
   scan-shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +85,7 @@ jobs:
 
   merge-and-sync:
     needs: scan-shard
-    if: ${{ !cancelled() && (needs.scan-shard.result == 'success' || needs.scan-shard.result == 'failure') }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
