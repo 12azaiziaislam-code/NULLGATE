@@ -728,8 +728,8 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     }
 
     const rows = await c.env.DB.prepare(
-      `SELECT id, injected_xray_json FROM servers WHERE is_active = 1 ORDER BY ping_ms ASC`
-    ).all<{ id: string; injected_xray_json: string }>();
+      `SELECT id, raw_params_json, injected_xray_json FROM servers WHERE is_active = 1 ORDER BY ping_ms ASC`
+    ).all<{ id: string; raw_params_json: string | null; injected_xray_json: string }>();
 
     return c.json({
       count: (rows.results ?? []).length,

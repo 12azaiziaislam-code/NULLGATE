@@ -195,6 +195,56 @@ export async function syncUsersToSourceCraft(
       3,
       encoder.encode('site:\n  root: public\n  ref: main\n')
     );
+    // Quota-frugal Russia-native SourceCraft CI scanner:
+    //   - ZERO `on: push` triggers -> mirror syncs burn 0 CI seconds!
+    //   - 4 scheduled runs/day (every 6h) x ~3 min = ~12 min/day (~360 min/mo < 1,000 min Free quota!)
+    //   - Manual launch supported anytime via SourceCraft UI -> CI/CD -> New launch.
+    const ciYamlContent = [
+      'on:',
+      '  schedule:',
+      '    - workflows:',
+      '        - ru-native-scanner',
+      '      cron: "25 */6 * * *"',
+      '      description: "Russia-native White-CIDR & Gemini scan (4x/day, ~12 min/day)"',
+      '',
+      'workflows:',
+      '  ru-native-scanner:',
+      '    settings:',
+      '      max_cube_duration: 10m',
+      '    inputs:',
+      '      max_probe:',
+      '        type: string',
+      '        required: false',
+      '        default: "5500"',
+      '        description: "Max prioritized Russian candidates to TCP-probe"',
+      '      gate2_seconds:',
+      '        type: string',
+      '        required: false',
+      '        default: "95"',
+      '        description: "Strict Xray+Gemini wall-clock budget in seconds"',
+      '    env:',
+      '      PYTHONUNBUFFERED: "1"',
+      '      SYNC_API_URL: ${{ secrets.SYNC_API_URL }}',
+      '      INTERNAL_SYNC_SECRET: ${{ secrets.INTERNAL_SYNC_SECRET }}',
+      '    tasks:',
+      '      - name: scan-russia-nodes',
+      '        cubes:',
+      '          - name: run-ru-scanner',
+      '            image: docker.io/library/python:3.11-slim-bookworm',
+      '            script:',
+      '              - set -euo pipefail',
+      '              - apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl unzip ca-certificates >/dev/null',
+      '              - git clone --depth 1 https://github.com/12azaiziaislam-code/NULLGATE.git /tmp/ng',
+      '              - cd /tmp/ng',
+      '              - pip install -q --no-cache-dir -r engine/requirements.txt',
+      '              - curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"',
+      '              - unzip -qo /tmp/xray.zip xray -d engine/',
+      '              - chmod +x engine/xray',
+      '              - ./engine/xray version',
+      '              - MP="${{ inputs.max_probe }}"; G2="${{ inputs.gate2_seconds }}"; python engine/sc_ru_scanner.py --max-probe "${MP:-5500}" --gate2-seconds "${G2:-95}" --ru-candidates 100',
+      '',
+    ].join('\n');
+    const ciYamlSha = await addGitObject('blob', 3, encoder.encode(ciYamlContent));
     const indexHtmlSha = await addGitObject(
       'blob',
       3,
@@ -234,7 +284,10 @@ export async function syncUsersToSourceCraft(
       v1Entries.push({ mode: '100644', name: slug, shaHex: blobSha });
     }
 
-    const scTreeSha = await buildTree([{ mode: '100644', name: 'sites.yaml', shaHex: sitesYamlSha }]);
+    const scTreeSha = await buildTree([
+      { mode: '100644', name: 'ci.yaml', shaHex: ciYamlSha },
+      { mode: '100644', name: 'sites.yaml', shaHex: sitesYamlSha },
+    ]);
     const v1TreeSha = await buildTree(v1Entries);
     const publicTreeSha = await buildTree([
       { mode: '100644', name: 'index.html', shaHex: indexHtmlSha },

@@ -202,11 +202,15 @@ async def run_pruner() -> int:
     xray_bin = resolve_xray_binary()
 
     valid_items: list[tuple[str, dict[str, Any]]] = []
+    sc_ru_origin_ids: set[str] = set()
     dead_ids: list[str] = []
     reasons: dict[str, int] = {}
 
     for srv in servers:
         sid = str(srv["id"])
+        raw_p = srv.get("raw_params_json")
+        if isinstance(raw_p, str) and '"sourcecraft_ru"' in raw_p:
+            sc_ru_origin_ids.add(sid)
         outbound = _extract_proxy_outbound(str(srv.get("injected_xray_json") or ""))
         if outbound is None:
             dead_ids.append(sid)
@@ -226,6 +230,11 @@ async def run_pruner() -> int:
             for sid, ok, _ping, reason in results:
                 if ok:
                     alive_items.append((sid, outbound_by_id[sid]))
+                elif sid in sc_ru_origin_ids and reason in ("204_ClientOSError", "204_timeout", "probe_timeout"):
+                    # Russia-native SourceCraft CI relay may firewall US GitHub IPs!
+                    # Hand off to Stage 2 (Russian Globalping probes) instead of falsely deleting from the US!
+                    alive_items.append((sid, outbound_by_id[sid]))
+                    reasons["ru_relay_deferred_to_gp"] = reasons.get("ru_relay_deferred_to_gp", 0) + 1
                 else:
                     dead_ids.append(sid)
                     reasons[reason] = reasons.get(reason, 0) + 1
