@@ -232,7 +232,7 @@ export async function syncUsersToSourceCraft(
       '          - name: run-ru-scanner',
       '            image: docker.io/library/python:3.11-slim-bookworm',
       '            script:',
-      '              - set -euo pipefail',
+      '              - set -eu',
       '              - apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl unzip ca-certificates >/dev/null',
       '              - git clone --depth 1 https://github.com/12azaiziaislam-code/NULLGATE.git /tmp/ng',
       '              - cd /tmp/ng',
