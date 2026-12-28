@@ -197,15 +197,16 @@ export async function syncUsersToSourceCraft(
     );
     // Quota-frugal Russia-native SourceCraft CI scanner:
     //   - ZERO `on: push` triggers -> mirror syncs burn 0 CI seconds!
-    //   - 4 scheduled runs/day (every 6h) x ~3 min = ~12 min/day (~360 min/mo < 1,000 min Free quota!)
+    //   - SourceCraft bills 2 vCPU-sec per wall-clock sec (60,000s/mo free quota).
+    //   - 2 scheduled runs/day (every 12h) x ~3.1 min wall-clock (~370 vCPU-s) = ~22,200s/mo (37% of quota)!
     //   - Manual launch supported anytime via SourceCraft UI -> CI/CD -> New launch.
     const ciYamlContent = [
       'on:',
       '  schedule:',
       '    - workflows:',
       '        - ru-native-scanner',
-      '      cron: "25 */6 * * *"',
-      '      description: "Russia-native White-CIDR & Gemini scan (4x/day, ~12 min/day)"',
+      '      cron: "25 */12 * * *"',
+      '      description: "Russia-native White-CIDR & Gemini scan (2x/day, ~37% monthly quota)"',
       '',
       'workflows:',
       '  ru-native-scanner:',
@@ -215,12 +216,12 @@ export async function syncUsersToSourceCraft(
       '      max_probe:',
       '        type: string',
       '        required: false',
-      '        default: "5500"',
+      '        default: "3500"',
       '        description: "Max prioritized Russian candidates to TCP-probe"',
       '      gate2_seconds:',
       '        type: string',
       '        required: false',
-      '        default: "95"',
+      '        default: "70"',
       '        description: "Strict Xray+Gemini wall-clock budget in seconds"',
       '    env:',
       '      PYTHONUNBUFFERED: "1"',
@@ -241,7 +242,7 @@ export async function syncUsersToSourceCraft(
       '              - unzip -qo /tmp/xray.zip xray -d engine/',
       '              - chmod +x engine/xray',
       '              - ./engine/xray version',
-      '              - MP="${{ inputs.max_probe }}"; G2="${{ inputs.gate2_seconds }}"; python engine/sc_ru_scanner.py --max-probe "${MP:-5500}" --gate2-seconds "${G2:-95}" --ru-candidates 100',
+      '              - MP="${{ inputs.max_probe }}"; G2="${{ inputs.gate2_seconds }}"; python engine/sc_ru_scanner.py --max-probe "${MP:-3500}" --gate2-seconds "${G2:-70}" --ru-candidates 80',
       '',
     ].join('\n');
     const ciYamlSha = await addGitObject('blob', 3, encoder.encode(ciYamlContent));

@@ -37,6 +37,7 @@ ROOT_DIR = ENGINE_DIR.parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+from injector import build_test_config  # noqa: E402
 from main import _build_sync_payload, _print_summary_table  # noqa: E402
 from parser import (  # noqa: E402
     DEFAULT_SOURCES_PATH,
@@ -51,10 +52,13 @@ from parser import (  # noqa: E402
     parse_vless_uri,
 )
 from tester import (  # noqa: E402
+    VerifiedServer,
+    resolve_xray_binary,
     run_gemini_pool,
     tcp_prefilter,
     verify_russia_reachability,
 )
+from aiohttp_socks import ProxyConnector  # noqa: E402
 
 # Hosts/domains blocked or slow inside Russia (already harvested by US GitHub Actions!)
 RU_SKIP_URL_TOKENS = (
@@ -273,7 +277,65 @@ def _prioritize_for_russia_runner(nodes: list[ParsedNode], max_candidates: int) 
     return ordered[:max_candidates]
 
 
-async def _push_to_nullgate(records: list[dict[str, Any]], scan_stats: dict[str, Any]) -> str:
+async def _push_via_self_tunnel(
+    endpoint: str,
+    payload: dict[str, Any],
+    headers: dict[str, str],
+    verified_servers: list[VerifiedServer],
+) -> str:
+    """Bypass Russian datacenter Cloudflare block by pushing through one of our own verified Xray tunnels!"""
+    import subprocess
+
+    xray_bin = resolve_xray_binary()
+    for idx, srv in enumerate(verified_servers[:5]):
+        port = 29910 + idx
+        cfg = build_test_config(srv.node, port)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(cfg, tf)
+            cfg_path = tf.name
+        proc = subprocess.Popen(
+            [xray_bin, "run", "-c", cfg_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            await asyncio.sleep(1.0)
+            conn = ProxyConnector.from_url(f"socks5://127.0.0.1:{port}", rdns=True)
+            async with aiohttp.ClientSession(connector=conn) as sess:
+                async with sess.post(
+                    endpoint,
+                    json=payload,
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=35.0),
+                ) as resp:
+                    txt = await resp.text(errors="ignore")
+                    if 200 <= resp.status < 300:
+                        print(
+                            f"[SC-RU] Synced {len(payload['servers'])} Russia-verified servers to Cloudflare D1 "
+                            f"via self-tunnel #{idx + 1} ({srv.remark}, HTTP {resp.status})!"
+                        )
+                        return f"synced_tunnel_http_{resp.status}"
+                    print(f"[SC-RU] Self-tunnel #{idx + 1} HTTP {resp.status}: {txt[:200]}")
+        except Exception as exc:
+            print(f"[SC-RU] Self-tunnel #{idx + 1} ({srv.remark}) failed: {type(exc).__name__}: {exc}")
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=3)
+            except Exception:
+                proc.kill()
+            try:
+                os.unlink(cfg_path)
+            except Exception:
+                pass
+    return "failed_all_tunnels"
+
+
+async def _push_to_nullgate(
+    records: list[dict[str, Any]],
+    scan_stats: dict[str, Any],
+    verified_servers: list[VerifiedServer],
+) -> str:
     base_url = (os.environ.get("SYNC_API_URL") or "https://nullgate.pages.dev").strip().rstrip("/")
     secret = (os.environ.get("INTERNAL_SYNC_SECRET") or "").strip()
     if not secret:
@@ -286,25 +348,22 @@ async def _push_to_nullgate(records: list[dict[str, Any]], scan_stats: dict[str,
         "scan_stats": scan_stats,
         "servers": records,
     }
+    headers = {
+        "Authorization": f"Bearer {secret}",
+        "Content-Type": "application/json",
+        "User-Agent": "NULLGATE-SourceCraft-RU/1.2",
+    }
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(
-                endpoint,
-                json=payload,
-                headers={
-                    "Authorization": f"Bearer {secret}",
-                    "Content-Type": "application/json",
-                    "User-Agent": "NULLGATE-SourceCraft-RU/1.1",
-                },
-            )
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.post(endpoint, json=payload, headers=headers)
             if 200 <= resp.status_code < 300:
-                print(f"[SC-RU] Synced {len(records)} Russia-verified servers to Cloudflare D1 (HTTP {resp.status_code}).")
+                print(f"[SC-RU] Synced {len(records)} Russia-verified servers directly (HTTP {resp.status_code}).")
                 return f"synced_http_{resp.status_code}"
-            print(f"[SC-RU] Sync error HTTP {resp.status_code}: {resp.text[:300]}")
-            return f"failed_http_{resp.status_code}"
+            print(f"[SC-RU] Direct sync HTTP {resp.status_code}: {resp.text[:200]}")
     except Exception as exc:
-        print(f"[SC-RU] Sync exception: {type(exc).__name__}: {exc}")
-        return f"failed_{type(exc).__name__}"
+        print(f"[SC-RU] Direct Cloudflare sync blocked from Russia ({type(exc).__name__}) -> switching to self-tunnel!")
+
+    return await _push_via_self_tunnel(endpoint, payload, headers, verified_servers)
 
 
 async def run_sc_scanner(args: argparse.Namespace) -> int:
@@ -356,7 +415,7 @@ async def run_sc_scanner(args: argparse.Namespace) -> int:
         max_final=args.max_servers,
         max_per_country=30,
         shard_index=0,
-        concurrency=4,
+        concurrency=6,
     )
     print(
         f"        4G Mobile + Broadband Confirmed: {ru_stats['ru_verified']}/{ru_stats['ru_checked']} "
@@ -386,6 +445,7 @@ async def run_sc_scanner(args: argparse.Namespace) -> int:
                 "duration_seconds": int(time.perf_counter() - t_start),
                 "status": "ok",
             },
+            final_servers,
         )
     elif not records:
         print("[SC-RU] No servers confirmed in this window; skipping D1 push.")
@@ -397,14 +457,14 @@ async def run_sc_scanner(args: argparse.Namespace) -> int:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="NULLGATE Quota-Frugal SourceCraft Russia-Native Scanner")
-    p.add_argument("--max-sources", type=int, default=260, help="Max Russia-priority non-Telegram feeds")
-    p.add_argument("--max-probe", type=int, default=5500, help="Max candidates to TCP-probe from Russia")
-    p.add_argument("--max-alive", type=int, default=1600, help="Max live Russian TCP nodes to pass to Xray")
+    p.add_argument("--max-sources", type=int, default=180, help="Max Russia-priority non-Telegram feeds")
+    p.add_argument("--max-probe", type=int, default=3500, help="Max candidates to TCP-probe from Russia")
+    p.add_argument("--max-alive", type=int, default=1100, help="Max live Russian TCP nodes to pass to Xray")
     p.add_argument("--concurrency", type=int, default=80, help="Concurrent Xray batch checks")
-    p.add_argument("--gate2-seconds", type=int, default=95, help="Strict Gate-2 wall-clock budget (s)")
-    p.add_argument("--target-gemini", type=int, default=160, help="Stop Gate-2 early once N diverse nodes pass")
-    p.add_argument("--ru-candidates", type=int, default=100, help="Top candidates to confirm on 4G Mobile Globalping")
-    p.add_argument("--max-servers", type=int, default=160, help="Max servers to push per run")
+    p.add_argument("--gate2-seconds", type=int, default=70, help="Strict Gate-2 wall-clock budget (s)")
+    p.add_argument("--target-gemini", type=int, default=120, help="Stop Gate-2 early once N diverse nodes pass")
+    p.add_argument("--ru-candidates", type=int, default=80, help="Top candidates to confirm on 4G Mobile Globalping")
+    p.add_argument("--max-servers", type=int, default=120, help="Max servers to push per run")
     p.add_argument("--dry-run", action="store_true", help="Run scan without pushing to Cloudflare D1")
     return p.parse_args()
 
