@@ -747,21 +747,27 @@ async def _fetch_source(
                         continue
                     return source, None, last_err
                 body = await resp.text(errors="ignore")
-                # For live Telegram public channels (`https://t.me/s/<channel>`), walk 1 page back
-                # (`?before=<msg_id>`) so we double fresh messages without slowing shard startup!
+                # For live Telegram public channels (`https://t.me/s/<channel>`), walk 2 pages back
+                # (3 pages total = ~60 freshest posts per channel!) to harvest unrecycled fresh keys!
                 if url.startswith("https://t.me/s/") and "tgme_widget_message" in body:
-                    m = TG_BEFORE_RE.search(body)
-                    if m:
+                    cur_page = body
+                    for _ in range(2):
+                        m = TG_BEFORE_RE.search(cur_page)
+                        if not m:
+                            break
                         try:
                             async with session.get(
                                 f"{url}?before={m.group(1)}",
                                 timeout=aiohttp.ClientTimeout(total=6.0),
                                 headers={"User-Agent": USER_AGENT},
-                            ) as r2:
-                                if r2.status == 200:
-                                    body = body + "\n" + (await r2.text(errors="ignore"))
+                            ) as r_next:
+                                if r_next.status == 200:
+                                    cur_page = await r_next.text(errors="ignore")
+                                    body = body + "\n" + cur_page
+                                else:
+                                    break
                         except Exception:
-                            pass
+                            break
                 return source, body, None
         except Exception as exc:
             last_err = str(exc)
@@ -783,7 +789,7 @@ async def harvest_sources(
     sources = load_sources(sources_path)
     source_stats: list[dict[str, Any]] = []
     seen_fingerprints: dict[str, ParsedNode] = {}
-    seen_host_sni: set[str] = set()
+    host_sni_counts: dict[str, int] = {}
     total_raw_links = 0
 
     connector = aiohttp.TCPConnector(limit=55, ssl=False)
@@ -834,9 +840,11 @@ async def harvest_sources(
                     seen_fingerprints[node.fingerprint_hash] = node
                 return False
             host_sni_key = f"{node.protocol}:{node.address.strip().lower()}:{node.port}:{node.sni.strip().lower()}"
-            if host_sni_key in seen_host_sni:
+            # Allow up to 3 distinct rotated UUID/pbk fingerprints per shared 3x-ui/Marzban host:port:sni!
+            # Prevents an expired UUID from a stale repo from blocking a fresh working UUID on the same server!
+            if host_sni_counts.get(host_sni_key, 0) >= 3:
                 return False
-            seen_host_sni.add(host_sni_key)
+            host_sni_counts[host_sni_key] = host_sni_counts.get(host_sni_key, 0) + 1
             seen_fingerprints[node.fingerprint_hash] = node
             added_count += 1
             return True

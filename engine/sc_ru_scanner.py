@@ -141,7 +141,7 @@ async def _fast_ru_harvest(
         results = await asyncio.gather(*(fetch_one(session, s) for s in filtered))
 
     seen_fps: dict[str, ParsedNode] = {}
-    seen_host_sni: set[str] = set()
+    host_sni_counts: dict[str, int] = {}
     sources_ok = 0
 
     for src, body in results:
@@ -168,9 +168,9 @@ async def _fast_ru_harvest(
             if node is None:
                 continue
             hk = f"{node.protocol}:{node.address.lower()}:{node.port}:{node.sni.lower()}"
-            if node.fingerprint_hash in seen_fps or hk in seen_host_sni:
+            if node.fingerprint_hash in seen_fps or host_sni_counts.get(hk, 0) >= 3:
                 continue
-            seen_host_sni.add(hk)
+            host_sni_counts[hk] = host_sni_counts.get(hk, 0) + 1
             seen_fps[node.fingerprint_hash] = node
             added += 1
 
@@ -187,9 +187,9 @@ async def _fast_ru_harvest(
             if node is None:
                 continue
             hk = f"{node.protocol}:{node.address.lower()}:{node.port}:{node.sni.lower()}"
-            if node.fingerprint_hash in seen_fps or hk in seen_host_sni:
+            if node.fingerprint_hash in seen_fps or host_sni_counts.get(hk, 0) >= 3:
                 continue
-            seen_host_sni.add(hk)
+            host_sni_counts[hk] = host_sni_counts.get(hk, 0) + 1
             seen_fps[node.fingerprint_hash] = node
             added += 1
 
