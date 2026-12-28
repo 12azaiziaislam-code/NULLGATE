@@ -816,8 +816,8 @@ async def run_gemini_pool(
     base_port: int = 20000,
     target_verified: int = 260,
     max_per_country: int = 90,
-    max_per_uuid: int = 120,
-    max_per_exit_ip: int = 8,
+    max_per_uuid: int = 160,
+    max_per_exit_ip: int = 16,
     batch_size: int = 80,
     max_duration_s: float = 260.0,
 ) -> tuple[list[VerifiedServer], dict[str, Any]]:
@@ -1545,7 +1545,7 @@ async def verify_russia_reachability(
         if ep_key in seen_endpoints:
             continue
         ex_key = srv.exit_ip or ep_key
-        if exit_ip_kept.get(ex_key, 0) >= 8:
+        if exit_ip_kept.get(ex_key, 0) >= 16:
             continue
         seen_endpoints.add(ep_key)
         exit_ip_kept[ex_key] = exit_ip_kept.get(ex_key, 0) + 1

@@ -778,7 +778,7 @@ async def harvest_sources(
 ) -> tuple[list[ParsedNode], dict[str, Any]]:
     """Fetch all enabled sources concurrently, parse VLESS/Hysteria2-Salamander, deduplicate, and prioritize."""
     if shard_index > 0:
-        await asyncio.sleep(0.65 * (shard_index % 20))
+        await asyncio.sleep(0.5 * (shard_index % 28))
 
     sources = load_sources(sources_path)
     source_stats: list[dict[str, Any]] = []
@@ -912,8 +912,8 @@ async def harvest_sources(
                 break
             idx += 1
 
-    # Interleave Salamander Hysteria2 nodes using step 7 (coprime with 20 shards!)
-    # so they distribute evenly across ALL 20 shards instead of bunching in 4 shards!
+    # Interleave Salamander Hysteria2 nodes using step 9 (coprime with 28 shards!)
+    # so they distribute evenly across ALL 28 shards instead of bunching!
     hy2_nodes = [n for n in nodes if n.protocol == "hysteria"]
     other_nodes = [n for n in nodes if n.protocol != "hysteria"]
     if hy2_nodes:
@@ -921,8 +921,8 @@ async def harvest_sources(
         hi = 0
         oi = 0
         while hi < len(hy2_nodes) and oi < len(other_nodes):
-            interleaved.extend(other_nodes[oi : oi + 6])
-            oi += 6
+            interleaved.extend(other_nodes[oi : oi + 8])
+            oi += 8
             interleaved.append(hy2_nodes[hi])
             hi += 1
         interleaved.extend(hy2_nodes[hi:])

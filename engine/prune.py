@@ -219,6 +219,7 @@ async def run_pruner() -> int:
             valid_items.append((sid, outbound))
 
     alive_items: list[tuple[str, dict[str, Any]]] = []
+    retry_items: list[tuple[str, dict[str, Any], str]] = []
     sem = asyncio.Semaphore(60)
     outbound_by_id = {sid: ob for sid, ob in valid_items}
 
@@ -236,8 +237,26 @@ async def run_pruner() -> int:
                     alive_items.append((sid, outbound_by_id[sid]))
                     reasons["ru_relay_deferred_to_gp"] = reasons.get("ru_relay_deferred_to_gp", 0) + 1
                 else:
-                    dead_ids.append(sid)
-                    reasons[reason] = reasons.get(reason, 0) + 1
+                    retry_items.append((sid, outbound_by_id[sid], reason))
+
+        # Smart Anti-Jitter Retry: re-test failed nodes ONCE after 2.0s before permanently pruning!
+        # Eliminates transient 1-packet timeouts without keeping genuinely dead servers.
+        if retry_items:
+            await asyncio.sleep(2.0)
+            retry_chunk = [(sid, ob) for sid, ob, _ in retry_items]
+            rescued = 0
+            for r_idx, start in enumerate(range(0, len(retry_chunk), PRUNE_BATCH_SIZE)):
+                sub = retry_chunk[start : start + PRUNE_BATCH_SIZE]
+                r_results = await _verify_batch(xray_bin, sub, tmp_dir, 900 + r_idx, sem)
+                for sid, ok, _ping, reason in r_results:
+                    if ok:
+                        alive_items.append((sid, outbound_by_id[sid]))
+                        rescued += 1
+                    else:
+                        dead_ids.append(sid)
+                        reasons[reason] = reasons.get(reason, 0) + 1
+            if rescued:
+                reasons["rescued_on_retry"] = rescued
 
     # Stage 2 of 20-Minute Pruner: Re-verify every Gemini-alive server from INSIDE RUSSIA
     # (4-Carrier HTTPS/TLS across MTS/Beeline 4G + Rostelecom + MGTS/Dom.ru + Regional)!
