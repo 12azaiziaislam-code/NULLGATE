@@ -258,15 +258,33 @@ async def run_pruner() -> int:
             if rescued:
                 reasons["rescued_on_retry"] = rescued
 
-    # Stage 2 of 20-Minute Pruner: Re-verify every Gemini-alive server from INSIDE RUSSIA
-    # (4-Carrier HTTPS/TLS across MTS/Beeline 4G + Rostelecom + MGTS/Dom.ru + Regional)!
-    # Immediately purges any server that Russian TSPU newly blocked since the last scan!
+    # IMMEDIATE STAGE-1 FLUSH: Commit dead Xray IDs AND refresh `checked_at` on proven-alive IDs RIGHT NOW
+    # (in ~65s, BEFORE Globalping Stage 2 even starts!), so a slow Globalping run can NEVER leave dead corpses in D1!
+    stage1_alive_ids = [sid for sid, _ in alive_items if sid not in sc_ru_origin_ids]
+    if (dead_ids or stage1_alive_ids) and not (len(alive_items) == 0 and len(dead_ids) > 4):
+        try:
+            async with httpx.AsyncClient(timeout=35.0) as client:
+                r1 = await client.post(
+                    f"{base_url}/api/internal/prune-servers",
+                    headers={**headers, "Content-Type": "application/json"},
+                    json={"dead_ids": dead_ids, "alive_ids": stage1_alive_ids},
+                )
+                print(
+                    f"[PRUNE] Stage-1 instant flush ({int(time.perf_counter() - started)}s): "
+                    f"pruned={len(dead_ids)}, refreshed={len(stage1_alive_ids)} (HTTP {r1.status_code})"
+                )
+            dead_ids = []
+        except Exception as exc:
+            print(f"[PRUNE] Stage-1 flush warning: {exc}")
+
+    # Stage 2 of 20-Minute Pruner: Re-verify up to 60 alive servers from INSIDE RUSSIA
+    # (MTS/Beeline 4G + MGTS/Rostelecom) with fast bounded runtime (~70s max!).
     ru_alive_count = 0
     if alive_items:
         async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=16)) as gp_sess:
             mob_p, rtk_p, met_p, reg_p = await _discover_ru_carrier_pools(gp_sess)
             has_pools = bool(mob_p and rtk_p and met_p and reg_p)
-            gp_sem = asyncio.Semaphore(5)
+            gp_sem = asyncio.Semaphore(6)
 
             async def check_ru_tls(idx: int, sid: str, ob: dict[str, Any]) -> tuple[str, bool, str]:
                 settings = ob.get("settings") or {}
@@ -334,7 +352,7 @@ async def run_pruner() -> int:
                         if not mid:
                             return sid, True, "gp_no_id_skip"
                         m_data = None
-                        for w in (3.5, 3.5, 4.0, 4.5):
+                        for w in (3.0, 3.5, 4.0):
                             await asyncio.sleep(w)
                             async with gp_sess.get(
                                 f"{GLOBALPING_API_URL}/{mid}",
@@ -392,8 +410,8 @@ async def run_pruner() -> int:
                     except Exception:
                         return sid, True, "gp_exc_skip"
 
-            # Rotate window across large (>120) fleets so every server gets RU-checked across 20m cycles
-            max_ru_batch = 120
+            # Rotate window across large (>60) fleets so Stage 2 finishes in ~70s and NEVER hits timeout!
+            max_ru_batch = 60
             if len(alive_items) > max_ru_batch:
                 rot = (int(time.time()) // 1200) % max(1, (len(alive_items) + max_ru_batch - 1) // max_ru_batch)
                 start_i = (rot * max_ru_batch) % len(alive_items)

@@ -56,6 +56,8 @@ const MAX_ALLOCATED_PING_MS = 900;
 
 export interface CachedServerNode {
   id: string;
+  address: string;
+  checked_at: number;
   country_code: string;
   country_name: string;
   flag: string;
@@ -76,6 +78,8 @@ export interface CachedServerNode {
 
 interface RawServerDbRow {
   id: string;
+  address: string;
+  checked_at: number;
   country_code: string;
   country_name: string;
   flag: string;
@@ -129,10 +133,10 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
 
   const rows = await db
     .prepare(
-      `SELECT id, country_code, country_name, flag, remark, port, protocol, ping_ms, raw_params_json, injected_xray_json
+      `SELECT id, address, checked_at, country_code, country_name, flag, remark, port, protocol, ping_ms, raw_params_json, injected_xray_json
        FROM servers
        WHERE is_active = 1
-       ORDER BY ping_ms ASC`
+       ORDER BY checked_at DESC, ping_ms ASC`
     )
     .all<RawServerDbRow>();
 
@@ -197,6 +201,8 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     }
     nodes.push({
       id: r.id,
+      address: (r.address || '').trim().toLowerCase(),
+      checked_at: Number(r.checked_at) || 0,
       country_code: r.country_code,
       country_name: r.country_name,
       flag: r.flag || '🌐',
@@ -216,8 +222,18 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     });
   }
 
-  // Prioritize: 4G-mobile verified -> TCP REALITY over XHTTP -> native Google-clean GeoIP -> highest RU score -> mobile port -> lowest ping
+  // Prioritize: Freshly verified bucket (<4h -> 4-10h -> >10h) -> 4G-mobile verified -> TCP REALITY -> Google-clean -> RU score -> mobile port -> lowest ping
+  const nowSec = Math.floor(nowMs / 1000);
+  const freshnessBucket = (ts: number): number => {
+    const age = Math.max(0, nowSec - ts);
+    if (age <= 4 * 3600) return 0;
+    if (age <= 10 * 3600) return 1;
+    return 2;
+  };
   nodes.sort((a, b) => {
+    const aFresh = freshnessBucket(a.checked_at);
+    const bFresh = freshnessBucket(b.checked_at);
+    if (aFresh !== bFresh) return aFresh - bFresh;
     if (a.ru_mobile_passed !== b.ru_mobile_passed) {
       return a.ru_mobile_passed ? -1 : 1;
     }
@@ -298,20 +314,27 @@ export async function selectServersForUser(
   const userSlot = fnv1aHash(`${user.id}:${salt}`);
   const selected: CachedServerNode[] = [];
   const pickedIds = new Set<string>();
+  const pickedAddresses = new Set<string>();
   const clusterCounts = new Map<string, number>();
   const maxRounds = Math.max(12, Math.ceil(targetCount / Math.max(1, countryGroups.length)) + 6);
 
-  // Pass 1: strict max 1 server per upstream cluster/UUID so user gets maximum independent providers
+  // Pass 1: strict max 1 server per upstream cluster/UUID and per distinct server IP
   for (let round = 0; round < maxRounds && selected.length < targetCount; round++) {
     let addedInRound = false;
     for (let cIdx = 0; cIdx < countryGroups.length && selected.length < targetCount; cIdx++) {
       const grp = countryGroups[cIdx];
-      const sliceLen = Math.min(grp.length, Math.max(10, targetCount));
+      const sliceLen = Math.min(grp.length, Math.max(6, Math.min(12, targetCount)));
       if (round >= sliceLen) continue;
       const pickIdx = (userSlot + cIdx + round) % sliceLen;
       const candidate = grp[pickIdx];
-      if (!pickedIds.has(candidate.id) && (clusterCounts.get(candidate.cluster_key) ?? 0) < 1) {
+      const addrKey = candidate.address || candidate.id;
+      if (
+        !pickedIds.has(candidate.id) &&
+        !pickedAddresses.has(addrKey) &&
+        (clusterCounts.get(candidate.cluster_key) ?? 0) < 1
+      ) {
         pickedIds.add(candidate.id);
+        pickedAddresses.add(addrKey);
         clusterCounts.set(candidate.cluster_key, (clusterCounts.get(candidate.cluster_key) ?? 0) + 1);
         selected.push(candidate);
         addedInRound = true;
@@ -320,14 +343,17 @@ export async function selectServersForUser(
     if (!addedInRound) break;
   }
 
-  // Pass 2: if still under targetCount, allow up to 2 per cluster before general fallback
+  // Pass 2: if still under targetCount, allow up to 2 per cluster (still distinct IPs first!) before general fallback
   for (const maxCluster of [2, 999]) {
     if (selected.length >= targetCount) break;
     for (const node of pool) {
       if (selected.length >= targetCount) break;
       if (pickedIds.has(node.id)) continue;
+      const addrKey = node.address || node.id;
+      if (maxCluster < 999 && pickedAddresses.has(addrKey)) continue;
       if ((clusterCounts.get(node.cluster_key) ?? 0) >= maxCluster) continue;
       pickedIds.add(node.id);
+      pickedAddresses.add(addrKey);
       clusterCounts.set(node.cluster_key, (clusterCounts.get(node.cluster_key) ?? 0) + 1);
       selected.push(node);
     }

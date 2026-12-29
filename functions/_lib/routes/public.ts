@@ -675,11 +675,10 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         await c.env.DB.batch(chunkStmts);
       }
 
-      // Self-Healing Accumulating Fleet:
-      // Retain healthy RU_HTTPS >= 2/4 pure VLESS REALITY servers from recent scans up to 48 hours
-      // (the 20-minute dual-gate pruner continuously deletes any node that drops off Gemini OR Russian HTTPS/TLS!),
-      // so our 100%-working fleet scales organically toward 300-500+ across hourly cycles!
-      const staleCutoff = now - 60 * 60 * 48;
+      // Self-Healing Fresh Fleet:
+      // Retain unverified nodes for at most 14 hours (while `health-prune.yml` refreshes `checked_at`
+      // on every live-verified node every 20 minutes so truly stable servers stay active indefinitely!).
+      const staleCutoff = now - 60 * 60 * 14;
       await c.env.DB.batch([
         c.env.DB.prepare('DELETE FROM servers WHERE checked_at < ?').bind(staleCutoff),
         c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(
@@ -746,7 +745,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       return c.json({ error: 'Unauthorized' }, 401);
     }
 
-    let body: { dead_ids?: string[] };
+    let body: { dead_ids?: string[]; alive_ids?: string[] };
     try {
       body = await c.req.json();
     } catch {
@@ -756,9 +755,12 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     const deadIds = Array.isArray(body.dead_ids)
       ? body.dead_ids.map((id) => String(id).trim()).filter(Boolean)
       : [];
+    const aliveIds = Array.isArray(body.alive_ids)
+      ? body.alive_ids.map((id) => String(id).trim()).filter(Boolean)
+      : [];
 
+    const CHUNK = 50;
     if (deadIds.length > 0) {
-      const CHUNK = 50;
       for (let i = 0; i < deadIds.length; i += CHUNK) {
         const chunk = deadIds.slice(i, i + CHUNK);
         const stmts = chunk.map((id) =>
@@ -766,6 +768,20 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
         );
         await c.env.DB.batch(stmts);
       }
+    }
+
+    if (aliveIds.length > 0) {
+      const now = nowUnix();
+      for (let i = 0; i < aliveIds.length; i += CHUNK) {
+        const chunk = aliveIds.slice(i, i + CHUNK);
+        const stmts = chunk.map((id) =>
+          c.env.DB.prepare('UPDATE servers SET checked_at = ? WHERE id = ?').bind(now, id)
+        );
+        await c.env.DB.batch(stmts);
+      }
+    }
+
+    if (deadIds.length > 0 || aliveIds.length > 0) {
       invalidateActivePoolCache();
     }
 
@@ -775,6 +791,7 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     return c.json({
       success: true,
       pruned_count: deadIds.length,
+      refreshed_count: aliveIds.length,
       sourcecraft_mirror: mirrors.sourcecraft,
       gist_mirror: mirrors.gist,
     });

@@ -12,7 +12,7 @@ concurrency:
 jobs:
   prune-dead-nodes:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -32,7 +32,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: engine/xray
-          key: xray-core-linux-amd64-v26-2
+          key: xray-core-linux-amd64-v26-3
 
       - name: Download latest Xray-core (Linux amd64)
         if: steps.cache-xray.outputs.cache-hit != 'true'
