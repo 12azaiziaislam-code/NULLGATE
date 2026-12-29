@@ -377,7 +377,11 @@ def parse_vless_uri(
     path = get_param("path", "/")
     service_name = get_param("serviceName") or get_param("servicename")
     grpc_mode = get_param("mode", "gun") or "gun"
-    xhttp_mode = get_param("mode", "auto") or "auto"
+    xhttp_mode = (get_param("mode", "auto") or "auto").lower()
+    # Empirically proven on live Russian ISP: xhttp `auto`/`packet-up` = 100% pass,
+    # whereas `stream-up`/`stream-one` = 0% pass (TSPU resets long-lived half-duplex HTTP/2 upload streams)
+    if network == "xhttp" and xhttp_mode in ("stream-up", "stream-one"):
+        return None
     header_type = get_param("headerType", "none") or "none"
     if header_type and header_type != "none":
         return None

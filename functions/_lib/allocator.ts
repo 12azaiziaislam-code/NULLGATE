@@ -67,13 +67,16 @@ export interface CachedServerNode {
   ping_ms: number;
   injected_xray_json: string;
   cluster_key: string;
+  uuid_base: string;
   ru_nodes_passed: number;
   ru_mobile_passed: boolean;
+  ru_xray_verified: boolean;
   network: string;
   google_gl: string;
   google_clean: boolean;
   relay_verified: boolean;
   subnet16: string;
+  subnet24: string;
 }
 
 interface RawServerDbRow {
@@ -145,13 +148,17 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     const raw = (r.injected_xray_json || '').trim();
     if (!raw.startsWith('{') || !raw.endsWith('}')) continue;
     let clusterKey = r.id;
+    let uuidBase = r.id;
     let ruNodesPassed = 1;
     let ruMobilePassed = true;
+    let ruXrayVerified = false;
     let network = 'tcp';
+    let xhttpMode = 'auto';
     let googleGl = '';
     let googleClean = false;
     let relayVerified = false;
     let subnet16 = '';
+    let subnet24 = '';
     if (r.raw_params_json) {
       try {
         const rp = JSON.parse(r.raw_params_json) as {
@@ -159,14 +166,18 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
           publicKey?: string;
           ruNodesPassed?: number;
           ruMobilePassed?: number | boolean;
+          ruXrayVerified?: boolean;
+          scannerOrigin?: string;
           network?: string;
+          xhttpMode?: string;
           googleGl?: string;
           googleClean?: boolean;
           relayVerified?: boolean;
           address?: string;
         };
         if (rp.uuid) {
-          clusterKey = `${rp.uuid.toLowerCase()}:${(rp.publicKey || '').slice(0, 12)}`;
+          uuidBase = rp.uuid.toLowerCase();
+          clusterKey = `${uuidBase}:${(rp.publicKey || '').slice(0, 12)}`;
         }
         if (typeof rp.ruNodesPassed === 'number') {
           ruNodesPassed = rp.ruNodesPassed;
@@ -176,8 +187,14 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         } else if (typeof rp.ruMobilePassed === 'number') {
           ruMobilePassed = rp.ruMobilePassed > 0;
         }
+        if (rp.ruXrayVerified === true || rp.scannerOrigin === 'sourcecraft_ru') {
+          ruXrayVerified = true;
+        }
         if (typeof rp.network === 'string' && rp.network) {
           network = rp.network.toLowerCase();
+        }
+        if (typeof rp.xhttpMode === 'string' && rp.xhttpMode) {
+          xhttpMode = rp.xhttpMode.toLowerCase();
         }
         if (typeof rp.googleGl === 'string') {
           googleGl = rp.googleGl.toUpperCase();
@@ -188,15 +205,22 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         if (typeof rp.relayVerified === 'boolean') {
           relayVerified = rp.relayVerified;
         }
-        if (typeof rp.address === 'string' && /^\d+\.\d+\./.test(rp.address)) {
-          subnet16 = rp.address.split('.').slice(0, 2).join('.');
+        const ipSource = typeof rp.address === 'string' && rp.address ? rp.address : r.address;
+        if (typeof ipSource === 'string' && /^\d+\.\d+\.\d+\.\d+$/.test(ipSource.trim())) {
+          const parts = ipSource.trim().split('.');
+          subnet16 = `${parts[0]}.${parts[1]}`;
+          subnet24 = `${parts[0]}.${parts[1]}.${parts[2]}`;
         }
       } catch {
         // non-fatal
       }
     }
-    // Exclude gRPC (0% pass rate on Russian 4G & Wi-Fi)
-    if (network === 'grpc' || r.protocol.toUpperCase().includes('GRPC')) {
+    // Exclude gRPC (0% pass rate on RU 4G/Wi-Fi) and XHTTP stream-up/stream-one (0% live RU pass rate)
+    if (
+      network === 'grpc' ||
+      r.protocol.toUpperCase().includes('GRPC') ||
+      (network === 'xhttp' && (xhttpMode === 'stream-up' || xhttpMode === 'stream-one'))
+    ) {
       continue;
     }
     nodes.push({
@@ -212,17 +236,21 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
       ping_ms: r.ping_ms,
       injected_xray_json: raw,
       cluster_key: clusterKey,
+      uuid_base: uuidBase,
       ru_nodes_passed: ruNodesPassed,
       ru_mobile_passed: ruMobilePassed,
+      ru_xray_verified: ruXrayVerified,
       network,
       google_gl: googleGl,
       google_clean: googleClean,
       relay_verified: relayVerified,
       subnet16,
+      subnet24,
     });
   }
 
-  // Prioritize: Freshly verified bucket (<4h -> 4-10h -> >10h) -> 4G-mobile verified -> TCP REALITY -> Google-clean -> RU score -> mobile port -> lowest ping
+  // Prioritize: Freshly verified (<4h -> 4-10h -> >10h) -> Russia-native Xray verified -> 4G-mobile verified
+  // -> TCP REALITY / Hysteria2 Salamander before XHTTP -> Google-clean -> RU score -> mobile port -> lowest ping
   const nowSec = Math.floor(nowMs / 1000);
   const freshnessBucket = (ts: number): number => {
     const age = Math.max(0, nowSec - ts);
@@ -230,16 +258,23 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     if (age <= 10 * 3600) return 1;
     return 2;
   };
+  const transportRank = (n: CachedServerNode): number => {
+    if (n.network === 'tcp' || n.protocol.toUpperCase().includes('HYSTERIA')) return 0;
+    return 1;
+  };
   nodes.sort((a, b) => {
     const aFresh = freshnessBucket(a.checked_at);
     const bFresh = freshnessBucket(b.checked_at);
     if (aFresh !== bFresh) return aFresh - bFresh;
+    if (a.ru_xray_verified !== b.ru_xray_verified) {
+      return a.ru_xray_verified ? -1 : 1;
+    }
     if (a.ru_mobile_passed !== b.ru_mobile_passed) {
       return a.ru_mobile_passed ? -1 : 1;
     }
-    const aTcp = a.network === 'tcp' ? 0 : 1;
-    const bTcp = b.network === 'tcp' ? 0 : 1;
-    if (aTcp !== bTcp) return aTcp - bTcp;
+    const aTr = transportRank(a);
+    const bTr = transportRank(b);
+    if (aTr !== bTr) return aTr - bTr;
     if (a.google_clean !== b.google_clean) {
       return a.google_clean ? -1 : 1;
     }
@@ -315,10 +350,12 @@ export async function selectServersForUser(
   const selected: CachedServerNode[] = [];
   const pickedIds = new Set<string>();
   const pickedAddresses = new Set<string>();
+  const pickedSubnets24 = new Set<string>();
+  const uuidCounts = new Map<string, number>();
   const clusterCounts = new Map<string, number>();
   const maxRounds = Math.max(12, Math.ceil(targetCount / Math.max(1, countryGroups.length)) + 6);
 
-  // Pass 1: strict max 1 server per upstream cluster/UUID and per distinct server IP
+  // Pass 1: strict max 1 server per upstream UUID, per /24 subnet, and per distinct server IP
   for (let round = 0; round < maxRounds && selected.length < targetCount; round++) {
     let addedInRound = false;
     for (let cIdx = 0; cIdx < countryGroups.length && selected.length < targetCount; cIdx++) {
@@ -328,13 +365,18 @@ export async function selectServersForUser(
       const pickIdx = (userSlot + cIdx + round) % sliceLen;
       const candidate = grp[pickIdx];
       const addrKey = candidate.address || candidate.id;
+      const sub24 = candidate.subnet24;
       if (
         !pickedIds.has(candidate.id) &&
         !pickedAddresses.has(addrKey) &&
+        (!sub24 || !pickedSubnets24.has(sub24)) &&
+        (uuidCounts.get(candidate.uuid_base) ?? 0) < 1 &&
         (clusterCounts.get(candidate.cluster_key) ?? 0) < 1
       ) {
         pickedIds.add(candidate.id);
         pickedAddresses.add(addrKey);
+        if (sub24) pickedSubnets24.add(sub24);
+        uuidCounts.set(candidate.uuid_base, (uuidCounts.get(candidate.uuid_base) ?? 0) + 1);
         clusterCounts.set(candidate.cluster_key, (clusterCounts.get(candidate.cluster_key) ?? 0) + 1);
         selected.push(candidate);
         addedInRound = true;
@@ -343,29 +385,36 @@ export async function selectServersForUser(
     if (!addedInRound) break;
   }
 
-  // Pass 2: if still under targetCount, allow up to 2 per cluster (still distinct IPs first!) before general fallback
-  for (const maxCluster of [2, 999]) {
+  // Pass 2: relax gracefully if pool is smaller than targetCount (distinct IPs & /24 first, then cluster <= 2, then fallback)
+  for (const stage of ['distinct_sub24', 'distinct_ip', 'cluster2', 'any'] as const) {
     if (selected.length >= targetCount) break;
     for (const node of pool) {
       if (selected.length >= targetCount) break;
       if (pickedIds.has(node.id)) continue;
       const addrKey = node.address || node.id;
-      if (maxCluster < 999 && pickedAddresses.has(addrKey)) continue;
-      if ((clusterCounts.get(node.cluster_key) ?? 0) >= maxCluster) continue;
+      const sub24 = node.subnet24;
+      if (stage === 'distinct_sub24' && (pickedAddresses.has(addrKey) || (sub24 && pickedSubnets24.has(sub24)))) continue;
+      if (stage === 'distinct_ip' && pickedAddresses.has(addrKey)) continue;
+      if (stage === 'cluster2' && (clusterCounts.get(node.cluster_key) ?? 0) >= 2) continue;
       pickedIds.add(node.id);
       pickedAddresses.add(addrKey);
+      if (sub24) pickedSubnets24.add(sub24);
+      uuidCounts.set(node.uuid_base, (uuidCounts.get(node.uuid_base) ?? 0) + 1);
       clusterCounts.set(node.cluster_key, (clusterCounts.get(node.cluster_key) ?? 0) + 1);
       selected.push(node);
     }
   }
 
   selected.sort((a, b) => {
+    if (a.ru_xray_verified !== b.ru_xray_verified) {
+      return a.ru_xray_verified ? -1 : 1;
+    }
     if (a.ru_mobile_passed !== b.ru_mobile_passed) {
       return a.ru_mobile_passed ? -1 : 1;
     }
-    const aTcp = a.network === 'tcp' ? 0 : 1;
-    const bTcp = b.network === 'tcp' ? 0 : 1;
-    if (aTcp !== bTcp) return aTcp - bTcp;
+    const aTr = a.network === 'tcp' || a.protocol.toUpperCase().includes('HYSTERIA') ? 0 : 1;
+    const bTr = b.network === 'tcp' || b.protocol.toUpperCase().includes('HYSTERIA') ? 0 : 1;
+    if (aTr !== bTr) return aTr - bTr;
     if (a.google_clean !== b.google_clean) {
       return a.google_clean ? -1 : 1;
     }

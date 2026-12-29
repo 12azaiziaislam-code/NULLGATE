@@ -745,7 +745,11 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       return c.json({ error: 'Unauthorized' }, 401);
     }
 
-    let body: { dead_ids?: string[]; alive_ids?: string[] };
+    let body: {
+      dead_ids?: string[];
+      alive_ids?: string[];
+      ru_xray_ok?: Array<{ id: string; ping_ms?: number }>;
+    };
     try {
       body = await c.req.json();
     } catch {
@@ -758,8 +762,21 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     const aliveIds = Array.isArray(body.alive_ids)
       ? body.alive_ids.map((id) => String(id).trim()).filter(Boolean)
       : [];
+    const ruXrayOk = Array.isArray(body.ru_xray_ok)
+      ? body.ru_xray_ok
+          .filter((item) => item && typeof item.id === 'string' && item.id.trim())
+          .map((item) => ({
+            id: item.id.trim(),
+            ping_ms:
+              typeof item.ping_ms === 'number' && Number.isFinite(item.ping_ms)
+                ? Math.max(10, Math.min(2500, Math.round(item.ping_ms)))
+                : 0,
+          }))
+      : [];
 
     const CHUNK = 50;
+    const now = nowUnix();
+
     if (deadIds.length > 0) {
       for (let i = 0; i < deadIds.length; i += CHUNK) {
         const chunk = deadIds.slice(i, i + CHUNK);
@@ -771,7 +788,6 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
     }
 
     if (aliveIds.length > 0) {
-      const now = nowUnix();
       for (let i = 0; i < aliveIds.length; i += CHUNK) {
         const chunk = aliveIds.slice(i, i + CHUNK);
         const stmts = chunk.map((id) =>
@@ -781,17 +797,61 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       }
     }
 
-    if (deadIds.length > 0 || aliveIds.length > 0) {
+    // Russia-Native Live Xray Audit Stamp:
+    // Marks every server proven working via REAL Xray 26 data tunneling from inside Russia
+    // with `ruXrayVerified: true`, refreshes `checked_at`, and updates `ping_ms` to real RU latency!
+    let ruStampedCount = 0;
+    if (ruXrayOk.length > 0) {
+      const existingRows = await c.env.DB.prepare(
+        'SELECT id, raw_params_json, ping_ms FROM servers WHERE is_active = 1'
+      ).all<{ id: string; raw_params_json: string | null; ping_ms: number }>();
+      const rowById = new Map(
+        (existingRows.results ?? []).map((r) => [r.id, r])
+      );
+
+      const updateStmts: D1PreparedStatement[] = [];
+      for (const item of ruXrayOk) {
+        const row = rowById.get(item.id);
+        if (!row) continue;
+        let rp: Record<string, unknown> = {};
+        if (row.raw_params_json) {
+          try {
+            rp = JSON.parse(row.raw_params_json) as Record<string, unknown>;
+          } catch {
+            rp = {};
+          }
+        }
+        rp.ruXrayVerified = true;
+        rp.ruXrayCheckedAt = now;
+        if (item.ping_ms > 0) {
+          rp.ruXrayPingMs = item.ping_ms;
+        }
+        const nextPing = item.ping_ms > 0 ? item.ping_ms : row.ping_ms;
+        updateStmts.push(
+          c.env.DB.prepare(
+            'UPDATE servers SET raw_params_json = ?, ping_ms = ?, checked_at = ? WHERE id = ?'
+          ).bind(JSON.stringify(rp), nextPing, now, item.id)
+        );
+        ruStampedCount++;
+      }
+
+      for (let i = 0; i < updateStmts.length; i += CHUNK) {
+        await c.env.DB.batch(updateStmts.slice(i, i + CHUNK));
+      }
+    }
+
+    if (deadIds.length > 0 || aliveIds.length > 0 || ruStampedCount > 0) {
       invalidateActivePoolCache();
     }
 
-    // Refresh Russia-native SourceCraft + Secret Gist mirrors on every 20m prune tick (also enforces newly expired users!)
+    // Refresh Russia-native SourceCraft + Secret Gist mirrors on every prune/audit tick (also enforces newly expired users!)
     const mirrors = await syncAllEdgeMirrors(c.env);
 
     return c.json({
       success: true,
       pruned_count: deadIds.length,
       refreshed_count: aliveIds.length,
+      ru_xray_stamped_count: ruStampedCount,
       sourcecraft_mirror: mirrors.sourcecraft,
       gist_mirror: mirrors.gist,
     });

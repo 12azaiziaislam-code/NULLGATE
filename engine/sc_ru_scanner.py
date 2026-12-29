@@ -39,6 +39,7 @@ if str(ENGINE_DIR) not in sys.path:
 
 from injector import build_test_config  # noqa: E402
 from main import _build_sync_payload, _print_summary_table  # noqa: E402
+from sc_ru_auditor import _extract_proxy_outbound, audit_d1_from_russia  # noqa: E402
 from parser import (  # noqa: E402
     DEFAULT_SOURCES_PATH,
     HY2_LINK_RE,
@@ -423,10 +424,12 @@ async def run_sc_scanner(args: argparse.Namespace) -> int:
     )
 
     records = _build_sync_payload(final_servers)
-    for rec in records:
+    for rec, srv in zip(records, final_servers):
         try:
             rp = json.loads(rec["raw_params_json"])
             rp["scannerOrigin"] = "sourcecraft_ru"
+            rp["ruXrayVerified"] = True
+            rp["ruXrayPingMs"] = int(srv.gemini_ping_ms or srv.ping_ms or 0)
             rec["raw_params_json"] = json.dumps(rp, ensure_ascii=False, separators=(",", ":"))
         except Exception:
             pass
@@ -452,6 +455,17 @@ async def run_sc_scanner(args: argparse.Namespace) -> int:
     else:
         print(f"[SC-RU] Dry-run complete ({len(records)} records ready).")
 
+    # Bonus ~10s Russia-Native Live Xray Audit of ALL active D1 servers (catches US-scanned nodes
+    # that fail real Xray 26 data tunneling inside Russia & stamps passing ones `ruXrayVerified: true`!)
+    if not args.dry_run:
+        bootstrap_obs = [
+            ob
+            for rec in records[:6]
+            if (ob := _extract_proxy_outbound(rec.get("injected_xray_json", ""))) is not None
+        ]
+        mirror_dir = Path(args.mirror_dir) if args.mirror_dir else None
+        await audit_d1_from_russia(bootstrap_outbounds=bootstrap_obs, mirror_dir=mirror_dir)
+
     return 0
 
 
@@ -465,6 +479,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--target-gemini", type=int, default=120, help="Stop Gate-2 early once N diverse nodes pass")
     p.add_argument("--ru-candidates", type=int, default=80, help="Top candidates to confirm on 4G Mobile Globalping")
     p.add_argument("--max-servers", type=int, default=120, help="Max servers to push per run")
+    p.add_argument("--mirror-dir", type=str, default="", help="Optional local SourceCraft public/v1 dir for audit bootstrap")
     p.add_argument("--dry-run", action="store_true", help="Run scan without pushing to Cloudflare D1")
     return p.parse_args()
 

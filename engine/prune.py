@@ -209,6 +209,10 @@ async def run_pruner() -> int:
     for srv in servers:
         sid = str(srv["id"])
         raw_p = srv.get("raw_params_json")
+        if isinstance(raw_p, str) and ('"stream-up"' in raw_p or '"stream-one"' in raw_p):
+            dead_ids.append(sid)
+            reasons["xhttp_stream_up"] = reasons.get("xhttp_stream_up", 0) + 1
+            continue
         if isinstance(raw_p, str) and '"sourcecraft_ru"' in raw_p:
             sc_ru_origin_ids.add(sid)
         outbound = _extract_proxy_outbound(str(srv.get("injected_xray_json") or ""))
