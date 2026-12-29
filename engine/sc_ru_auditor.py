@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
+import httpx
 from aiohttp_socks import ProxyConnector
 
 ENGINE_DIR = Path(__file__).resolve().parent
@@ -211,23 +212,16 @@ async def _api_request_with_tunnel(
     bootstrap_outbounds: list[dict[str, Any]],
     json_body: dict[str, Any] | None = None,
 ) -> tuple[int, dict[str, Any] | None, str]:
-    """Call Cloudflare D1 internal API directly first, falling back to a 1-second local Xray tunnel."""
-    # 1) Try direct connection first (fast 6s timeout)
+    """Call Cloudflare D1 internal API directly first (via httpx system DNS), falling back to a 1s local Xray tunnel."""
+    # 1) Try direct connection first (fast 10s timeout using OS resolver)
     try:
-        async with aiohttp.ClientSession() as sess:
-            async with sess.request(
-                method,
-                url,
-                headers=headers,
-                json=json_body,
-                timeout=aiohttp.ClientTimeout(total=8.0),
-            ) as resp:
-                txt = await resp.text(errors="ignore")
-                if 200 <= resp.status < 300:
-                    return resp.status, json.loads(txt), "direct"
-                return resp.status, None, f"direct_http_{resp.status}:{txt[:160]}"
-    except Exception:
-        pass
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.request(method, url, headers=headers, json=json_body)
+            if 200 <= resp.status_code < 300:
+                return resp.status_code, resp.json(), "direct"
+            return resp.status_code, None, f"direct_http_{resp.status_code}:{resp.text[:160]}"
+    except Exception as exc:
+        print(f"[RU-AUDIT] Direct {method} blocked/failed ({type(exc).__name__}) -> switching to Xray self-tunnel...")
 
     # 2) Fallback: self-tunnel through a live Xray outbound from mirror / scanner
     xray_bin = resolve_xray_binary()
