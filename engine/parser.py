@@ -346,15 +346,16 @@ def parse_vless_uri(
         return unquote(vals[0]).strip()
 
     security = get_param("security", "").lower()
-    # Empirically proven on Russian 4G Mobile (MTS/Beeline) + Wi-Fi:
-    # VMess TLS (0%), Trojan TLS (0%), Shadowsocks (0%), VLESS plain TLS (0%) fail TSPU DPI;
-    # ONLY VLESS REALITY (TCP / XHTTP / gRPC) survives at high speed!
-    if security != "reality":
+    # Accept VLESS REALITY (TCP/XHTTP) AND non-Cloudflare VLESS TLS (TCP/XHTTP/WS with finalmask).
+    # Every TLS candidate MUST still pass REAL Russia-native `Xray 26 + finalmask + 24KB stream` inside Yandex Cloud Russia!
+    if security not in ("reality", "tls"):
         return None
 
     raw_net = get_param("type", "tcp").lower()
     network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
-    if network not in ALLOWED_REALITY_NETWORKS:
+    if security == "reality" and network not in ALLOWED_REALITY_NETWORKS:
+        return None
+    if security == "tls" and network not in ("tcp", "xhttp", "ws"):
         return None
 
     host_header = get_param("host")
@@ -569,7 +570,7 @@ def parse_trojan_uri(
     network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
     if security == "reality" and network not in ALLOWED_REALITY_NETWORKS:
         return None
-    if security == "tls" and network not in ALLOWED_TLS_NETWORKS:
+    if security == "tls" and network not in ("tcp", "xhttp", "ws"):
         return None
 
     host_header = get_param("host")
@@ -826,8 +827,9 @@ async def harvest_sources(
 
         decoded = _maybe_decode_base64(body)
         vless_links = VLESS_LINK_RE.findall(decoded)
+        trojan_links = TROJAN_LINK_RE.findall(decoded)
         hy2_links = HY2_LINK_RE.findall(decoded)
-        raw_count = len(vless_links) + len(hy2_links)
+        raw_count = len(vless_links) + len(trojan_links) + len(hy2_links)
         total_raw_links += raw_count
 
         parsed_count = 0
@@ -871,6 +873,19 @@ async def harvest_sources(
                 break
             _accept(
                 parse_hysteria2_uri(
+                    link,
+                    source_id=sid,
+                    source_name=sname,
+                    source_tier=tier,
+                    source_priority=prio,
+                )
+            )
+
+        for link in trojan_links:
+            if added_count >= max_per_source:
+                break
+            _accept(
+                parse_trojan_uri(
                     link,
                     source_id=sid,
                     source_name=sname,

@@ -44,12 +44,14 @@ from parser import (  # noqa: E402
     DEFAULT_SOURCES_PATH,
     HY2_LINK_RE,
     MAX_CANDIDATES_PER_UUID,
+    TROJAN_LINK_RE,
     USER_AGENT,
     VLESS_LINK_RE,
     ParsedNode,
     _maybe_decode_base64,
     load_sources,
     parse_hysteria2_uri,
+    parse_trojan_uri,
     parse_vless_uri,
 )
 from tester import (  # noqa: E402
@@ -178,6 +180,25 @@ async def _fast_ru_harvest(
             if added >= 2500:
                 break
             node = parse_hysteria2_uri(
+                link,
+                source_id=sid,
+                source_name=sname,
+                source_tier=tier,
+                source_priority=prio,
+            )
+            if node is None:
+                continue
+            hk = f"{node.protocol}:{node.address.lower()}:{node.port}:{node.sni.lower()}"
+            if node.fingerprint_hash in seen_fps or host_sni_counts.get(hk, 0) >= 3:
+                continue
+            host_sni_counts[hk] = host_sni_counts.get(hk, 0) + 1
+            seen_fps[node.fingerprint_hash] = node
+            added += 1
+
+        for link in TROJAN_LINK_RE.findall(decoded):
+            if added >= 2500:
+                break
+            node = parse_trojan_uri(
                 link,
                 source_id=sid,
                 source_name=sname,

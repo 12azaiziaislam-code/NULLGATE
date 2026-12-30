@@ -259,8 +259,11 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     return 2;
   };
   const transportRank = (n: CachedServerNode): number => {
-    if (n.network === 'tcp' || n.protocol.toUpperCase().includes('HYSTERIA')) return 0;
-    return 1;
+    const p = n.protocol.toUpperCase();
+    if (p.includes('HYSTERIA')) return 0;
+    if (p.includes('REALITY') && n.network === 'tcp') return 0;
+    if (p.includes('REALITY') && n.network === 'xhttp') return 1;
+    return 2;
   };
   nodes.sort((a, b) => {
     const aFresh = freshnessBucket(a.checked_at);

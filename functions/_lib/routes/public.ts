@@ -676,9 +676,9 @@ export function createPublicRoutes(): Hono<{ Bindings: Env }> {
       }
 
       // Self-Healing Fresh Fleet:
-      // Retain unverified nodes for at most 14 hours (while `health-prune.yml` refreshes `checked_at`
-      // on every live-verified node every 20 minutes so truly stable servers stay active indefinitely!).
-      const staleCutoff = now - 60 * 60 * 14;
+      // Retain unverified nodes for at most 18 hours (while `health-prune.yml` every 20m and
+      // `ru-xray-verifier` every 3h from inside Russia immediately delete dead nodes & refresh `checked_at` on live ones!).
+      const staleCutoff = now - 60 * 60 * 18;
       await c.env.DB.batch([
         c.env.DB.prepare('DELETE FROM servers WHERE checked_at < ?').bind(staleCutoff),
         c.env.DB.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind(

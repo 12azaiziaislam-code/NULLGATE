@@ -197,24 +197,44 @@ export async function syncUsersToSourceCraft(
     );
     // Quota-frugal Russia-native SourceCraft CI workflows:
     //   - ZERO `on: push` triggers -> mirror syncs burn 0 CI seconds!
-    //   - `ru-native-scanner`: 2x/day (~180s wall-clock) discovers RU White-CIDR + audits D1
-    //   - `ru-xray-auditor`:   4x/day (~45s wall-clock) runs REAL Xray 26 + 24KB stream test
-    //                          from inside Russia on ALL active D1 servers, deleting RU-dead
-    //                          nodes immediately and stamping passing nodes `ruXrayVerified: true`!
-    //   - Combined usage stays safely ~30-50% of SourceCraft's 60,000s/mo Free-Tier quota.
+    //   - `ru-xray-verifier`:  Triggered automatically after every 3h GitHub 28-VM scan (~90-110s)
+    //                          Verifies ALL 400-1800+ staged Gemini candidates + ALL active D1 servers
+    //                          with REAL Xray 26 + finalmask + 24KB stream PHYSICALLY INSIDE RUSSIA!
+    //   - `ru-native-scanner`: 2x/day (~190s) discovers Russia-only White-CIDR relays that US IPs cannot reach!
+    //   - `ru-xray-auditor`:   Manual on-demand 60s Russia-native D1 audit anytime!
     const ciYamlContent = [
       'on:',
       '  schedule:',
       '    - workflows:',
       '        - ru-native-scanner',
-      '      cron: "25 */8 * * *"',
-      '      description: "Russia-native White-CIDR & Gemini scan + D1 audit (3x/day)"',
-      '    - workflows:',
-      '        - ru-xray-auditor',
-      '      cron: "45 */6 * * *"',
-      '      description: "54s Russia-native live Xray 26 D1 auditor (4x/day)"',
+      '      cron: "35 */12 * * *"',
+      '      description: "Russia-native White-CIDR & Gemini scan (2x/day)"',
       '',
       'workflows:',
+      '  ru-xray-verifier:',
+      '    settings:',
+      '      max_cube_duration: 6m',
+      '    env:',
+      '      PYTHONUNBUFFERED: "1"',
+      '      SYNC_API_URL: ${{ secrets.SYNC_API_URL }}',
+      '      INTERNAL_SYNC_SECRET: ${{ secrets.INTERNAL_SYNC_SECRET }}',
+      '    tasks:',
+      '      - name: verify-staged-and-audit-ru',
+      '        cubes:',
+      '          - name: run-ru-verifier',
+      '            image: docker.io/library/python:3.11-slim-bookworm',
+      '            script:',
+      '              - set -eu',
+      '              - MIRROR_DIR="$(pwd)/public/v1"',
+      '              - apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl unzip ca-certificates >/dev/null',
+      '              - git clone --depth 1 https://github.com/12azaiziaislam-code/NULLGATE.git /tmp/ng',
+      '              - cd /tmp/ng',
+      '              - pip install -q --no-cache-dir -r engine/requirements.txt',
+      '              - curl -fsSL -o /tmp/xray.zip "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"',
+      '              - unzip -qo /tmp/xray.zip xray -d engine/',
+      '              - chmod +x engine/xray',
+      '              - python engine/sc_ru_verifier.py --concurrency 140 --mirror-dir "$MIRROR_DIR"',
+      '',
       '  ru-native-scanner:',
       '    settings:',
       '      max_cube_duration: 10m',
@@ -222,12 +242,12 @@ export async function syncUsersToSourceCraft(
       '      max_probe:',
       '        type: string',
       '        required: false',
-      '        default: "16000"',
+      '        default: "18000"',
       '        description: "Max prioritized Russian candidates to TCP-probe"',
       '      gate2_seconds:',
       '        type: string',
       '        required: false',
-      '        default: "130"',
+      '        default: "150"',
       '        description: "Strict Xray+Gemini wall-clock budget in seconds"',
       '    env:',
       '      PYTHONUNBUFFERED: "1"',
@@ -249,7 +269,7 @@ export async function syncUsersToSourceCraft(
       '              - unzip -qo /tmp/xray.zip xray -d engine/',
       '              - chmod +x engine/xray',
       '              - ./engine/xray version',
-      '              - MP="${{ inputs.max_probe }}"; G2="${{ inputs.gate2_seconds }}"; python engine/sc_ru_scanner.py --max-probe "${MP:-16000}" --gate2-seconds "${G2:-130}" --mirror-dir "$MIRROR_DIR"',
+      '              - MP="${{ inputs.max_probe }}"; G2="${{ inputs.gate2_seconds }}"; python engine/sc_ru_scanner.py --max-probe "${MP:-18000}" --gate2-seconds "${G2:-150}" --mirror-dir "$MIRROR_DIR"',
       '',
       '  ru-xray-auditor:',
       '    settings:',

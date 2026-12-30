@@ -215,10 +215,10 @@ def _build_stream_settings(node: ParsedNode, *, inject_finalmask: bool) -> dict[
             "spiderX": node.spider_x or "/",
         }
     elif node.security == "tls":
+        # Xray 26+ removed `allowInsecure` from tlsSettings; omit it for strict Xray 26 compatibility
         tls_cfg: dict[str, Any] = {
             "serverName": node.sni,
             "fingerprint": fp,
-            "allowInsecure": False,
         }
         if node.alpn:
             tls_cfg["alpn"] = node.alpn
