@@ -1,0 +1,56 @@
+name: NULLGATE Deep-Internet OSINT Source Discovery
+
+on:
+  schedule:
+    - cron: "5 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nullgate-deep-discover
+  cancel-in-progress: false
+
+jobs:
+  discover-hidden-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "engine/requirements.txt"
+
+      - name: Install Python dependencies
+        run: pip install -r engine/requirements.txt
+
+      - name: Run 7-Surface Deep-Internet OSINT Discovery (Code Search + Gists + Forges + Meta + 2-Hop TG)
+        env:
+          PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python engine/deep_discover.py --min-novel 6 --max-add 80
+
+      - name: Commit newly discovered high-novelty sources
+        run: |
+          set -euo pipefail
+          git config user.name "nullgate-bot"
+          git config user.email "nullgate-bot@users.noreply.github.com"
+          if ! git diff --quiet data/sources.json 2>/dev/null; then
+            cp data/sources.json /tmp/new_sources.json
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/new_sources.json data/sources.json
+            git add data/sources.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(osint): auto-discover new hidden Port-443 REALITY sources [skip ci]"
+              git push origin HEAD:main
+            fi
+          else
+            echo "No new high-novelty sources discovered in this window."
+          fi

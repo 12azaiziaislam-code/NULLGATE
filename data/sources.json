@@ -90,6 +90,222 @@
     "notes": "Wave-2 sub.vlessfo.ru PURE REALITY (+90 unique | ru_sni=46)"
   },
   {
+    "id": "deep-gh-code-55prosek-lgtm-vpn-config-for-russia",
+    "name": "gh-code:55prosek-lgtm/vp blacklist.txt",
+    "url": "https://raw.githubusercontent.com/55prosek-lgtm/vpn_config_for_russia/HEAD/blacklist.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+15 novel / 15 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-akitafi-config-4a323695-vless-white",
+    "name": "gh-code:AkitaFI/config 4a323695_vless_whitelist.t",
+    "url": "https://raw.githubusercontent.com/AkitaFI/config/HEAD/sub/4a323695_vless_whitelist.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+15 novel / 33 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-akitafi-config-896c9efc-vless-white",
+    "name": "gh-code:AkitaFI/config 896c9efc_vless_whitelist.t",
+    "url": "https://raw.githubusercontent.com/AkitaFI/config/HEAD/sub/896c9efc_vless_whitelist.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+10 novel / 32 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-akitafi-config-ae39b82d-vless-white",
+    "name": "gh-code:AkitaFI/config ae39b82d_vless_whitelist.t",
+    "url": "https://raw.githubusercontent.com/AkitaFI/config/HEAD/sub/ae39b82d_vless_whitelist.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+28 novel / 43 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-akitafi-config-ae75e964-vless-white",
+    "name": "gh-code:AkitaFI/config ae75e964_vless_whitelist.t",
+    "url": "https://raw.githubusercontent.com/AkitaFI/config/HEAD/sub/ae75e964_vless_whitelist.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+7 novel / 7 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-f0rc3run-f0rc3run-telegram-txt",
+    "name": "gh-code:F0rc3Run/F0rc3Ru Telegram.txt",
+    "url": "https://raw.githubusercontent.com/F0rc3Run/F0rc3Run/HEAD/Special/Telegram.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+9 novel / 29 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-fenixinc220-my-website-whitelist-tx",
+    "name": "gh-code:FenixInc220/My_W whitelist.txt",
+    "url": "https://raw.githubusercontent.com/FenixInc220/My_WebSite/HEAD/whitelist.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+149 novel / 169 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-kemfie-whitelistrussua-russiacidr-t",
+    "name": "gh-code:kemfie/whitelist RussiaCIDR.txt",
+    "url": "https://raw.githubusercontent.com/kemfie/whitelistrussua/HEAD/RussiaCIDR.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+13 novel / 20 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-kort0881-sbornik-vless-vless-030-tx",
+    "name": "gh-code:kort0881/sbornik vless_030.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/HEAD/subs/vless_030.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+359 novel / 406 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-ndsphonemy-proxy-sub-ru-txt",
+    "name": "gh-code:ndsphonemy/proxy ru.txt",
+    "url": "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/HEAD/ru.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+130 novel / 199 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-pocom5g90-ai-svyaz-russia-nodes-txt",
+    "name": "gh-code:pocom5g90-ai/Svy russia_nodes.txt",
+    "url": "https://raw.githubusercontent.com/pocom5g90-ai/Svyaz/HEAD/output/russia_nodes.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+20 novel / 20 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-ser38off-happ-subscription-white-su",
+    "name": "gh-code:SER38Off/happ-su white-sub13.txt",
+    "url": "https://raw.githubusercontent.com/SER38Off/happ-subscription/HEAD/white-sub13.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+62 novel / 138 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-shabane-kamaji-ru-txt",
+    "name": "gh-code:shabane/kamaji RU.txt",
+    "url": "https://raw.githubusercontent.com/shabane/kamaji/HEAD/hub/RU.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+49 novel / 105 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-tahmaseb73-v2rayscrapebycountry-rus",
+    "name": "gh-code:tahmaseb73/V2Ray Russia.txt",
+    "url": "https://raw.githubusercontent.com/tahmaseb73/V2RayScrapeByCountry/HEAD/output_configs/Russia.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+7 novel / 7 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-free-v2ray-configs-working-configs-txt",
+    "name": "meta:free-v2ray-configs working_configs.txt",
+    "url": "https://raw.githubusercontent.com/bobrinaw/vlessforu/refs/heads/main/working_configs.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+8 novel / 35 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-2sub-txt",
+    "name": "meta:vpn-checker-backend 2sub.txt",
+    "url": "https://raw.githubusercontent.com/ksenkovsolo/HardVPN-bypass-WhiteLists-/refs/heads/main/vpn-lte/subscriptions/2sub.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 16 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-4sub-txt",
+    "name": "meta:vpn-checker-backend 4sub.txt",
+    "url": "https://raw.githubusercontent.com/ksenkovsolo/HardVPN-bypass-WhiteLists-/refs/heads/main/vpn-lte/subscriptions/4sub.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 17 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-my-euro-all-part4-",
+    "name": "meta:vpn-checker-backend my_euro_all_part4.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part4.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+35 novel / 62 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-my-euro-part2-txt-",
+    "name": "meta:vpn-checker-backend my_euro_part2.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part2.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+80 novel / 140 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-my-euro-part3-txt-",
+    "name": "meta:vpn-checker-backend my_euro_part3.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part3.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+58 novel / 118 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-ru-white-part1-txt",
+    "name": "meta:vpn-checker-backend ru_white_part1.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_part1.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+85 novel / 199 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-ru-white-part2-txt",
+    "name": "meta:vpn-checker-backend ru_white_part2.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_part2.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+77 novel / 223 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-url-work-txt",
+    "name": "meta:vpn-checker-backend url_work.txt",
+    "url": "https://raw.githubusercontent.com/VOID-Anonymity/V.O.I.D-VPN_Bypass/refs/heads/main/url_work.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+16 novel / 173 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-whitelist-txt",
+    "name": "meta:vpn-checker-backend whitelist.txt",
+    "url": "https://gitverse.ru/api/repos/cid-uskoritel/cid-white/raw/branch/master/whitelist.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+53 novel / 62 total Port-443 REALITY)"
+  },
+  {
     "id": "ru443-aristapanel-vless-txt",
     "name": "AristaPanel vless.txt",
     "url": "https://raw.githubusercontent.com/aristateam/AristaPanel/main/Security.txt/combined/vless.txt",
@@ -268,6 +484,87 @@
     "priority": 2,
     "enabled": true,
     "notes": "Topic-mined Port-443 REALITY RU goldmine (6 valid)"
+  },
+  {
+    "id": "tg-deep-proxymtalpha",
+    "name": "TG @ProxyMtAlpha",
+    "url": "https://t.me/s/ProxyMtAlpha",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-redfree8",
+    "name": "TG @redfree8",
+    "url": "https://t.me/s/redfree8",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-soskeynet",
+    "name": "TG @SOSkeyNET",
+    "url": "https://t.me/s/SOSkeyNET",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-soskeynets",
+    "name": "TG @soskeynets",
+    "url": "https://t.me/s/soskeynets",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-tarkshodeh",
+    "name": "TG @Tarkshodeh",
+    "url": "https://t.me/s/Tarkshodeh",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-v2ray",
+    "name": "TG @V2ray",
+    "url": "https://t.me/s/V2ray",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-v2ray-configs-pool",
+    "name": "TG @v2ray_configs_pool",
+    "url": "https://t.me/s/v2ray_configs_pool",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-vlesstrojan",
+    "name": "TG @vlesstrojan",
+    "url": "https://t.me/s/vlesstrojan",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-vpn-room",
+    "name": "TG @VPN_ROOM",
+    "url": "https://t.me/s/VPN_ROOM",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
   },
   {
     "id": "dec26-free-v2ray-configs-configs-base64-txt",
@@ -639,15 +936,6 @@
     "notes": "Validated Dec-2026 goldmine (REALITY=160, HY2=0)"
   },
   {
-    "id": "dec26-vpn-checker-backend-my-euro-all-part4-txt",
-    "name": "vpn-checker-backend my_euro_all_part4.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part4.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 4,
-    "notes": "Validated Dec-2026 goldmine (REALITY=110, HY2=0)"
-  },
-  {
     "id": "dec26-vpn-checker-backend-my-euro-part1-txt",
     "name": "vpn-checker-backend my_euro_part1.txt",
     "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part1.txt",
@@ -657,24 +945,6 @@
     "notes": "Validated Dec-2026 goldmine (REALITY=11, HY2=2)"
   },
   {
-    "id": "dec26-vpn-checker-backend-my-euro-part2-txt",
-    "name": "vpn-checker-backend my_euro_part2.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part2.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 4,
-    "notes": "Validated Dec-2026 goldmine (REALITY=165, HY2=0)"
-  },
-  {
-    "id": "dec26-vpn-checker-backend-my-euro-part3-txt",
-    "name": "vpn-checker-backend my_euro_part3.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part3.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 4,
-    "notes": "Validated Dec-2026 goldmine (REALITY=160, HY2=0)"
-  },
-  {
     "id": "dec26-vpn-checker-backend-ru-white-all-black-txt",
     "name": "vpn-checker-backend ru_white_all_BLACK.txt",
     "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_BLACK.txt",
@@ -682,15 +952,6 @@
     "enabled": true,
     "priority": 4,
     "notes": "Validated Dec-2026 goldmine (REALITY=21, HY2=0)"
-  },
-  {
-    "id": "dec26-vpn-checker-backend-ru-white-part2-txt",
-    "name": "vpn-checker-backend ru_white_part2.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_part2.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 4,
-    "notes": "Validated Dec-2026 goldmine (REALITY=354, HY2=1)"
   },
   {
     "id": "dec26-vpn-configs-blacklist-all-txt",
@@ -871,6 +1132,690 @@
     "enabled": true,
     "priority": 14,
     "notes": "v18 live Telegram channel (REALITY=57, HY2=0)"
+  },
+  {
+    "id": "deep-gh-code-barry-far-v2ray-config-sub11-txt",
+    "name": "gh-code:barry-far/V2ray- Sub11.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/HEAD/Sub11.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+20 novel / 50 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-barry-far-v2ray-config-sub13-txt",
+    "name": "gh-code:barry-far/V2ray- Sub13.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/HEAD/Sub13.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+34 novel / 78 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-coldwater-10-v2ray-config-sub22-txt",
+    "name": "gh-code:coldwater-10/V2r Sub22.txt",
+    "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/HEAD/Sub22.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 8 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-coldwater-10-v2ray-config-sub40-txt",
+    "name": "gh-code:coldwater-10/V2r Sub40.txt",
+    "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/HEAD/Sub40.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+57 novel / 58 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-flizentdev-windyyvpn-aetrisvpn-txt",
+    "name": "gh-code:Flizentdev/Windy AetrisVPN.txt",
+    "url": "https://raw.githubusercontent.com/Flizentdev/WindyyVPN/HEAD/AetrisVPN.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+46 novel / 87 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-gblw1218-shadowrocket-sub-other-txt",
+    "name": "gh-code:gblw1218/shadowr sub_other.txt",
+    "url": "https://raw.githubusercontent.com/gblw1218/shadowrocket/HEAD/sub/sub_other.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+74 novel / 122 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-ginolrewadsb11-studious-umbrella-yz",
+    "name": "gh-code:ginolrewadsb11/s YzeNet.txt",
+    "url": "https://raw.githubusercontent.com/ginolrewadsb11/studious-umbrella/HEAD/myvpnkey/YzeNet.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+229 novel / 242 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-1-13-",
+    "name": "gh-code:Hidashimora/free 1.13.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.13.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+14 novel / 45 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-1-22-",
+    "name": "gh-code:Hidashimora/free 1.22.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.22.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+35 novel / 80 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-1-26-",
+    "name": "gh-code:Hidashimora/free 1.26.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.26.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+422 novel / 474 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-1-5-t",
+    "name": "gh-code:Hidashimora/free 1.5.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.5.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+37 novel / 54 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-1-9-t",
+    "name": "gh-code:Hidashimora/free 1.9.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.9.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+8 novel / 18 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-1-txt",
+    "name": "gh-code:Hidashimora/free 1.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/1.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+32 novel / 53 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-15-tx",
+    "name": "gh-code:Hidashimora/free 15.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/15.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+8 novel / 26 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-20-tx",
+    "name": "gh-code:Hidashimora/free 20.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/20.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+9 novel / 22 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-21-tx",
+    "name": "gh-code:Hidashimora/free 21.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/21.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+5 novel / 17 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-24-tx",
+    "name": "gh-code:Hidashimora/free 24.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/24.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+48 novel / 90 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-25-tx",
+    "name": "gh-code:Hidashimora/free 25.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/25.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 10 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-28-tx",
+    "name": "gh-code:Hidashimora/free 28.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/28.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+23 novel / 42 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-3-txt",
+    "name": "gh-code:Hidashimora/free 3.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/3.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 16 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-32-tx",
+    "name": "gh-code:Hidashimora/free 32.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/32.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+197 novel / 202 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-33-tx",
+    "name": "gh-code:Hidashimora/free 33.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/33.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+33 novel / 70 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-8-txt",
+    "name": "gh-code:Hidashimora/free 8.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/8.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+30 novel / 53 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-hidashimora-free-vpn-anti-rkn-vpn-t",
+    "name": "gh-code:Hidashimora/free vpn.txt",
+    "url": "https://raw.githubusercontent.com/Hidashimora/free-vpn-anti-rkn/HEAD/configs/vpn.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+80 novel / 161 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-histeenn-vless-po-gribi-16-txt",
+    "name": "gh-code:histeenn/VLESS-P 16.txt",
+    "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/HEAD/deploy/subscriptions/16.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+16 novel / 24 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-histeenn-vless-po-gribi-18-txt",
+    "name": "gh-code:histeenn/VLESS-P 18.txt",
+    "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/HEAD/deploy/subscriptions/18.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+8 novel / 10 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-histeenn-vless-po-gribi-4-txt",
+    "name": "gh-code:histeenn/VLESS-P 4.txt",
+    "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/HEAD/deploy/subscriptions/4.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+24 novel / 47 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-histeenn-vless-po-gribi-8-txt",
+    "name": "gh-code:histeenn/VLESS-P 8.txt",
+    "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/HEAD/deploy/subscriptions/8.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+36 novel / 37 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-kryyyyyyyyyyyyyyyyyyy-local-blackli",
+    "name": "gh-code:KRYYYYYYYYYYYYYY blacklist.txt",
+    "url": "https://raw.githubusercontent.com/KRYYYYYYYYYYYYYYYYYYY/local/HEAD/test1/blacklist.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+296 novel / 377 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-liketolivefree-test-1-txt",
+    "name": "gh-code:liketolivefree/t 1.txt",
+    "url": "https://raw.githubusercontent.com/liketolivefree/test/HEAD/1.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+40 novel / 56 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-lovelas900-zapret-international-sou",
+    "name": "gh-code:lovelas900/zapre 8.txt",
+    "url": "https://raw.githubusercontent.com/lovelas900/zapret-international-source-from-the-web-archive/HEAD/vpn конфиги/8.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+204 novel / 215 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-metrcyomlclynodganabbn-ctrl-prezd-1",
+    "name": "gh-code:metrcyomlclynodg 1.txt",
+    "url": "https://raw.githubusercontent.com/metrcyomlclynodganabbn-ctrl/prezd/HEAD/githubmirror/1.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+42 novel / 88 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-n1kopoll-mihomo-parser-bs-txt",
+    "name": "gh-code:n1kopoll/mihomo- bs.txt",
+    "url": "https://raw.githubusercontent.com/n1kopoll/mihomo-parser/HEAD/bs.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+30 novel / 66 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-n1kopoll-mihomo-parser-mifa-kopka-t",
+    "name": "gh-code:n1kopoll/mihomo- mifa_kopka.txt",
+    "url": "https://raw.githubusercontent.com/n1kopoll/mihomo-parser/HEAD/mifa_kopka.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+292 novel / 423 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-nikita29a-freeproxylist-24-txt",
+    "name": "gh-code:nikita29a/FreePr 24.txt",
+    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/HEAD/mirror/24.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+9 novel / 22 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-nikita29a-freeproxylist-5-txt",
+    "name": "gh-code:nikita29a/FreePr 5.txt",
+    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/HEAD/mirror/5.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+8 novel / 49 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-nikita29a-freeproxylist-8-txt",
+    "name": "gh-code:nikita29a/FreePr 8.txt",
+    "url": "https://raw.githubusercontent.com/nikita29a/FreeProxyList/HEAD/mirror/8.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+32 novel / 47 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-pie-with-jam-pulseproxy-30-txt",
+    "name": "gh-code:pie-with-jam/Pul 30.txt",
+    "url": "https://raw.githubusercontent.com/pie-with-jam/PulseProxy/HEAD/githubmirror/30.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+256 novel / 361 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-pog7x-vpn-configs-13-txt",
+    "name": "gh-code:pog7x/vpn-config 13.txt",
+    "url": "https://raw.githubusercontent.com/pog7x/vpn-configs/HEAD/githubmirror/13.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+15 novel / 27 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-pog7x-vpn-configs-49-txt",
+    "name": "gh-code:pog7x/vpn-config 49.txt",
+    "url": "https://raw.githubusercontent.com/pog7x/vpn-configs/HEAD/githubmirror/49.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+7 novel / 12 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-proco2024-channel-telegram-config-p",
+    "name": "gh-code:proco2024/channe Telegram:@config_proxy-140",
+    "url": "https://raw.githubusercontent.com/proco2024/channel/HEAD/Telegram:@config_proxy-14041105-002.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+12 novel / 18 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-ronin0ff-by-rds-vpn-vless-sample-tx",
+    "name": "gh-code:Ronin0ff/by-RDS- vless_sample.txt",
+    "url": "https://raw.githubusercontent.com/Ronin0ff/by-RDS-VPN/HEAD/tests/data/vless_sample.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+27 novel / 27 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-sevcator-5ubscrpt10n-argentina-txt",
+    "name": "gh-code:sevcator/5ubscrp Argentina.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/HEAD/working/countries/Argentina.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+31 novel / 48 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-sevcator-5ubscrpt10n-austria-txt",
+    "name": "gh-code:sevcator/5ubscrp Austria.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/HEAD/working/countries/Austria.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+12 novel / 15 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-sevcator-5ubscrpt10n-barbados-txt",
+    "name": "gh-code:sevcator/5ubscrp Barbados.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/HEAD/working/countries/Barbados.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+10 novel / 16 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-sevcator-5ubscrpt10n-estonia-txt",
+    "name": "gh-code:sevcator/5ubscrp Estonia.txt",
+    "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/HEAD/working/countries/Estonia.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+44 novel / 53 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-shabane-kamaji-merged-txt",
+    "name": "gh-code:shabane/kamaji merged.txt",
+    "url": "https://raw.githubusercontent.com/shabane/kamaji/HEAD/hub/tested/merged.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+18 novel / 32 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-shatakvpn-configforge-v2ray-all-txt",
+    "name": "gh-code:ShatakVPN/Config all.txt",
+    "url": "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/HEAD/configs/ae/all.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+43 novel / 50 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-supprise0901-fetchnodes-sub203-txt",
+    "name": "gh-code:Supprise0901/fet Sub203.txt",
+    "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/HEAD/Subs/Sub203.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+92 novel / 131 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-supprise0901-fetchnodes-sub91-txt",
+    "name": "gh-code:Supprise0901/fet Sub91.txt",
+    "url": "https://raw.githubusercontent.com/Supprise0901/fetchNodes/HEAD/Subs/Sub91.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 6 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-vpnineh-config-mixed-15-txt",
+    "name": "gh-code:vpnineh/config mixed_15.txt",
+    "url": "https://raw.githubusercontent.com/vpnineh/config/HEAD/sub/splitted/mixed_15.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+95 novel / 134 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-vpnineh-config-mixed-16-txt",
+    "name": "gh-code:vpnineh/config mixed_16.txt",
+    "url": "https://raw.githubusercontent.com/vpnineh/config/HEAD/sub/splitted/mixed_16.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+80 novel / 121 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-vpnineh-config-mixed-3-txt",
+    "name": "gh-code:vpnineh/config mixed_3.txt",
+    "url": "https://raw.githubusercontent.com/vpnineh/config/HEAD/sub/splitted/mixed_3.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+65 novel / 119 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-w1770946466-auto-proxy-230921-txt",
+    "name": "gh-code:w1770946466/Auto 230921.txt",
+    "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2309/230921.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+5 novel / 6 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-w1770946466-auto-proxy-231002-txt",
+    "name": "gh-code:w1770946466/Auto 231002.txt",
+    "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2310/231002.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+11 novel / 12 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-w1770946466-auto-proxy-231011-txt",
+    "name": "gh-code:w1770946466/Auto 231011.txt",
+    "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2310/231011.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+12 novel / 12 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-w1770946466-auto-proxy-231124-txt",
+    "name": "gh-code:w1770946466/Auto 231124.txt",
+    "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2311/231124.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+46 novel / 46 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-w1770946466-auto-proxy-231215-txt",
+    "name": "gh-code:w1770946466/Auto 231215.txt",
+    "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2312/231215.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+27 novel / 27 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-w1770946466-auto-proxy-231216-txt",
+    "name": "gh-code:w1770946466/Auto 231216.txt",
+    "url": "https://raw.githubusercontent.com/w1770946466/Auto_proxy/HEAD/sub/2312/231216.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+22 novel / 22 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-whoahaow-rjsxrd-servers-txt",
+    "name": "gh-code:whoahaow/rjsxrd servers.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/HEAD/source/config/servers.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+14 novel / 17 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-yafeisun-v2raynode-nodetotal--2",
+    "name": "gh-code:yafeisun/v2rayno nodetotal.txt",
+    "url": "https://raw.githubusercontent.com/yafeisun/v2raynode/HEAD/result/20260126/nodetotal.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+33 novel / 64 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-yafeisun-v2raynode-nodetotal--3",
+    "name": "gh-code:yafeisun/v2rayno nodetotal.txt",
+    "url": "https://raw.githubusercontent.com/yafeisun/v2raynode/HEAD/result/20260324/nodetotal.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+20 novel / 48 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-gh-code-yafeisun-v2raynode-nodetotal-txt",
+    "name": "gh-code:yafeisun/v2rayno nodetotal.txt",
+    "url": "https://raw.githubusercontent.com/yafeisun/v2raynode/HEAD/result/20260601/nodetotal.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+96 novel / 180 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-free-v2ray-configs-all-txt",
+    "name": "meta:free-v2ray-configs all.txt",
+    "url": "https://raw.githubusercontent.com/indelingDanil/MyAppVPN-subs/output/all.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+20 novel / 327 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-free-v2ray-configs-server-txt",
+    "name": "meta:free-v2ray-configs server.txt",
+    "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+5 novel / 50 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-ae-txt",
+    "name": "meta:OpenRay AE.txt",
+    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/refs/heads/main/output/country/AE.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+5 novel / 13 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-br-txt",
+    "name": "meta:OpenRay BR.txt",
+    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/refs/heads/main/output/country/BR.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+28 novel / 40 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-ebrasha-lite-txt",
+    "name": "meta:OpenRay ebrasha_lite.txt",
+    "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/ebrasha_lite.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+12 novel / 21 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-gb-txt",
+    "name": "meta:OpenRay GB.txt",
+    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/refs/heads/main/output/country/GB.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+24 novel / 66 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-hk-txt",
+    "name": "meta:OpenRay HK.txt",
+    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/refs/heads/main/output/country/HK.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+10 novel / 18 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-us-txt",
+    "name": "meta:OpenRay US.txt",
+    "url": "https://raw.githubusercontent.com/sakha1370/OpenRay/refs/heads/main/output/country/US.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+56 novel / 132 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-afg-txt",
+    "name": "meta:vpn-checker-backend afg.txt",
+    "url": "https://raw.githubusercontent.com/LimeHi/Old-Context-Menu/refs/heads/main/afg.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+7 novel / 7 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-freecfghub1-txt",
+    "name": "meta:vpn-checker-backend FreeCFGHub1.txt",
+    "url": "https://raw.githubusercontent.com/Ilyacom4ik/free-v2ray-2026/refs/heads/main/subscriptions/FreeCFGHub1.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+9 novel / 9 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-freecfghubsub",
+    "name": "meta:vpn-checker-backend FreeCFGHubSUB",
+    "url": "https://raw.githubusercontent.com/Ilyacom4ik/vpn-keys/refs/heads/main/FreeCFGHubSUB",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+5 novel / 6 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-swordware-net",
+    "name": "meta:vpn-checker-backend Swordware.net",
+    "url": "https://raw.githubusercontent.com/mbelspb-gif/gdffgd/refs/heads/main/Swordware.net",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+7 novel / 9 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-vpn-checker-backend-treetcpvpn",
+    "name": "meta:vpn-checker-backend Treetcpvpn",
+    "url": "https://raw.githubusercontent.com/likzil/vless1/refs/heads/main/Treetcpvpn",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+8 novel / 11 total Port-443 REALITY)"
   },
   {
     "id": "tg-an0nymousteam",
@@ -2320,15 +3265,6 @@
     "enabled": true,
     "priority": 117,
     "notes": "Wave-2 raw.githubusercontent.com PURE REALITY (+26 unique | ru_sni=15)"
-  },
-  {
-    "id": "kort0881-ru-white-part1-txt",
-    "name": "kort0881 ru_white_part1.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_part1.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 119,
-    "notes": "Wave-2 raw.githubusercontent.com PURE REALITY (+23 unique | ru_sni=82)"
   },
   {
     "id": "breead1337-ws-cache-9e41-v-txt",
