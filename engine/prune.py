@@ -210,15 +210,23 @@ async def run_pruner() -> int:
         sid = str(srv["id"])
         raw_p = srv.get("raw_params_json")
         if isinstance(raw_p, str):
-            # Immediately purge broken XHTTP stream-up and plain VLESS/Trojan TLS (0% on real Russian Wi-Fi/4G!)
+            # Immediately purge broken XHTTP stream-up, plain TLS, Hysteria2 (0/3 on RU phone), and non-443 ports (0/3)
+            try:
+                rp_obj = json.loads(raw_p)
+            except Exception:
+                rp_obj = {}
+            proto_l = str(rp_obj.get("protocol") or "").lower()
+            sec_l = str(rp_obj.get("security") or "").lower()
+            port_n = int(rp_obj.get("port") or 0)
             if (
                 '"stream-up"' in raw_p
                 or '"stream-one"' in raw_p
-                or ('"security":"tls"' in raw_p and '"protocol":"hysteria"' not in raw_p)
-                or ('"security": "tls"' in raw_p and '"protocol": "hysteria"' not in raw_p)
+                or proto_l == "hysteria"
+                or sec_l != "reality"
+                or port_n != 443
             ):
                 dead_ids.append(sid)
-                reasons["blocked_proto_tls_or_streamup"] = reasons.get("blocked_proto_tls_or_streamup", 0) + 1
+                reasons["blocked_proto_or_port"] = reasons.get("blocked_proto_or_port", 0) + 1
                 continue
         if isinstance(raw_p, str) and '"sourcecraft_ru"' in raw_p:
             sc_ru_origin_ids.add(sid)

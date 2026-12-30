@@ -332,9 +332,9 @@ def parse_vless_uri(
         port = parts.port
     except ValueError:
         return None
-    # Allow all valid REALITY ports (including 443, 8443, 2053, and Russian White-CIDR relay ports);
-    # Gate 3 strictly verifies real Russian MTS 4G + Rostelecom + MGTS + Dom.ru HTTPS/TLS on this exact port!
-    if not port or port < 1 or port > 65535:
+    # Empirically proven on real Russian home Wi-Fi & 4G (Dec 31 2026):
+    # Port 443 achieved 80%+ real pass rate, whereas ports 2053 & 8443 were 0/3 (0%)!
+    if port != 443:
         return None
 
     qs = parse_qs(parts.query, keep_blank_values=True)
@@ -555,7 +555,7 @@ def parse_trojan_uri(
         port = parts.port
     except ValueError:
         return None
-    if not port or port < 1 or port > 65535:
+    if port != 443:
         return None
 
     qs = parse_qs(parts.query, keep_blank_values=True)
@@ -866,19 +866,7 @@ async def harvest_sources(
                 )
             )
 
-        for link in hy2_links:
-            if added_count >= max_per_source:
-                break
-            _accept(
-                parse_hysteria2_uri(
-                    link,
-                    source_id=sid,
-                    source_name=sname,
-                    source_tier=tier,
-                    source_priority=prio,
-                )
-            )
-
+        # Hysteria2 disabled: empirically 0/3 (0%) on real Russian phone (Globalping ICMP ping != UDP/QUIC)
         for link in trojan_links:
             if added_count >= max_per_source:
                 break

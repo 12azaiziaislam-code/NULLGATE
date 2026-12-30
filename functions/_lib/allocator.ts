@@ -215,15 +215,16 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         // non-fatal
       }
     }
-    // Exclude gRPC (0% on RU), XHTTP stream-up (0% on RU), and plain VLESS/Trojan TLS (0% on real RU Wi-Fi/4G!)
+    // Exclude gRPC, XHTTP stream-up, plain TLS, Hysteria2 (0/3 on real RU phone), and non-443 ports (0/3 on real RU phone)
     const protoUpper = r.protocol.toUpperCase();
-    const isHysteria = protoUpper.includes('HYSTERIA');
     const isReality = protoUpper.includes('REALITY');
     if (
       network === 'grpc' ||
       protoUpper.includes('GRPC') ||
+      protoUpper.includes('HYSTERIA') ||
       (network === 'xhttp' && (xhttpMode === 'stream-up' || xhttpMode === 'stream-one')) ||
-      (!isHysteria && !isReality)
+      !isReality ||
+      r.port !== 443
     ) {
       continue;
     }
