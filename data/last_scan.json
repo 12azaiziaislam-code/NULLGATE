@@ -1,39 +1,39 @@
 {
-  "started_at": 1798596945,
-  "finished_at": 1798597822,
-  "duration_seconds": 877,
-  "trigger": "v20_full_cycle",
+  "started_at": 1798627641,
+  "finished_at": 1798628570,
+  "duration_seconds": 929,
+  "trigger": "schedule",
   "shards_merged": 28,
   "status": "staged_for_ru_xray_verifier",
   "stats": {
     "sources_total": 757,
     "sources_ok": 757,
-    "raw_vless_links": 1332861,
-    "unique_candidates": 133054,
-    "tested": 30086,
-    "gemini_verified": 482,
-    "countries": 43
+    "raw_vless_links": 1344204,
+    "unique_candidates": 132926,
+    "tested": 31811,
+    "gemini_verified": 327,
+    "countries": 39
   },
   "by_protocol": {
-    "VLESS / TCP / REALITY": 307,
-    "HYSTERIA2 / QUIC / SALAMANDER": 5,
+    "VLESS / TCP / REALITY": 244,
+    "HYSTERIA2 / QUIC / SALAMANDER": 6,
     "TROJAN / TCP / REALITY": 1,
-    "VLESS / XHTTP / REALITY": 27,
-    "VLESS / TCP / TLS": 10,
-    "TROJAN / TCP / TLS": 3,
-    "VLESS / XHTTP / TLS": 15,
-    "VLESS / WS / TLS": 114
+    "VLESS / XHTTP / REALITY": 22,
+    "VLESS / TCP / TLS": 13,
+    "VLESS / XHTTP / TLS": 12,
+    "VLESS / WS / TLS": 27,
+    "TROJAN / WS / TLS": 2
   },
   "failure_breakdown": {
-    "probe204_timeout": 16897,
-    "probe204_ClientOSError": 10185,
-    "probe_outer_timeout": 2124,
-    "gemini_hard_timeout": 60,
-    "xray_boot_failed": 41,
-    "gemini_error:ClientOSError": 17,
-    "blocked_exit_country:HK": 14,
-    "blocked_exit_country:RU": 7,
-    "probe204_slow:4218ms": 1,
-    "probe204_slow:3986ms": 1
+    "probe204_timeout": 18279,
+    "probe204_ClientOSError": 10564,
+    "probe_outer_timeout": 2343,
+    "gemini_hard_timeout": 45,
+    "xray_boot_failed": 40,
+    "gemini_error:ClientOSError": 20,
+    "gemini_timeout": 5,
+    "geoip_failed": 4,
+    "blocked_exit_country:HK": 2,
+    "gemini_latency_too_high:5886ms": 1
   }
 }
