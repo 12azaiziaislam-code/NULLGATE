@@ -1239,7 +1239,7 @@ async def _verify_via_globalping(
                         "request": {
                             "host": sni_host,
                             "path": "/",
-                            "method": "GET",
+                            "method": "HEAD",
                         },
                     },
                 }

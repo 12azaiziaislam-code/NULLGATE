@@ -352,7 +352,7 @@ async def run_pruner() -> int:
                         "measurementOptions": {
                             "protocol": "HTTPS",
                             "port": port,
-                            "request": {"host": sni, "path": "/", "method": "GET"},
+                            "request": {"host": sni, "path": "/", "method": "HEAD"},
                         },
                     }
                 async with gp_sem:
