@@ -46,9 +46,10 @@ from tester import (  # noqa: E402
     resolve_xray_binary,
 )
 
-AUDIT_BATCH_SIZE = 80
+AUDIT_BATCH_SIZE = 120
 AUDIT_BASE_PORT = 26200
 BOOTSTRAP_PORT = 29960
+PROBE_HARD_TIMEOUT_S = 11.5
 
 
 def _extract_proxy_outbound(injected_json: str | dict[str, Any]) -> dict[str, Any] | None:
@@ -97,44 +98,54 @@ def _load_bootstrap_outbounds_from_mirror(mirror_dir: Path, limit: int = 12) -> 
     return outbounds
 
 
+async def _probe_single_ru_port_inner(
+    server_id: str,
+    socks_port: int,
+) -> tuple[str, bool, int, str]:
+    connector = ProxyConnector.from_url(f"socks5://127.0.0.1:{socks_port}", rdns=True)
+    async with aiohttp.ClientSession(
+        connector=connector,
+        cookie_jar=aiohttp.CookieJar(unsafe=True),
+        max_line_size=65536,
+        max_field_size=65536,
+    ) as session:
+        t0 = time.perf_counter()
+        try:
+            async with session.get(
+                "https://www.gstatic.com/generate_204",
+                headers={"User-Agent": DESKTOP_UA},
+                allow_redirects=False,
+                timeout=aiohttp.ClientTimeout(total=4.5, sock_connect=3.5, sock_read=3.5),
+            ) as r204:
+                ping_ms = int((time.perf_counter() - t0) * 1000)
+                if r204.status not in (200, 204):
+                    return server_id, False, 0, f"204_http_{r204.status}"
+        except Exception as exc:
+            return server_id, False, 0, f"204_{type(exc).__name__}"
+
+        if ping_ms > 2400:
+            return server_id, False, ping_ms, f"ru_slow_{ping_ms}ms"
+
+        # Multi-chunk 24KB+ stream proof defeats Russian TSPU 16KB freeze traps!
+        ok_32k, _ = await asyncio.wait_for(_verify_non_gemini_32kb(session), timeout=6.5)
+        if not ok_32k:
+            return server_id, False, ping_ms, "ru_stream_freeze"
+
+        return server_id, True, max(10, ping_ms), "ok"
+
+
 async def _probe_single_ru_port(
     server_id: str,
     socks_port: int,
     sem: asyncio.Semaphore,
 ) -> tuple[str, bool, int, str]:
-    """Live Russia-native Xray tunnel verification (204 TTFB + 24KB+ anti-16KB-freeze stream)."""
+    """Live Russia-native Xray tunnel verification with strict outer hard timeout."""
     async with sem:
         try:
-            connector = ProxyConnector.from_url(f"socks5://127.0.0.1:{socks_port}", rdns=True)
-            async with aiohttp.ClientSession(
-                connector=connector,
-                cookie_jar=aiohttp.CookieJar(unsafe=True),
-                max_line_size=65536,
-                max_field_size=65536,
-            ) as session:
-                t0 = time.perf_counter()
-                try:
-                    async with session.get(
-                        "https://www.gstatic.com/generate_204",
-                        headers={"User-Agent": DESKTOP_UA},
-                        allow_redirects=False,
-                        timeout=aiohttp.ClientTimeout(total=6.0),
-                    ) as r204:
-                        ping_ms = int((time.perf_counter() - t0) * 1000)
-                        if r204.status not in (200, 204):
-                            return server_id, False, 0, f"204_http_{r204.status}"
-                except Exception as exc:
-                    return server_id, False, 0, f"204_{type(exc).__name__}"
-
-                if ping_ms > 2400:
-                    return server_id, False, ping_ms, f"ru_slow_{ping_ms}ms"
-
-                # Multi-chunk 24KB+ stream proof defeats Russian TSPU 16KB freeze traps!
-                ok_32k, _ = await _verify_non_gemini_32kb(session)
-                if not ok_32k:
-                    return server_id, False, ping_ms, "ru_stream_freeze"
-
-                return server_id, True, max(10, ping_ms), "ok"
+            return await asyncio.wait_for(
+                _probe_single_ru_port_inner(server_id, socks_port),
+                timeout=PROBE_HARD_TIMEOUT_S,
+            )
         except asyncio.TimeoutError:
             return server_id, False, 0, "hard_timeout"
         except Exception as exc:
@@ -343,7 +354,7 @@ async def audit_d1_from_russia(
 
     outbound_by_id = {sid: ob for sid, ob in valid_items}
     xray_bin = resolve_xray_binary()
-    sem = asyncio.Semaphore(50)
+    sem = asyncio.Semaphore(80)
 
     passed_map: dict[str, int] = {}
     retry_items: list[tuple[str, dict[str, Any], str]] = []

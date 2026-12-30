@@ -372,7 +372,7 @@ async def run_sc_scanner(args: argparse.Namespace) -> int:
     candidates, harvest_meta = await _fast_ru_harvest(
         DEFAULT_SOURCES_PATH,
         max_sources=args.max_sources,
-        timeout_s=4.5,
+        timeout_s=3.5,
     )
     print(
         f"        Sources OK: {harvest_meta['sources_ok']}/{harvest_meta['sources_total']} | "
@@ -501,7 +501,7 @@ async def run_sc_scanner(args: argparse.Namespace) -> int:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="NULLGATE Quota-Frugal SourceCraft Russia-Native Scanner")
-    p.add_argument("--max-sources", type=int, default=750, help="Max Russia-reachable non-Telegram feeds")
+    p.add_argument("--max-sources", type=int, default=260, help="Max top-priority Russia-reachable non-Telegram feeds")
     p.add_argument("--max-probe", type=int, default=16000, help="Max candidates to TCP-probe from Russia")
     p.add_argument("--max-alive", type=int, default=2400, help="Max live Russian TCP nodes to pass to Xray")
     p.add_argument("--concurrency", type=int, default=110, help="Concurrent Xray batch checks")
