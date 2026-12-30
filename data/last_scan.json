@@ -1,22 +1,22 @@
 {
-  "started_at": 1798669247,
-  "finished_at": 1798669989,
-  "duration_seconds": 742,
-  "trigger": "restore_strict_eyeball_reality",
-  "shards_merged": 14,
+  "started_at": 1798670376,
+  "finished_at": 1798671308,
+  "duration_seconds": 932,
+  "trigger": "decongested_8shard_eyeball_refill",
+  "shards_merged": 8,
   "status": "ok",
   "sync_status": "synced_http_200",
   "stats": {
     "sources_total": 757,
     "sources_ok": 757,
-    "raw_vless_links": 1337727,
-    "unique_candidates": 67874,
-    "tested": 12866,
-    "gemini_verified": 295,
-    "ru_checked": 295,
+    "raw_vless_links": 1337867,
+    "unique_candidates": 67870,
+    "tested": 12702,
+    "gemini_verified": 285,
+    "ru_checked": 285,
     "ru_verified": 14,
     "active": 14,
-    "countries": 11
+    "countries": 12
   },
   "ru_nodes_used": [
     "globalping:RU-Ilanskiy",
@@ -33,16 +33,16 @@
     "globalping:RU-Yoshkar-Ola"
   ],
   "failure_breakdown": {
-    "probe204_timeout": 6587,
-    "probe204_ClientOSError": 4755,
-    "probe_outer_timeout": 1057,
-    "xray_boot_failed": 23,
-    "gemini_hard_timeout": 22,
-    "gemini_error:ClientOSError": 13,
-    "blocked_exit_country:HK": 7,
-    "geoip_failed": 2,
-    "blocked_exit_country:RU": 2,
-    "gemini_latency_too_high:6405ms": 1
+    "probe204_timeout": 6424,
+    "probe204_ClientOSError": 4742,
+    "probe_outer_timeout": 1069,
+    "xray_boot_failed": 19,
+    "gemini_error:ClientOSError": 12,
+    "gemini_hard_timeout": 12,
+    "blocked_exit_country:HK": 11,
+    "blocked_exit_country:RU": 3,
+    "probe204_slow:3770ms": 1,
+    "gemini_latency_too_high:7241ms": 1
   },
   "sources": [
     {
@@ -51,9 +51,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 5188,
-      "parsed": 1445,
-      "added": 1379
+      "raw_vless": 5085,
+      "parsed": 1407,
+      "added": 1343
     },
     {
       "id": "free-v2ray-configs-russia-txt",
@@ -61,9 +61,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 30,
+      "raw_vless": 31,
       "parsed": 24,
-      "added": 6
+      "added": 7
     },
     {
       "id": "igareck-black-vless-ru",
@@ -102,7 +102,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 22,
-      "parsed": 9,
+      "parsed": 10,
       "added": 0
     },
     {
@@ -111,8 +111,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 27,
-      "parsed": 5,
+      "raw_vless": 25,
+      "parsed": 3,
       "added": 0
     },
     {
@@ -141,9 +141,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 133,
-      "parsed": 75,
-      "added": 12
+      "raw_vless": 185,
+      "parsed": 92,
+      "added": 26
     },
     {
       "id": "dec26-free-v2ray-configs-configs-base64-txt",
@@ -151,8 +151,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 3185,
-      "parsed": 961,
+      "raw_vless": 3157,
+      "parsed": 973,
       "added": 0
     },
     {
@@ -161,8 +161,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 5188,
-      "parsed": 1445,
+      "raw_vless": 5085,
+      "parsed": 1407,
       "added": 0
     },
     {
@@ -181,8 +181,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 1618,
-      "parsed": 371,
+      "raw_vless": 1640,
+      "parsed": 376,
       "added": 0
     },
     {
@@ -191,8 +191,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 1585,
-      "parsed": 367,
+      "raw_vless": 1604,
+      "parsed": 373,
       "added": 0
     },
     {
@@ -201,8 +201,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 1289,
-      "parsed": 228,
+      "raw_vless": 1330,
+      "parsed": 245,
       "added": 0
     },
     {
@@ -211,8 +211,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 1051,
-      "parsed": 152,
+      "raw_vless": 1078,
+      "parsed": 156,
       "added": 0
     },
     {
@@ -221,7 +221,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 92,
+      "raw_vless": 86,
       "parsed": 45,
       "added": 0
     },
@@ -231,7 +231,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 486,
+      "raw_vless": 485,
       "parsed": 14,
       "added": 0
     },
@@ -251,8 +251,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 74,
-      "parsed": 32,
+      "raw_vless": 70,
+      "parsed": 33,
       "added": 0
     },
     {
@@ -261,8 +261,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 4889,
-      "parsed": 1420,
+      "raw_vless": 4789,
+      "parsed": 1383,
       "added": 0
     },
     {
@@ -293,7 +293,7 @@
       "error": null,
       "raw_vless": 723,
       "parsed": 273,
-      "added": 13
+      "added": 11
     },
     {
       "id": "dec26-lxbox-curated-byewhitelists2-txt",
@@ -371,9 +371,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 830,
-      "parsed": 273,
-      "added": 1
+      "raw_vless": 1188,
+      "parsed": 323,
+      "added": 0
     },
     {
       "id": "dec26-lxbox-curated-configs-txt",
@@ -383,7 +383,7 @@
       "error": null,
       "raw_vless": 187,
       "parsed": 64,
-      "added": 12
+      "added": 10
     },
     {
       "id": "dec26-lxbox-curated-flux-bypass-all-782661-txt",
@@ -413,7 +413,7 @@
       "error": null,
       "raw_vless": 584,
       "parsed": 291,
-      "added": 98
+      "added": 100
     },
     {
       "id": "dec26-lxbox-curated-ping-tested-txt",
@@ -421,9 +421,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 24,
-      "parsed": 8,
-      "added": 3
+      "raw_vless": 13,
+      "parsed": 9,
+      "added": 0
     },
     {
       "id": "dec26-lxbox-curated-rkn-white-list",
@@ -461,7 +461,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 11,
+      "raw_vless": 50,
       "parsed": 5,
       "added": 0
     },
@@ -473,7 +473,7 @@
       "error": null,
       "raw_vless": 524,
       "parsed": 291,
-      "added": 38
+      "added": 37
     },
     {
       "id": "dec26-lxbox-curated-whitelist-txt",
@@ -493,7 +493,7 @@
       "error": null,
       "raw_vless": 604,
       "parsed": 522,
-      "added": 346
+      "added": 348
     },
     {
       "id": "dec26-v2ray-configs-russia-txt",
@@ -503,7 +503,7 @@
       "error": null,
       "raw_vless": 105,
       "parsed": 60,
-      "added": 3
+      "added": 4
     },
     {
       "id": "dec26-vless-po-gribi-11-txt",
@@ -523,7 +523,7 @@
       "error": null,
       "raw_vless": 1923,
       "parsed": 692,
-      "added": 295
+      "added": 294
     },
     {
       "id": "dec26-vpn-checker-backend-my-euro-all-part1-txt",
@@ -543,7 +543,7 @@
       "error": null,
       "raw_vless": 368,
       "parsed": 175,
-      "added": 123
+      "added": 126
     },
     {
       "id": "dec26-vpn-checker-backend-my-euro-all-part3-txt",
@@ -553,7 +553,7 @@
       "error": null,
       "raw_vless": 355,
       "parsed": 166,
-      "added": 114
+      "added": 116
     },
     {
       "id": "dec26-vpn-checker-backend-my-euro-all-part4-txt",
@@ -563,7 +563,7 @@
       "error": null,
       "raw_vless": 378,
       "parsed": 128,
-      "added": 100
+      "added": 101
     },
     {
       "id": "dec26-vpn-checker-backend-my-euro-part1-txt",
@@ -613,7 +613,7 @@
       "error": null,
       "raw_vless": 576,
       "parsed": 313,
-      "added": 128
+      "added": 132
     },
     {
       "id": "dec26-vpn-configs-blacklist-all-txt",
@@ -623,7 +623,7 @@
       "error": null,
       "raw_vless": 844,
       "parsed": 387,
-      "added": 144
+      "added": 145
     },
     {
       "id": "dec26-vpn-configs-for-russia-black-vless-rus-base64-tx",
@@ -651,7 +651,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 10,
+      "raw_vless": 50,
       "parsed": 5,
       "added": 0
     },
@@ -661,7 +661,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 11,
+      "raw_vless": 50,
       "parsed": 5,
       "added": 0
     },
@@ -671,7 +671,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 11,
+      "raw_vless": 50,
       "parsed": 5,
       "added": 0
     },
@@ -681,7 +681,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 10,
+      "raw_vless": 50,
       "parsed": 5,
       "added": 0
     },
@@ -771,9 +771,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 321,
-      "parsed": 113,
-      "added": 12
+      "raw_vless": 324,
+      "parsed": 114,
+      "added": 9
     },
     {
       "id": "tg-v2rayng3",
@@ -791,7 +791,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 30,
+      "raw_vless": 39,
       "parsed": 7,
       "added": 0
     },
@@ -803,7 +803,7 @@
       "error": null,
       "raw_vless": 370,
       "parsed": 163,
-      "added": 42
+      "added": 44
     },
     {
       "id": "tg-v2rayproxy",
@@ -833,7 +833,7 @@
       "error": null,
       "raw_vless": 235,
       "parsed": 138,
-      "added": 8
+      "added": 9
     },
     {
       "id": "tg-v2rayprotocol",
@@ -843,7 +843,7 @@
       "error": null,
       "raw_vless": 230,
       "parsed": 77,
-      "added": 7
+      "added": 8
     },
     {
       "id": "tg-capital-net",
@@ -933,7 +933,7 @@
       "error": null,
       "raw_vless": 39,
       "parsed": 23,
-      "added": 10
+      "added": 11
     },
     {
       "id": "tg-outlinereleasedkey",
@@ -1053,7 +1053,7 @@
       "error": null,
       "raw_vless": 219,
       "parsed": 68,
-      "added": 31
+      "added": 29
     },
     {
       "id": "tg-shadowsocksm",
@@ -1071,9 +1071,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 391,
-      "parsed": 167,
-      "added": 3
+      "raw_vless": 397,
+      "parsed": 168,
+      "added": 1
     },
     {
       "id": "dec26-free-v2ray-collector-vless",
@@ -1133,7 +1133,7 @@
       "error": null,
       "raw_vless": 3350,
       "parsed": 1213,
-      "added": 221
+      "added": 222
     },
     {
       "id": "dec26-port-based-v2ray-configs-2053-txt",
@@ -1163,7 +1163,7 @@
       "error": null,
       "raw_vless": 2865,
       "parsed": 1170,
-      "added": 4
+      "added": 14
     },
     {
       "id": "dec26-port-based-v2ray-configs-5687-txt",
@@ -1193,7 +1193,7 @@
       "error": null,
       "raw_vless": 385,
       "parsed": 178,
-      "added": 0
+      "added": 1
     },
     {
       "id": "dec26-port-based-v2ray-configs-port-2053-txt",
@@ -1273,7 +1273,7 @@
       "error": null,
       "raw_vless": 6639,
       "parsed": 2067,
-      "added": 34
+      "added": 56
     },
     {
       "id": "dec26-proxify-other-txt",
@@ -1311,8 +1311,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 295,
-      "parsed": 121,
+      "raw_vless": 325,
+      "parsed": 128,
       "added": 2
     },
     {
@@ -1333,7 +1333,7 @@
       "error": null,
       "raw_vless": 5034,
       "parsed": 1730,
-      "added": 10
+      "added": 0
     },
     {
       "id": "dec26-tgparse-hysteria2",
@@ -1391,9 +1391,9 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 489,
-      "parsed": 192,
-      "added": 3
+      "raw_vless": 373,
+      "parsed": 124,
+      "added": 12
     },
     {
       "id": "dec26-v2ray-collector-vless-configs-txt",
@@ -1411,8 +1411,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 481,
-      "parsed": 192,
+      "raw_vless": 364,
+      "parsed": 122,
       "added": 0
     },
     {
@@ -1421,8 +1421,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 58,
-      "parsed": 22,
+      "raw_vless": 49,
+      "parsed": 17,
       "added": 0
     },
     {
@@ -1431,8 +1431,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 58,
-      "parsed": 22,
+      "raw_vless": 49,
+      "parsed": 17,
       "added": 0
     },
     {
@@ -1442,7 +1442,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 152,
+      "parsed": 186,
       "added": 0
     },
     {
@@ -1452,7 +1452,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 152,
+      "parsed": 186,
       "added": 0
     },
     {
@@ -1462,7 +1462,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 204,
+      "parsed": 183,
       "added": 0
     },
     {
@@ -1472,7 +1472,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 180,
+      "parsed": 188,
       "added": 0
     },
     {
@@ -1482,7 +1482,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 175,
+      "parsed": 190,
       "added": 0
     },
     {
@@ -1492,7 +1492,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 132,
+      "parsed": 89,
       "added": 0
     },
     {
@@ -1501,8 +1501,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 144,
-      "parsed": 37,
+      "raw_vless": 93,
+      "parsed": 10,
       "added": 0
     },
     {
@@ -1562,7 +1562,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 178,
+      "parsed": 195,
       "added": 0
     },
     {
@@ -1572,7 +1572,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 188,
+      "parsed": 173,
       "added": 0
     },
     {
@@ -1582,7 +1582,7 @@
       "ok": true,
       "error": null,
       "raw_vless": 500,
-      "parsed": 252,
+      "parsed": 237,
       "added": 0
     },
     {
@@ -1761,8 +1761,8 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 342,
-      "parsed": 116,
+      "raw_vless": 347,
+      "parsed": 122,
       "added": 0
     },
     {
@@ -1781,7 +1781,7 @@
       "tier": "global_pool",
       "ok": true,
       "error": null,
-      "raw_vless": 11,
+      "raw_vless": 50,
       "parsed": 5,
       "added": 0
     },
@@ -1873,7 +1873,7 @@
       "error": null,
       "raw_vless": 749,
       "parsed": 263,
-      "added": 41
+      "added": 42
     },
     {
       "id": "autosub-config-vercel-app-sub-txt",
@@ -1951,8 +1951,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 3185,
-      "parsed": 961,
+      "raw_vless": 3157,
+      "parsed": 973,
       "added": 0
     },
     {
@@ -1963,7 +1963,7 @@
       "error": null,
       "raw_vless": 9711,
       "parsed": 3480,
-      "added": 925
+      "added": 924
     },
     {
       "id": "vless-splate-configs-country-ru-youtube-txt",
@@ -2111,8 +2111,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 147,
-      "parsed": 40,
+      "raw_vless": 157,
+      "parsed": 41,
       "added": 0
     },
     {
@@ -2121,8 +2121,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 156,
-      "parsed": 44,
+      "raw_vless": 160,
+      "parsed": 46,
       "added": 0
     },
     {
@@ -2131,7 +2131,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 110,
+      "raw_vless": 115,
       "parsed": 7,
       "added": 0
     },
@@ -2141,8 +2141,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 69,
-      "parsed": 56,
+      "raw_vless": 70,
+      "parsed": 57,
       "added": 0
     },
     {
@@ -2151,7 +2151,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 35,
+      "raw_vless": 37,
       "parsed": 2,
       "added": 0
     },
@@ -2171,8 +2171,8 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 4889,
-      "parsed": 1420,
+      "raw_vless": 4789,
+      "parsed": 1383,
       "added": 0
     },
     {
@@ -2253,7 +2253,7 @@
       "error": null,
       "raw_vless": 1180,
       "parsed": 705,
-      "added": 420
+      "added": 419
     },
     {
       "id": "amazingcodera-merged-all-checked-txt",
@@ -2443,7 +2443,7 @@
       "error": null,
       "raw_vless": 20000,
       "parsed": 4136,
-      "added": 1103
+      "added": 1102
     },
     {
       "id": "gitverse-api-zieng2-vless-lite-txt",
@@ -2543,7 +2543,7 @@
       "error": null,
       "raw_vless": 432,
       "parsed": 119,
-      "added": 54
+      "added": 53
     },
     {
       "id": "tg-vpn-tehran",
@@ -2613,7 +2613,7 @@
       "error": null,
       "raw_vless": 95,
       "parsed": 37,
-      "added": 6
+      "added": 5
     },
     {
       "id": "tg-crackbest2",
@@ -2761,7 +2761,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 11,
+      "raw_vless": 50,
       "parsed": 5,
       "added": 0
     },
@@ -2831,7 +2831,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 14,
+      "raw_vless": 23,
       "parsed": 1,
       "added": 0
     },
@@ -3613,7 +3613,7 @@
       "error": null,
       "raw_vless": 13468,
       "parsed": 2141,
-      "added": 317
+      "added": 315
     },
     {
       "id": "airuop-260205-122335-txt",
@@ -3693,7 +3693,7 @@
       "error": null,
       "raw_vless": 1008,
       "parsed": 354,
-      "added": 41
+      "added": 42
     },
     {
       "id": "yafeisun-nodetotal-txt-4",
@@ -3922,8 +3922,8 @@
       "ok": true,
       "error": null,
       "raw_vless": 1000,
-      "parsed": 274,
-      "added": 25
+      "parsed": 264,
+      "added": 24
     },
     {
       "id": "nikita29a-23-txt-2",
@@ -4061,7 +4061,7 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 1150,
+      "raw_vless": 1149,
       "parsed": 312,
       "added": 135
     },
@@ -4323,7 +4323,7 @@
       "error": null,
       "raw_vless": 4000,
       "parsed": 2956,
-      "added": 261
+      "added": 260
     },
     {
       "id": "sevcator-m1n1-5ub-18-txt",
@@ -4353,7 +4353,7 @@
       "error": null,
       "raw_vless": 4000,
       "parsed": 3012,
-      "added": 332
+      "added": 331
     },
     {
       "id": "kh-danial-reality-12-txt",
@@ -4363,7 +4363,7 @@
       "error": null,
       "raw_vless": 4000,
       "parsed": 3084,
-      "added": 348
+      "added": 347
     },
     {
       "id": "kh-danial-reality-10-txt",
@@ -4433,7 +4433,7 @@
       "error": null,
       "raw_vless": 3062,
       "parsed": 1822,
-      "added": 167
+      "added": 164
     },
     {
       "id": "ser38off-sub2-txt",
@@ -4563,7 +4563,7 @@
       "error": null,
       "raw_vless": 3715,
       "parsed": 1279,
-      "added": 65
+      "added": 64
     },
     {
       "id": "ser38off-sub2-white-lists-txt",
@@ -4891,9 +4891,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 831,
-      "parsed": 133,
-      "added": 28
+      "raw_vless": 887,
+      "parsed": 124,
+      "added": 26
     },
     {
       "id": "ser38off-game-txt",
@@ -4953,7 +4953,7 @@
       "error": null,
       "raw_vless": 4321,
       "parsed": 3555,
-      "added": 729
+      "added": 727
     },
     {
       "id": "gitverse-api-alley-config-1-d0212d-t",
@@ -5153,7 +5153,7 @@
       "error": null,
       "raw_vless": 29,
       "parsed": 29,
-      "added": 25
+      "added": 26
     },
     {
       "id": "gist-sevushyamamoto-sta-mysub-txt",
@@ -5333,7 +5333,7 @@
       "error": null,
       "raw_vless": 25474,
       "parsed": 18345,
-      "added": 2823
+      "added": 2824
     },
     {
       "id": "raw-sevcator-m1n1-5ub-33-txt",
@@ -5373,7 +5373,7 @@
       "error": null,
       "raw_vless": 10016,
       "parsed": 1792,
-      "added": 400
+      "added": 398
     },
     {
       "id": "raw-penhandev-allconfigs-txt",
@@ -5393,7 +5393,7 @@
       "error": null,
       "raw_vless": 10000,
       "parsed": 2580,
-      "added": 224
+      "added": 225
     },
     {
       "id": "raw-rasool083-sub-txt",
@@ -5403,7 +5403,7 @@
       "error": null,
       "raw_vless": 12081,
       "parsed": 4568,
-      "added": 567
+      "added": 564
     },
     {
       "id": "raw-sevcator-m1n1-5ub-8-txt",
@@ -5413,7 +5413,7 @@
       "error": null,
       "raw_vless": 10001,
       "parsed": 2444,
-      "added": 386
+      "added": 384
     },
     {
       "id": "raw-val41k-obhod-wl",
@@ -5463,7 +5463,7 @@
       "error": null,
       "raw_vless": 10001,
       "parsed": 2415,
-      "added": 245
+      "added": 244
     },
     {
       "id": "raw-shabane-vless-txt",
@@ -5503,7 +5503,7 @@
       "error": null,
       "raw_vless": 10000,
       "parsed": 1115,
-      "added": 126
+      "added": 125
     },
     {
       "id": "raw-gazeta404-subscribe-txt",
@@ -5663,7 +5663,7 @@
       "error": null,
       "raw_vless": 10004,
       "parsed": 2240,
-      "added": 607
+      "added": 609
     },
     {
       "id": "vomw-all-valid-proxies-txt",
@@ -5713,7 +5713,7 @@
       "error": null,
       "raw_vless": 1145,
       "parsed": 1063,
-      "added": 140
+      "added": 139
     },
     {
       "id": "ant1ven0m-titanvpn-nodes-01-txt",
@@ -5823,7 +5823,7 @@
       "error": null,
       "raw_vless": 498,
       "parsed": 284,
-      "added": 151
+      "added": 150
     },
     {
       "id": "silentghostcodes-test3-txt",
@@ -5973,7 +5973,7 @@
       "error": null,
       "raw_vless": 5965,
       "parsed": 1129,
-      "added": 30
+      "added": 31
     },
     {
       "id": "xxx3-lab-ru-white-all-black-txt",
@@ -6733,7 +6733,7 @@
       "error": null,
       "raw_vless": 4906,
       "parsed": 3183,
-      "added": 68
+      "added": 70
     },
     {
       "id": "xinzinvpn-xinzinvpn-tcpservers",
@@ -6941,9 +6941,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 442,
-      "parsed": 84,
-      "added": 2
+      "raw_vless": 432,
+      "parsed": 71,
+      "added": 3
     },
     {
       "id": "youfoundamin-v2raycollector-main-vless-ira",
@@ -6973,7 +6973,7 @@
       "error": null,
       "raw_vless": 5165,
       "parsed": 580,
-      "added": 119
+      "added": 120
     },
     {
       "id": "amirrezafarnamtaheri-proxies-chunk-0009-tx",
@@ -7083,7 +7083,7 @@
       "error": null,
       "raw_vless": 6898,
       "parsed": 813,
-      "added": 163
+      "added": 162
     },
     {
       "id": "amirrezafarnamtaheri-proxies-chunk-0007-tx",
@@ -7143,7 +7143,7 @@
       "error": null,
       "raw_vless": 1856,
       "parsed": 479,
-      "added": 79
+      "added": 80
     },
     {
       "id": "pie-with-jam-32-txt",
@@ -7151,9 +7151,9 @@
       "tier": "russia_priority",
       "ok": true,
       "error": null,
-      "raw_vless": 851,
+      "raw_vless": 855,
       "parsed": 135,
-      "added": 11
+      "added": 10
     },
     {
       "id": "pie-with-jam-m1n1-5ub-19-txt",
@@ -7333,7 +7333,7 @@
       "error": null,
       "raw_vless": 502,
       "parsed": 79,
-      "added": 74
+      "added": 73
     },
     {
       "id": "matinghanbari-sub5-txt",
@@ -7618,25 +7618,12 @@
   ],
   "servers": [
     {
-      "remark": "🇬🇧 United Kingdom",
-      "country_code": "GB",
-      "country_name": "United Kingdom",
-      "flag": "🇬🇧",
-      "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 139,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 2,
-      "ru_nodes_total": 2,
-      "source_name": "junify.ru subs"
-    },
-    {
       "remark": "🇩🇪 Germany",
       "country_code": "DE",
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 149,
+      "ping_ms": 139,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
@@ -7644,12 +7631,25 @@
       "source_name": "Ashollii sub.txt"
     },
     {
+      "remark": "🇬🇧 United Kingdom",
+      "country_code": "GB",
+      "country_name": "United Kingdom",
+      "flag": "🇬🇧",
+      "protocol": "VLESS / TCP / REALITY",
+      "ping_ms": 272,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 2,
+      "source_name": "vlessforu working_configs.txt"
+    },
+    {
       "remark": "🇺🇸 United States",
       "country_code": "US",
       "country_name": "United States",
       "flag": "🇺🇸",
       "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 424,
+      "ping_ms": 357,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
@@ -7657,12 +7657,12 @@
       "source_name": "gist 1009476063/vpn_subs_qx.txt"
     },
     {
-      "remark": "🇺🇸 United States #2",
-      "country_code": "US",
-      "country_name": "United States",
-      "flag": "🇺🇸",
+      "remark": "🇹🇭 Thailand",
+      "country_code": "TH",
+      "country_name": "Thailand",
+      "flag": "🇹🇭",
       "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 427,
+      "ping_ms": 470,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
@@ -7675,7 +7675,7 @@
       "country_name": "Japan",
       "flag": "🇯🇵",
       "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 569,
+      "ping_ms": 498,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
@@ -7683,51 +7683,12 @@
       "source_name": "krisxu23 v2ray"
     },
     {
-      "remark": "🇦🇺 Australia",
-      "country_code": "AU",
-      "country_name": "Australia",
-      "flag": "🇦🇺",
-      "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 638,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 2,
-      "ru_nodes_total": 2,
-      "source_name": "gist 1009476063/vpn_subs_qx.txt"
-    },
-    {
-      "remark": "🇬🇧 United Kingdom #2",
-      "country_code": "GB",
-      "country_name": "United Kingdom",
-      "flag": "🇬🇧",
-      "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 742,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 2,
-      "ru_nodes_total": 2,
-      "source_name": "gist 1009476063/vpn_subs_qx.txt"
-    },
-    {
-      "remark": "🇵🇱 Poland",
-      "country_code": "PL",
-      "country_name": "Poland",
-      "flag": "🇵🇱",
-      "protocol": "TROJAN / TCP / REALITY",
-      "ping_ms": 259,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 2,
-      "ru_nodes_total": 2,
-      "source_name": "0xRadikal Russia.txt"
-    },
-    {
       "remark": "🇩🇪 Germany #2",
       "country_code": "DE",
       "country_name": "Germany",
       "flag": "🇩🇪",
       "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 78,
+      "ping_ms": 52,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
@@ -7735,30 +7696,17 @@
       "source_name": "ANT1VEN0M titanvpn_nodes_03a.txt"
     },
     {
-      "remark": "🇳🇱 Netherlands",
-      "country_code": "NL",
-      "country_name": "Netherlands",
-      "flag": "🇳🇱",
-      "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 593,
-      "gemini_verified": 1,
-      "ru_verified": 1,
-      "ru_nodes_passed": 2,
-      "ru_nodes_total": 2,
-      "source_name": "0xRadikal configs.txt"
-    },
-    {
       "remark": "🇹🇼 Taiwan",
       "country_code": "TW",
       "country_name": "Taiwan",
       "flag": "🇹🇼",
       "protocol": "VLESS / TCP / REALITY",
-      "ping_ms": 656,
+      "ping_ms": 540,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
       "ru_nodes_total": 2,
-      "source_name": "vlessforu working_configs.txt"
+      "source_name": "breead1337 ws-cache-9e41/v.txt"
     },
     {
       "remark": "🇸🇪 Sweden",
@@ -7766,12 +7714,38 @@
       "country_name": "Sweden",
       "flag": "🇸🇪",
       "protocol": "HYSTERIA2 / QUIC / SALAMANDER",
-      "ping_ms": 26,
+      "ping_ms": 28,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
       "ru_nodes_total": 2,
-      "source_name": "LxBox-curated alive_full.txt"
+      "source_name": "vlessforu working_configs.txt"
+    },
+    {
+      "remark": "🇳🇴 Norway",
+      "country_code": "NO",
+      "country_name": "Norway",
+      "flag": "🇳🇴",
+      "protocol": "VLESS / TCP / REALITY",
+      "ping_ms": 98,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 2,
+      "source_name": "gist 1009476063/vpn_subs_qx.txt"
+    },
+    {
+      "remark": "🇫🇮 Finland",
+      "country_code": "FI",
+      "country_name": "Finland",
+      "flag": "🇫🇮",
+      "protocol": "VLESS / TCP / REALITY",
+      "ping_ms": 1136,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 2,
+      "source_name": "vlessforu working_configs.txt"
     },
     {
       "remark": "🇨🇭 Switzerland",
@@ -7779,12 +7753,12 @@
       "country_name": "Switzerland",
       "flag": "🇨🇭",
       "protocol": "HYSTERIA2 / QUIC / SALAMANDER",
-      "ping_ms": 13,
+      "ping_ms": 12,
       "gemini_verified": 1,
       "ru_verified": 1,
       "ru_nodes_passed": 2,
       "ru_nodes_total": 2,
-      "source_name": "LxBox-curated bypass-all.txt"
+      "source_name": "vlessforu working_configs.txt"
     },
     {
       "remark": "🇫🇷 France",
@@ -7798,6 +7772,32 @@
       "ru_nodes_passed": 2,
       "ru_nodes_total": 2,
       "source_name": "vlessforu working_configs.txt"
+    },
+    {
+      "remark": "🇩🇪 Germany #3",
+      "country_code": "DE",
+      "country_name": "Germany",
+      "flag": "🇩🇪",
+      "protocol": "VLESS / TCP / REALITY",
+      "ping_ms": 106,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "Ashollii sub.txt"
+    },
+    {
+      "remark": "🇦🇱 Albania",
+      "country_code": "AL",
+      "country_name": "Albania",
+      "flag": "🇦🇱",
+      "protocol": "VLESS / TCP / REALITY",
+      "ping_ms": 188,
+      "gemini_verified": 1,
+      "ru_verified": 1,
+      "ru_nodes_passed": 2,
+      "ru_nodes_total": 4,
+      "source_name": "Ashollii sub.txt"
     }
   ]
 }
