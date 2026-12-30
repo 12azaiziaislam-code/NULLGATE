@@ -90,6 +90,186 @@
     "notes": "Wave-2 sub.vlessfo.ru PURE REALITY (+90 unique | ru_sni=46)"
   },
   {
+    "id": "ru443-aristapanel-vless-txt",
+    "name": "AristaPanel vless.txt",
+    "url": "https://raw.githubusercontent.com/aristateam/AristaPanel/main/Security.txt/combined/vless.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (227 valid)"
+  },
+  {
+    "id": "ru443-aristapanel-vless-txt-2",
+    "name": "AristaPanel vless.txt",
+    "url": "https://raw.githubusercontent.com/aristateam/AristaPanel/main/Security.txt/github/vless.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (145 valid)"
+  },
+  {
+    "id": "ru443-aristapanel-vless-txt-3",
+    "name": "AristaPanel vless.txt",
+    "url": "https://raw.githubusercontent.com/aristateam/AristaPanel/main/Security.txt/telegram/vless.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (105 valid)"
+  },
+  {
+    "id": "ru443-flarefeed-ru-txt",
+    "name": "FlareFeed ru.txt",
+    "url": "https://raw.githubusercontent.com/svinakraft-maker/FlareFeed/main/public/ru.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (26 valid)"
+  },
+  {
+    "id": "ru443-flarefeed-vless-txt",
+    "name": "FlareFeed vless.txt",
+    "url": "https://raw.githubusercontent.com/svinakraft-maker/FlareFeed/main/public/vless.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (97 valid)"
+  },
+  {
+    "id": "ru443-happ-tmn-subscriptions-all-txt",
+    "name": "happ-tmn-subscriptions all.txt",
+    "url": "https://raw.githubusercontent.com/happ-tmn/happ-tmn-subscriptions/main/sub/all.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (108 valid)"
+  },
+  {
+    "id": "ru443-llazyrin-freevpn-android-mobile-whitelist-",
+    "name": "llazyrin-freevpn-android mobile_whitelist_configs.txt",
+    "url": "https://raw.githubusercontent.com/yukeme/llazyrin-freevpn-android/main/assets/mobile_whitelist_configs.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (25 valid)"
+  },
+  {
+    "id": "ru443-rjsxrd-bypass-1-txt",
+    "name": "rjsxrd bypass-1.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/main/githubmirror/bypass/bypass-1.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (21 valid)"
+  },
+  {
+    "id": "ru443-rjsxrd-bypass-10-txt",
+    "name": "rjsxrd bypass-10.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/main/githubmirror/bypass/bypass-10.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (28 valid)"
+  },
+  {
+    "id": "ru443-rjsxrd-bypass-11-txt",
+    "name": "rjsxrd bypass-11.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/main/githubmirror/bypass/bypass-11.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (12 valid)"
+  },
+  {
+    "id": "ru443-rjsxrd-bypass-12-txt",
+    "name": "rjsxrd bypass-12.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/main/githubmirror/bypass/bypass-12.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (9 valid)"
+  },
+  {
+    "id": "ru443-rjsxrd-bypass-2-txt",
+    "name": "rjsxrd bypass-2.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/main/githubmirror/bypass/bypass-2.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (66 valid)"
+  },
+  {
+    "id": "ru443-subzio-20261030t191929z-1793387969-4111428",
+    "name": "subzio 20261030T191929Z-1793387969-41114281848-1.txt",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261030T191929Z-1793387969-41114281848-1.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (101 valid)"
+  },
+  {
+    "id": "ru443-subzio-20261031t183128z-1793471488-4122981",
+    "name": "subzio 20261031T183128Z-1793471488-41229819508-1.txt",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261031T183128Z-1793471488-41229819508-1.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (102 valid)"
+  },
+  {
+    "id": "ru443-subzio-20261031t232125z-1793488885-4125218",
+    "name": "subzio 20261031T232125Z-1793488885-41252180527-1.txt",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261031T232125Z-1793488885-41252180527-1.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (61 valid)"
+  },
+  {
+    "id": "ru443-subzio-20261101t055807z-1793512687-4127890",
+    "name": "subzio 20261101T055807Z-1793512687-41278902123-1.txt",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION/20261101T055807Z-1793512687-41278902123-1.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (47 valid)"
+  },
+  {
+    "id": "ru443-subzio-white-list-proxy-collection-txt",
+    "name": "subzio WHITE_LIST_PROXY_COLLECTION.txt",
+    "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (175 valid)"
+  },
+  {
+    "id": "ru443-v2ray-lists-white-lite-txt",
+    "name": "v2ray-lists WHITE_LITE.txt",
+    "url": "https://raw.githubusercontent.com/FLAT447/v2ray-lists/main/sources/output/WHITE_LITE.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (617 valid)"
+  },
+  {
+    "id": "ru443-vair-all-alive-txt",
+    "name": "vair all_alive.txt",
+    "url": "https://raw.githubusercontent.com/lm705/vair/dev/all_alive.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (6 valid)"
+  },
+  {
+    "id": "ru443-vair-vless-alive-txt",
+    "name": "vair vless_alive.txt",
+    "url": "https://raw.githubusercontent.com/lm705/vair/dev/vless_alive.txt",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Topic-mined Port-443 REALITY RU goldmine (6 valid)"
+  },
+  {
     "id": "dec26-free-v2ray-configs-configs-base64-txt",
     "name": "free-v2ray-configs configs_base64.txt",
     "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/heavy/configs_base64.txt",

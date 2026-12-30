@@ -727,6 +727,11 @@ def parse_vmess_uri(
 
 
 TG_BEFORE_RE = re.compile(r'href="/s/[^"?]+\?before=(\d+)"')
+TG_EMBEDDED_SUB_RE = re.compile(
+    r"(?:happ://add/|v2raytun://import/|hiddify://import/)?"
+    r"(https://(?:raw\.githubusercontent\.com|gitverse\.ru|gitflic\.ru|hub\.mos\.ru|codeberg\.org|gitlab\.com|pastebin\.com/raw|rentry\.co|sub\.[a-z0-9.-]+|[a-z0-9.-]+\.ru)/[^\s<>\"'`()]+)",
+    re.IGNORECASE,
+)
 
 
 async def _fetch_source(
@@ -750,11 +755,11 @@ async def _fetch_source(
                         continue
                     return source, None, last_err
                 body = await resp.text(errors="ignore")
-                # For live Telegram public channels (`https://t.me/s/<channel>`), walk 2 pages back
-                # (3 pages total = ~60 freshest posts per channel!) to harvest unrecycled fresh keys!
+                # For live Telegram public channels (`https://t.me/s/<channel>`), walk 3 pages back
+                # (4 pages total = ~80 freshest posts per channel!) to harvest unrecycled fresh keys!
                 if url.startswith("https://t.me/s/") and "tgme_widget_message" in body:
                     cur_page = body
-                    for _ in range(2):
+                    for _ in range(3):
                         m = TG_BEFORE_RE.search(cur_page)
                         if not m:
                             break
@@ -799,6 +804,42 @@ async def harvest_sources(
     async with aiohttp.ClientSession(connector=connector) as session:
         tasks = [_fetch_source(session, src) for src in sources]
         results = await asyncio.gather(*tasks)
+
+        # $0 GENIUS DISCOVERY: Recursively extract fresh subscription URLs posted inside Russian Telegram
+        # channels (happ://add/..., v2raytun://import/..., raw.githubusercontent.com, gitverse.ru, gitflic.ru, sub.*)
+        # and fetch up to 80 brand-new live sub URLs dynamically every single run!
+        known_urls = {str(s.get("url") or "").strip().lower() for s in sources}
+        discovered_tg_subs: list[dict[str, Any]] = []
+        for src, body, err in results:
+            if err or not body or not str(src.get("url") or "").startswith("https://t.me/s/"):
+                continue
+            for m_url in TG_EMBEDDED_SUB_RE.findall(html.unescape(body)):
+                clean_u = m_url.rstrip(".,;)]}>\"'")
+                low_u = clean_u.lower()
+                if low_u in known_urls or len(clean_u) > 260:
+                    continue
+                if any(skip in low_u for skip in ("t.me/", "telegram.", "youtube.", "youtu.be", "vk.com/", "yandex.ru/", "google.", "apple.com", "play.google", ".png", ".jpg", ".jpeg", ".mp4", ".apk", ".exe", ".zip")):
+                    continue
+                if not any(kw in low_u for kw in ("raw", "sub", "vless", "reality", "white", "bypass", "config", "txt", "ru", "free", "vpn", "key", "node", "all", "list")):
+                    continue
+                known_urls.add(low_u)
+                discovered_tg_subs.append({
+                    "id": f"tg-sub-{hashlib.sha1(clean_u.encode()).hexdigest()[:8]}",
+                    "name": f"TG-Sub ({src.get('name', 'tg')[:18]})",
+                    "url": clean_u,
+                    "tier": "russia_priority",
+                    "priority": 3,
+                })
+                if len(discovered_tg_subs) >= 80:
+                    break
+            if len(discovered_tg_subs) >= 80:
+                break
+
+        if discovered_tg_subs:
+            sub_results = await asyncio.gather(
+                *(_fetch_source(session, ds, timeout_s=6.0) for ds in discovered_tg_subs)
+            )
+            results.extend(sub_results)
 
     # Process in strict priority order
     results.sort(key=lambda item: int(item[0].get("priority", 999)))

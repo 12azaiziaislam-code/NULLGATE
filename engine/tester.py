@@ -1189,25 +1189,26 @@ async def _verify_via_globalping(
         if has_live_pools:
             mob_idx_1 = (shard_index * 3 + idx) % len(mobile_pool)
             mob_loc_1 = mobile_pool[mob_idx_1]
-            # Explicitly choose a DIFFERENT 4G carrier ASN for Phase B when available (e.g. MTS <-> Beeline)
+            rtk_loc = rtk_pool[(shard_index * 5 + idx) % len(rtk_pool)]
+            metro_loc = metro_res_pool[(shard_index * 7 + idx) % len(metro_res_pool)]
+            reg_loc = reg_res_pool[(shard_index * 11 + idx) % len(reg_res_pool)]
+            # Single-Shot 3-Tier Real Russian Eyeball Probe (ZERO datacenter ASNs!):
+            #   1) 4G Mobile Carrier (MTS / Beeline / MegaFon)
+            #   2) Moscow / SPb Consumer Broadband (MGTS / Dom.ru / SkyNET)
+            #   3) National Rostelecom / Regional Consumer Broadband
+            bb_2 = rtk_loc if (idx % 2 == 0) else reg_loc
+            phase_a_locs = [mob_loc_1, metro_loc, bb_2]
             mob_loc_2 = next(
                 (m for m in mobile_pool if m.get("asn") != mob_loc_1.get("asn")),
                 mobile_pool[(mob_idx_1 + 1) % len(mobile_pool)],
             )
-            rtk_loc = rtk_pool[(shard_index * 5 + idx) % len(rtk_pool)]
-            metro_loc = metro_res_pool[(shard_index * 7 + idx) % len(metro_res_pool)]
-            reg_loc = reg_res_pool[(shard_index * 11 + idx) % len(reg_res_pool)]
-            broadband_all = [metro_loc, rtk_loc, reg_loc]
-            bb_a = broadband_all[(shard_index + idx) % 3]
-            bb_b = broadband_all[(shard_index + idx + 1) % 3]
-            phase_a_locs = [mob_loc_1, bb_a]
-            # Phase B uses a DIFFERENT 4G mobile carrier (e.g. Beeline vs MTS) + a 2nd broadband probe!
-            # Prevents a single queued (`in-progress`) or congested MTS probe from killing 21ms working servers!
-            phase_b_locs = [mob_loc_2, bb_b] if mob_loc_2 != mob_loc_1 else [rtk_loc, reg_loc]
+            bb_alt = reg_loc if (idx % 2 == 0) else rtk_loc
+            phase_b_locs = [mob_loc_2, bb_alt]
         else:
             phase_a_locs = [
                 {"country": "RU", "asn": 8359, "limit": 1},
                 {"country": "RU", "asn": 25513, "limit": 1},
+                {"country": "RU", "asn": 12389, "limit": 1},
             ]
             phase_b_locs = [
                 {"country": "RU", "asn": 3216, "limit": 1},
