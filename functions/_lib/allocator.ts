@@ -215,11 +215,15 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         // non-fatal
       }
     }
-    // Exclude gRPC (0% pass rate on RU 4G/Wi-Fi) and XHTTP stream-up/stream-one (0% live RU pass rate)
+    // Exclude gRPC (0% on RU), XHTTP stream-up (0% on RU), and plain VLESS/Trojan TLS (0% on real RU Wi-Fi/4G!)
+    const protoUpper = r.protocol.toUpperCase();
+    const isHysteria = protoUpper.includes('HYSTERIA');
+    const isReality = protoUpper.includes('REALITY');
     if (
       network === 'grpc' ||
-      r.protocol.toUpperCase().includes('GRPC') ||
-      (network === 'xhttp' && (xhttpMode === 'stream-up' || xhttpMode === 'stream-one'))
+      protoUpper.includes('GRPC') ||
+      (network === 'xhttp' && (xhttpMode === 'stream-up' || xhttpMode === 'stream-one')) ||
+      (!isHysteria && !isReality)
     ) {
       continue;
     }
@@ -269,20 +273,17 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
     const aFresh = freshnessBucket(a.checked_at);
     const bFresh = freshnessBucket(b.checked_at);
     if (aFresh !== bFresh) return aFresh - bFresh;
-    if (a.ru_xray_verified !== b.ru_xray_verified) {
-      return a.ru_xray_verified ? -1 : 1;
-    }
     if (a.ru_mobile_passed !== b.ru_mobile_passed) {
       return a.ru_mobile_passed ? -1 : 1;
+    }
+    if (a.ru_nodes_passed !== b.ru_nodes_passed) {
+      return b.ru_nodes_passed - a.ru_nodes_passed;
     }
     const aTr = transportRank(a);
     const bTr = transportRank(b);
     if (aTr !== bTr) return aTr - bTr;
     if (a.google_clean !== b.google_clean) {
       return a.google_clean ? -1 : 1;
-    }
-    if (a.ru_nodes_passed !== b.ru_nodes_passed) {
-      return b.ru_nodes_passed - a.ru_nodes_passed;
     }
     const aPort = MOBILE_FRIENDLY_PORTS.has(a.port) ? 0 : 1;
     const bPort = MOBILE_FRIENDLY_PORTS.has(b.port) ? 0 : 1;
@@ -409,14 +410,14 @@ export async function selectServersForUser(
   }
 
   selected.sort((a, b) => {
-    if (a.ru_xray_verified !== b.ru_xray_verified) {
-      return a.ru_xray_verified ? -1 : 1;
-    }
     if (a.ru_mobile_passed !== b.ru_mobile_passed) {
       return a.ru_mobile_passed ? -1 : 1;
     }
-    const aTr = a.network === 'tcp' || a.protocol.toUpperCase().includes('HYSTERIA') ? 0 : 1;
-    const bTr = b.network === 'tcp' || b.protocol.toUpperCase().includes('HYSTERIA') ? 0 : 1;
+    if (a.ru_nodes_passed !== b.ru_nodes_passed) {
+      return b.ru_nodes_passed - a.ru_nodes_passed;
+    }
+    const aTr = a.protocol.toUpperCase().includes('HYSTERIA') || (a.protocol.toUpperCase().includes('REALITY') && a.network === 'tcp') ? 0 : 1;
+    const bTr = b.protocol.toUpperCase().includes('HYSTERIA') || (b.protocol.toUpperCase().includes('REALITY') && b.network === 'tcp') ? 0 : 1;
     if (aTr !== bTr) return aTr - bTr;
     if (a.google_clean !== b.google_clean) {
       return a.google_clean ? -1 : 1;

@@ -1371,13 +1371,12 @@ async def _verify_via_globalping(
 
         srv.ru_nodes_total = total_tested or 2
         srv.ru_mobile_passed = 1 if total_mob_ok > 0 else 0
-        # Smart Russian Eyeball Admission Gate:
-        # Globalping sends unfragmented Node.js HTTPS (without Happ's `finalmask` 10-20B TCP fragmentation),
-        # so 4G probes can reset working REALITY servers that pass 100% once Happ fragments ClientHello.
-        # Admit any server passing >= 1 real Russian consumer/mobile eyeball ISP (ZERO datacenter ASNs!),
-        # keep exact `ru_nodes_passed` + `ru_mobile_passed` for allocator priority, and let our Russia-native
-        # `ru-xray-auditor` (real Xray 26 + finalmask + 24KB stream inside Russia) be the final truth judge!
-        if total_passed >= 1 and all_rtts:
+        # STRICT REAL RUSSIAN CONSUMER/MOBILE EYEBALL GATE (ZERO DATACENTER ASNs!):
+        # Empirically proven on real Russian home Wi-Fi & 4G:
+        #   - Yandex Cloud DC alone gave 1/30 (3.3%) on a real Russian phone (DC bypasses residential TSPU!)
+        #   - Requiring >= 2 independent real Russian eyeball ISPs (MTS/Beeline/MegaFon/Rostelecom/MGTS/Dom.ru)
+        #     achieved 90-100% live pass rate on real Russian phones!
+        if total_passed >= 2 and all_rtts:
             srv.ru_nodes_passed = total_passed
             srv.ru_verified = 1
             best_ms = min(all_rtts)

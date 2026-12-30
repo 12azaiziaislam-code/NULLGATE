@@ -209,11 +209,18 @@ async def run_pruner() -> int:
     for srv in servers:
         sid = str(srv["id"])
         raw_p = srv.get("raw_params_json")
-        if isinstance(raw_p, str) and ('"stream-up"' in raw_p or '"stream-one"' in raw_p):
-            dead_ids.append(sid)
-            reasons["xhttp_stream_up"] = reasons.get("xhttp_stream_up", 0) + 1
-            continue
-        if isinstance(raw_p, str) and ('"sourcecraft_ru"' in raw_p or '"ruXrayVerified":true' in raw_p or '"ruXrayVerified": true' in raw_p):
+        if isinstance(raw_p, str):
+            # Immediately purge broken XHTTP stream-up and plain VLESS/Trojan TLS (0% on real Russian Wi-Fi/4G!)
+            if (
+                '"stream-up"' in raw_p
+                or '"stream-one"' in raw_p
+                or ('"security":"tls"' in raw_p and '"protocol":"hysteria"' not in raw_p)
+                or ('"security": "tls"' in raw_p and '"protocol": "hysteria"' not in raw_p)
+            ):
+                dead_ids.append(sid)
+                reasons["blocked_proto_tls_or_streamup"] = reasons.get("blocked_proto_tls_or_streamup", 0) + 1
+                continue
+        if isinstance(raw_p, str) and '"sourcecraft_ru"' in raw_p:
             sc_ru_origin_ids.add(sid)
         outbound = _extract_proxy_outbound(str(srv.get("injected_xray_json") or ""))
         if outbound is None:

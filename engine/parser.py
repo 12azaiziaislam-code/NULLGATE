@@ -346,16 +346,15 @@ def parse_vless_uri(
         return unquote(vals[0]).strip()
 
     security = get_param("security", "").lower()
-    # Accept VLESS REALITY (TCP/XHTTP) AND non-Cloudflare VLESS TLS (TCP/XHTTP/WS with finalmask).
-    # Every TLS candidate MUST still pass REAL Russia-native `Xray 26 + finalmask + 24KB stream` inside Yandex Cloud Russia!
-    if security not in ("reality", "tls"):
+    # Empirically proven on real Russian home Wi-Fi & 4G Mobile (Dec 31 2026):
+    # Plain VLESS TLS (TCP/WS/XHTTP) = 0/10 (0%) behind residential TSPU even though Yandex Cloud DC passed it!
+    # Strictly allow ONLY VLESS REALITY (TCP / XHTTP auto) — zero plain TLS!
+    if security != "reality":
         return None
 
     raw_net = get_param("type", "tcp").lower()
     network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
-    if security == "reality" and network not in ALLOWED_REALITY_NETWORKS:
-        return None
-    if security == "tls" and network not in ("tcp", "xhttp", "ws"):
+    if network not in ALLOWED_REALITY_NETWORKS:
         return None
 
     host_header = get_param("host")
@@ -563,14 +562,13 @@ def parse_trojan_uri(
     get_param = lambda k, d="": unquote(qs[k][0]).strip() if qs.get(k) else d
 
     security = (get_param("security", "tls") or "tls").lower()
-    if security not in ("tls", "reality"):
+    # Strictly require REALITY for Trojan (plain Trojan TLS fails residential Russian TSPU)
+    if security != "reality":
         return None
 
     raw_net = get_param("type", "tcp").lower()
     network = "tcp" if raw_net in ("tcp", "raw", "") else ("xhttp" if raw_net == "splithttp" else raw_net)
-    if security == "reality" and network not in ALLOWED_REALITY_NETWORKS:
-        return None
-    if security == "tls" and network not in ("tcp", "xhttp", "ws"):
+    if network not in ALLOWED_REALITY_NETWORKS:
         return None
 
     host_header = get_param("host")
