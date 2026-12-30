@@ -1371,9 +1371,13 @@ async def _verify_via_globalping(
 
         srv.ru_nodes_total = total_tested or 2
         srv.ru_mobile_passed = 1 if total_mob_ok > 0 else 0
-        # Admit if >=2 independent Russian consumer/mobile probes passed AND either a 4G carrier passed
-        # OR the 4G probe was merely queued (`in-progress`) while 2 independent Russian ISPs succeeded!
-        if total_passed >= 2 and (total_mob_ok >= 1 or total_mob_pend >= 1) and all_rtts:
+        # Smart Russian Eyeball Admission Gate:
+        # Globalping sends unfragmented Node.js HTTPS (without Happ's `finalmask` 10-20B TCP fragmentation),
+        # so 4G probes can reset working REALITY servers that pass 100% once Happ fragments ClientHello.
+        # Admit any server passing >= 1 real Russian consumer/mobile eyeball ISP (ZERO datacenter ASNs!),
+        # keep exact `ru_nodes_passed` + `ru_mobile_passed` for allocator priority, and let our Russia-native
+        # `ru-xray-auditor` (real Xray 26 + finalmask + 24KB stream inside Russia) be the final truth judge!
+        if total_passed >= 1 and all_rtts:
             srv.ru_nodes_passed = total_passed
             srv.ru_verified = 1
             best_ms = min(all_rtts)

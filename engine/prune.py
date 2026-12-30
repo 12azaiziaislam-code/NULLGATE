@@ -213,7 +213,7 @@ async def run_pruner() -> int:
             dead_ids.append(sid)
             reasons["xhttp_stream_up"] = reasons.get("xhttp_stream_up", 0) + 1
             continue
-        if isinstance(raw_p, str) and '"sourcecraft_ru"' in raw_p:
+        if isinstance(raw_p, str) and ('"sourcecraft_ru"' in raw_p or '"ruXrayVerified":true' in raw_p or '"ruXrayVerified": true' in raw_p):
             sc_ru_origin_ids.add(sid)
         outbound = _extract_proxy_outbound(str(srv.get("injected_xray_json") or ""))
         if outbound is None:

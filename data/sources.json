@@ -1,5 +1,23 @@
 [
   {
+    "id": "free-v2ray-configs-configs-txt",
+    "name": "0xRadikal configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "v17 verified Dec-2026 goldmine (REALITY=752, HY2-Sal=10)"
+  },
+  {
+    "id": "free-v2ray-configs-russia-txt",
+    "name": "0xRadikal Russia.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Tunnels/Russia.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "v17 verified Dec-2026 goldmine (REALITY=53, HY2-Sal=0)"
+  },
+  {
     "id": "igareck-black-vless-ru",
     "name": "Igareck Black VLESS RU",
     "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS.txt",
@@ -14,8 +32,35 @@
     "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 2,
+    "priority": 1,
     "notes": "Live verified (+3 unique / 3 total REALITY+TLS)"
+  },
+  {
+    "id": "junify-ru-subs",
+    "name": "junify.ru subs",
+    "url": "https://junify.ru/subs",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "v18 non-GitHub live panel/sub (REALITY=128, HY2=0)"
+  },
+  {
+    "id": "radikal-eu-finland",
+    "name": "0xRadikal EU Finland",
+    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Finland.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "Live verified (+14 unique / 17 total REALITY+TLS)"
+  },
+  {
+    "id": "radikal-eu-sweden",
+    "name": "0xRadikal EU Sweden",
+    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Sweden.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "Live verified (+22 unique / 27 total REALITY+TLS)"
   },
   {
     "id": "splatedk-ai-ru",
@@ -23,8 +68,548 @@
     "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/ai.txt",
     "tier": "russia_priority",
     "enabled": true,
-    "priority": 3,
+    "priority": 1,
     "notes": "Live verified (+59 unique / 64 total REALITY+TLS)"
+  },
+  {
+    "id": "vless-splate-configs-country-vless-txt",
+    "name": "splatedk-web vless.txt",
+    "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/vless.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "v17 verified Dec-2026 goldmine (REALITY=215, HY2-Sal=3)"
+  },
+  {
+    "id": "vlessforu-working-configs-txt",
+    "name": "vlessforu working_configs.txt",
+    "url": "https://sub.vlessfo.ru/vlessforu/working_configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 1,
+    "notes": "Wave-2 sub.vlessfo.ru PURE REALITY (+90 unique | ru_sni=46)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-base64-txt",
+    "name": "free-v2ray-configs configs_base64.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/heavy/configs_base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=775, HY2=13)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-base64-txt-2",
+    "name": "free-v2ray-configs configs_base64.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/all/configs_base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=638, HY2=18)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-txt",
+    "name": "free-v2ray-configs configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/light/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=659, HY2=6)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-txt-2",
+    "name": "free-v2ray-configs configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/verified/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=461, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-txt-3",
+    "name": "free-v2ray-configs configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/secure/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=460, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-txt-4",
+    "name": "free-v2ray-configs configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/fast/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=262, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-txt-5",
+    "name": "free-v2ray-configs configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/google/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=191, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-txt-6",
+    "name": "free-v2ray-configs configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/iran/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=81, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-configs-txt-7",
+    "name": "free-v2ray-configs configs.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/meta/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=17, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-hysteria2-base64-txt",
+    "name": "free-v2ray-configs hysteria2_base64.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/protocols/hysteria2_base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=0, HY2=18)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-top100-txt",
+    "name": "free-v2ray-configs top100.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/top100.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=42, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-configs-vless-base64-txt",
+    "name": "free-v2ray-configs vless_base64.txt",
+    "url": "https://raw.githubusercontent.com/0xRadikal/free-v2ray-configs/main/protocols/vless_base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=638, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-1",
+    "name": "LxBox-curated 1",
+    "url": "https://gitverse.ru/api/repos/nloverx/EtoNeYa_Subs/raw/branch/master/1",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=398, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-2",
+    "name": "LxBox-curated 2",
+    "url": "https://gitverse.ru/api/repos/nloverx/EtoNeYa_Subs/raw/branch/master/2",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=398, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-alive-full-txt",
+    "name": "LxBox-curated alive_full.txt",
+    "url": "https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_full.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=359, HY2=6)"
+  },
+  {
+    "id": "dec26-lxbox-curated-byewhitelists2-txt",
+    "name": "LxBox-curated ByeWhiteLists2.txt",
+    "url": "https://raw.githubusercontent.com/ByeWhiteLists/ByeWhiteLists2/refs/heads/main/ByeWhiteLists2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=326, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-bypass-1-txt",
+    "name": "LxBox-curated bypass-1.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=9, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-bypass-2-txt",
+    "name": "LxBox-curated bypass-2.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=10, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-bypass-3-txt",
+    "name": "LxBox-curated bypass-3.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-3.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=46, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-bypass-4-txt",
+    "name": "LxBox-curated bypass-4.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-4.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=71, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-bypass-5-txt",
+    "name": "LxBox-curated bypass-5.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-5.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=52, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-bypass-6-txt",
+    "name": "LxBox-curated bypass-6.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-6.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=8, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-bypass-all-txt",
+    "name": "LxBox-curated bypass-all.txt",
+    "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=327, HY2=3)"
+  },
+  {
+    "id": "dec26-lxbox-curated-configs-txt",
+    "name": "LxBox-curated configs.txt",
+    "url": "https://raw.githubusercontent.com/flaafix/AetrisVPN-black-list/refs/heads/main/configs.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=115, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-flux-bypass-all-782661-txt",
+    "name": "LxBox-curated Flux_bypass_all_782661.txt",
+    "url": "https://gitverse.ru/api/repos/RUVIPIEN/russian-white-bolt_fix/raw/branch/master/VPNMIRRORS/nekobox/Flux_bypass_all_782661.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=1034, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-non-ru-txt",
+    "name": "LxBox-curated non_ru.txt",
+    "url": "https://raw.githubusercontent.com/luxxuria/harvester/refs/heads/main/non_ru.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=64, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-other",
+    "name": "LxBox-curated other",
+    "url": "https://etoneya.su/other",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=111, HY2=7)"
+  },
+  {
+    "id": "dec26-lxbox-curated-ping-tested-txt",
+    "name": "LxBox-curated ping_tested.txt",
+    "url": "https://raw.githubusercontent.com/luxxuria/harvester/refs/heads/main/ping_tested.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=96, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-rkn-white-list",
+    "name": "LxBox-curated rkn_white_list",
+    "url": "https://raw.githubusercontent.com/AirLinkVPN1/AirLinkVPN/refs/heads/main/rkn_white_list",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=23, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-ru-white-all-white-txt",
+    "name": "LxBox-curated ru_white_all_WHITE.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_WHITE.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=8, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-sub-html",
+    "name": "LxBox-curated sub.html",
+    "url": "https://raw.githubusercontent.com/arshiacomplus/v2rayExtractor/refs/heads/main/mix/sub.html",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=47, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-vless-reality-white-lists-rus-mobi",
+    "name": "LxBox-curated Vless-Reality-White-Lists-Rus-Mobile.txt",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=15, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-whitelist-all-txt",
+    "name": "LxBox-curated WHITELIST-ALL.txt",
+    "url": "https://raw.githubusercontent.com/ksenkovsolo/HardVPN-bypass-WhiteLists-/refs/heads/main/vpn-lte/WHITELIST-ALL.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=118, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-whitelist-txt",
+    "name": "LxBox-curated whitelist.txt",
+    "url": "https://raw.githubusercontent.com/LimeHi/LimeVPN/refs/heads/main/whitelist.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=74, HY2=0)"
+  },
+  {
+    "id": "dec26-lxbox-curated-wl-txt",
+    "name": "LxBox-curated wl.txt",
+    "url": "https://gitverse.ru/api/repos/bywarm/rser/raw/branch/master/wl.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=406, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-russia-txt",
+    "name": "v2ray-configs Russia.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Russia.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=51, HY2=0)"
+  },
+  {
+    "id": "dec26-vless-po-gribi-11-txt",
+    "name": "VLESS-PO-GRIBI 11.txt",
+    "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/main/deploy/subscriptions/11.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=46, HY2=0)"
+  },
+  {
+    "id": "dec26-vless-po-gribi-sub-txt",
+    "name": "VLESS-PO-GRIBI sub.txt",
+    "url": "https://raw.githubusercontent.com/histeenn/VLESS-PO-GRIBI/main/deploy/sub.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=471, HY2=1)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-my-euro-all-part1-txt",
+    "name": "vpn-checker-backend my_euro_all_part1.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=11, HY2=2)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-my-euro-all-part2-txt",
+    "name": "vpn-checker-backend my_euro_all_part2.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=165, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-my-euro-all-part3-txt",
+    "name": "vpn-checker-backend my_euro_all_part3.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part3.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=160, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-my-euro-all-part4-txt",
+    "name": "vpn-checker-backend my_euro_all_part4.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part4.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=110, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-my-euro-part1-txt",
+    "name": "vpn-checker-backend my_euro_part1.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part1.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=11, HY2=2)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-my-euro-part2-txt",
+    "name": "vpn-checker-backend my_euro_part2.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=165, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-my-euro-part3-txt",
+    "name": "vpn-checker-backend my_euro_part3.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part3.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=160, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-ru-white-all-black-txt",
+    "name": "vpn-checker-backend ru_white_all_BLACK.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_BLACK.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=21, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-checker-backend-ru-white-part2-txt",
+    "name": "vpn-checker-backend ru_white_part2.txt",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_part2.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=354, HY2=1)"
+  },
+  {
+    "id": "dec26-vpn-configs-blacklist-all-txt",
+    "name": "vpn-configs blacklist_all.txt",
+    "url": "https://raw.githubusercontent.com/wlunlocker/vpn-configs/main/blacklist_all.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=297, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-for-russia-black-vless-rus-base64-tx",
+    "name": "vpn-configs-for-russia BLACK_VLESS_RUS_base64.txt",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Export/Base64/PROXIES_ONLY/BLACK_VLESS_RUS_base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=9, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-for-russia-black-vless-rus-v2rayn-tx",
+    "name": "vpn-configs-for-russia BLACK_VLESS_RUS_v2rayN.txt",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Export/v2rayN_PC/BLACK_VLESS_RUS_v2rayN.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=9, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-for-russia-vless-reality-white-2",
+    "name": "vpn-configs-for-russia Vless-Reality-White-Lists-Rus-Mo",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Export/v2rayN_PC/Vless-Reality-White-Lists-Rus-Mobile-v2rayN.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=15, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-for-russia-vless-reality-white-lists",
+    "name": "vpn-configs-for-russia Vless-Reality-White-Lists-Rus-Mo",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Export/Base64/PROXIES_ONLY/Vless-Reality-White-Lists-Rus-Mobile-base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=15, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-for-russia-white-cidr-ru-all-base64-",
+    "name": "vpn-configs-for-russia WHITE-CIDR-RU-all-base64.txt",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Export/Base64/PROXIES_ONLY/WHITE-CIDR-RU-all-base64.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=15, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-for-russia-white-cidr-ru-all-v2rayn-",
+    "name": "vpn-configs-for-russia WHITE-CIDR-RU-all-v2rayN.txt",
+    "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Export/v2rayN_PC/WHITE-CIDR-RU-all-v2rayN.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=15, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-whitelist-all-txt",
+    "name": "vpn-configs whitelist_all.txt",
+    "url": "https://raw.githubusercontent.com/wlunlocker/vpn-configs/main/whitelist_all.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=245, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-whitelist-cidr1-ru-txt",
+    "name": "vpn-configs whitelist_cidr1_ru.txt",
+    "url": "https://raw.githubusercontent.com/wlunlocker/vpn-configs/main/whitelist_cidr1_ru.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=29, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-whitelist-cidr2-ru-txt",
+    "name": "vpn-configs whitelist_cidr2_ru.txt",
+    "url": "https://raw.githubusercontent.com/wlunlocker/vpn-configs/main/whitelist_cidr2_ru.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=64, HY2=0)"
+  },
+  {
+    "id": "dec26-vpn-configs-whitelist-cidr3-eu-txt",
+    "name": "vpn-configs whitelist_cidr3_eu.txt",
+    "url": "https://raw.githubusercontent.com/wlunlocker/vpn-configs/main/whitelist_cidr3_eu.txt",
+    "tier": "russia_priority",
+    "enabled": true,
+    "priority": 4,
+    "notes": "Validated Dec-2026 goldmine (REALITY=14, HY2=0)"
   },
   {
     "id": "zieng2-wl-lite",
@@ -43,24 +628,6 @@
     "enabled": true,
     "priority": 5,
     "notes": "Live verified (+99 unique / 99 total REALITY+TLS)"
-  },
-  {
-    "id": "radikal-eu-finland",
-    "name": "0xRadikal EU Finland",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Finland.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 6,
-    "notes": "Live verified (+14 unique / 17 total REALITY+TLS)"
-  },
-  {
-    "id": "radikal-eu-sweden",
-    "name": "0xRadikal EU Sweden",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Countries/Sweden.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 7,
-    "notes": "Live verified (+22 unique / 27 total REALITY+TLS)"
   },
   {
     "id": "sbornik-vless-hy2-001-txt",
@@ -351,6 +918,663 @@
     "notes": "v18 live Telegram channel (REALITY=2, HY2=0)"
   },
   {
+    "id": "dec26-ayhan-meli-shecan-configs-txt",
+    "name": "ayhan-meli-shecan configs.txt",
+    "url": "https://raw.githubusercontent.com/AyhanMansur/ayhan-meli-shecan/main/configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=13, HY2=0)"
+  },
+  {
+    "id": "dec26-free-v2ray-collector-vless",
+    "name": "free-v2ray-collector vless",
+    "url": "https://raw.githubusercontent.com/iboxz/free-v2ray-collector/main/main/vless",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=44, HY2=0)"
+  },
+  {
+    "id": "dec26-freedom-v2ray-mix-sub-txt",
+    "name": "Freedom-V2Ray mix_sub.txt",
+    "url": "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix_sub.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=19, HY2=0)"
+  },
+  {
+    "id": "dec26-freedom-v2ray-mix-txt",
+    "name": "Freedom-V2Ray mix.txt",
+    "url": "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=19, HY2=0)"
+  },
+  {
+    "id": "dec26-freedom-v2ray-vless-sub-txt",
+    "name": "Freedom-V2Ray vless_sub.txt",
+    "url": "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless_sub.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=19, HY2=0)"
+  },
+  {
+    "id": "dec26-mirsub-subscription-txt",
+    "name": "mirsub subscription.txt",
+    "url": "https://raw.githubusercontent.com/miraali1372/mirsub/main/subscription.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=223, HY2=0)"
+  },
+  {
+    "id": "dec26-node-configs-allprotocols-b64-txt",
+    "name": "Node-Configs AllProtocols.b64.txt",
+    "url": "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/AllProtocols.b64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=435, HY2=4)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-2053-txt",
+    "name": "port-based-v2ray-configs 2053.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/detailed/vless/2053.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=13, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-23576-txt",
+    "name": "port-based-v2ray-configs 23576.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/detailed/vless/23576.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=25, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-443-txt",
+    "name": "port-based-v2ray-configs 443.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/detailed/vless/443.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=472, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-5687-txt",
+    "name": "port-based-v2ray-configs 5687.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/detailed/vless/5687.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=8, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-8080-txt",
+    "name": "port-based-v2ray-configs 8080.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/detailed/vless/8080.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=12, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-8443-txt",
+    "name": "port-based-v2ray-configs 8443.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/detailed/vless/8443.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=96, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-port-2053-txt",
+    "name": "port-based-v2ray-configs port_2053.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_2053.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=13, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-port-23576-txt",
+    "name": "port-based-v2ray-configs port_23576.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_23576.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=25, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-port-443-txt",
+    "name": "port-based-v2ray-configs port_443.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_443.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=472, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-port-5687-txt",
+    "name": "port-based-v2ray-configs port_5687.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_5687.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=8, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-port-8080-txt",
+    "name": "port-based-v2ray-configs port_8080.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_8080.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=12, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-port-8443-txt",
+    "name": "port-based-v2ray-configs port_8443.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_8443.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=96, HY2=0)"
+  },
+  {
+    "id": "dec26-port-based-v2ray-configs-top100-txt",
+    "name": "port-based-v2ray-configs top100.txt",
+    "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/top100.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=13, HY2=0)"
+  },
+  {
+    "id": "dec26-proxify-mixed-txt",
+    "name": "Proxify mixed.txt",
+    "url": "https://raw.githubusercontent.com/Firmfox/Proxify/main/v2ray_configs/separated_by_protocol/mixed.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=500, HY2=13)"
+  },
+  {
+    "id": "dec26-proxify-other-txt",
+    "name": "Proxify other.txt",
+    "url": "https://raw.githubusercontent.com/Firmfox/Proxify/main/v2ray_configs/separated_by_protocol/other.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=0, HY2=13)"
+  },
+  {
+    "id": "dec26-proxify-subscription-1-txt",
+    "name": "Proxify subscription-1.txt",
+    "url": "https://raw.githubusercontent.com/Firmfox/Proxify/main/v2ray_configs/subscriptions/subscription-1.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=13, HY2=1)"
+  },
+  {
+    "id": "dec26-proxify-subscription-100-txt",
+    "name": "Proxify subscription-100.txt",
+    "url": "https://raw.githubusercontent.com/Firmfox/Proxify/main/v2ray_configs/subscriptions/subscription-100.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=16, HY2=0)"
+  },
+  {
+    "id": "dec26-sabkivpnfree-subscription-txt",
+    "name": "Sabkivpnfree subscription.txt",
+    "url": "https://raw.githubusercontent.com/kilib1k/Sabkivpnfree/main/subscription.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=218, HY2=4)"
+  },
+  {
+    "id": "dec26-skyvpn-sub-txt",
+    "name": "SkyVPN sub.txt",
+    "url": "https://raw.githubusercontent.com/vxstream/SkyVPN/main/sub.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=23, HY2=0)"
+  },
+  {
+    "id": "dec26-tgparse-configtg-txt",
+    "name": "TGParse configtg.txt",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=446, HY2=12)"
+  },
+  {
+    "id": "dec26-tgparse-hysteria2",
+    "name": "TGParse hysteria2",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/python/hysteria2",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=0, HY2=12)"
+  },
+  {
+    "id": "dec26-tgparse-hysteria2-2",
+    "name": "TGParse hysteria2",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/hysteria2",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=0, HY2=12)"
+  },
+  {
+    "id": "dec26-tgparse-vless",
+    "name": "TGParse vless",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/python/vless",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=446, HY2=0)"
+  },
+  {
+    "id": "dec26-tgparse-vless-2",
+    "name": "TGParse vless",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=446, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-collector-all-configs-txt",
+    "name": "V2ray-Collector all_configs.txt",
+    "url": "https://raw.githubusercontent.com/SeyedZellollahi/V2ray-Collector/main/all_configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=521, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-collector-all-servers-txt",
+    "name": "V2ray-Collector all_servers.txt",
+    "url": "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/all_servers.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=89, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-collector-vless-configs-txt",
+    "name": "V2ray-Collector vless_configs.txt",
+    "url": "https://raw.githubusercontent.com/SeyedZellollahi/V2ray-Collector/main/vless_configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=521, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-collector-vless-servers-txt",
+    "name": "V2ray-Collector vless_servers.txt",
+    "url": "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/servers/vless_servers.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=89, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub1-base64-txt",
+    "name": "V2ray-Config Sub1_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub1_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=3, HY2=12)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub1-txt",
+    "name": "V2ray-Config Sub1.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=3, HY2=12)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub10-base64-txt",
+    "name": "V2ray-Config Sub10_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub10_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=78, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub10-txt",
+    "name": "V2ray-Config Sub10.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub10.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=78, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub11-txt",
+    "name": "V2ray-Config Sub11.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub11.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=92, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub12-txt",
+    "name": "V2ray-Config Sub12.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub12.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=106, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub13-txt",
+    "name": "V2ray-Config Sub13.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub13.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=77, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub14-txt",
+    "name": "V2ray-Config Sub14.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub14.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=90, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub17-base64-txt",
+    "name": "V2ray-Config Sub17_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub17_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=47, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub26-base64-txt",
+    "name": "V2ray-Config Sub26_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub26_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=9, HY2=1)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub27-base64-txt",
+    "name": "V2ray-Config Sub27_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub27_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=8, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub31-base64-txt",
+    "name": "V2ray-Config Sub31_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub31_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=37, HY2=3)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub32-base64-txt",
+    "name": "V2ray-Config Sub32_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub32_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=28, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub33-base64-txt",
+    "name": "V2ray-Config Sub33_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub33_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=11, HY2=2)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub6-base64-txt",
+    "name": "V2ray-Config Sub6_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub6_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=112, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub7-base64-txt",
+    "name": "V2ray-Config Sub7_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub7_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=114, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-config-sub8-base64-txt",
+    "name": "V2ray-Config Sub8_base64.txt",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub8_base64.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=77, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-config-txt",
+    "name": "V2ray-Configs config.txt",
+    "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/config.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=168, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub1-txt",
+    "name": "V2ray-Configs sub1.txt",
+    "url": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=20, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub10-txt",
+    "name": "v2ray-configs Sub10.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub10.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=49, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub11-txt",
+    "name": "v2ray-configs Sub11.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub11.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=85, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub12-txt",
+    "name": "v2ray-configs Sub12.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub12.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=58, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub14-txt",
+    "name": "v2ray-configs Sub14.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub14.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=19, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub16-txt",
+    "name": "v2ray-configs Sub16.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub16.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=69, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub18-txt",
+    "name": "v2ray-configs Sub18.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub18.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=57, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub19-txt",
+    "name": "v2ray-configs Sub19.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub19.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=58, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub20-txt",
+    "name": "v2ray-configs Sub20.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub20.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=52, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub26-txt",
+    "name": "v2ray-configs Sub26.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub26.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=62, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub28-txt",
+    "name": "v2ray-configs Sub28.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub28.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=63, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub29-txt",
+    "name": "v2ray-configs Sub29.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub29.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=43, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub4-txt",
+    "name": "v2ray-configs Sub4.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub4.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=42, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub5-txt",
+    "name": "v2ray-configs Sub5.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub5.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=21, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub6-txt",
+    "name": "v2ray-configs Sub6.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub6.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=40, HY2=0)"
+  },
+  {
+    "id": "dec26-v2ray-configs-sub9-txt",
+    "name": "v2ray-configs Sub9.txt",
+    "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub9.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=44, HY2=0)"
+  },
+  {
+    "id": "dec26-v2rayconfigsforyou-configs-txt",
+    "name": "v2rayConfigsForYou configs.txt",
+    "url": "https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/main/configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=108, HY2=0)"
+  },
+  {
+    "id": "dec26-vless-auto-subscriptions-pc-subscription-txt",
+    "name": "vless-auto-subscriptions pc_subscription.txt",
+    "url": "https://raw.githubusercontent.com/assadushka/vless-auto-subscriptions/main/pc_subscription.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=8, HY2=0)"
+  },
+  {
+    "id": "dec26-vless-neko-subscription-vless-configs-txt",
+    "name": "vless-neko-subscription vless_configs.txt",
+    "url": "https://raw.githubusercontent.com/Dima198987/vless-neko-subscription/main/vless_configs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=15, HY2=0)"
+  },
+  {
+    "id": "dec26-vless-subscriptions-subs-txt",
+    "name": "vless-subscriptions subs.txt",
+    "url": "https://raw.githubusercontent.com/MohsenReyhani/vless-subscriptions/main/subs.txt",
+    "tier": "global_pool",
+    "enabled": true,
+    "priority": 40,
+    "notes": "Validated Dec-2026 goldmine (REALITY=48, HY2=0)"
+  },
+  {
     "id": "tg-v2rayrootfree",
     "name": "TG @V2RayRootFree",
     "url": "https://t.me/s/V2RayRootFree",
@@ -414,15 +1638,6 @@
     "notes": "v18 non-GitHub live panel/sub (REALITY=53, HY2=1)"
   },
   {
-    "id": "fsub-flux-2bd-net-bypass-all-txt",
-    "name": "fsub.flux.2bd.net bypass-all.txt",
-    "url": "http://fsub.flux.2bd.net/githubmirror/bypass/bypass-all.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 47,
-    "notes": "v18 non-GitHub live panel/sub (REALITY=1034, HY2=0)"
-  },
-  {
     "id": "klwp-reproxy-vercel-app-vpn",
     "name": "klwp-reproxy.vercel.app vpn",
     "url": "https://klwp-reproxy.vercel.app/vpn",
@@ -439,15 +1654,6 @@
     "enabled": true,
     "priority": 49,
     "notes": "v18 non-GitHub live panel/sub (REALITY=144, HY2=0)"
-  },
-  {
-    "id": "junify-ru-subs",
-    "name": "junify.ru subs",
-    "url": "https://junify.ru/subs",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 50,
-    "notes": "v18 non-GitHub live panel/sub (REALITY=128, HY2=0)"
   },
   {
     "id": "klwp-reproxy-vercel-app-bypass",
@@ -495,15 +1701,6 @@
     "notes": "v18 non-GitHub live panel/sub (REALITY=17, HY2=0)"
   },
   {
-    "id": "free-v2ray-configs-configs-txt",
-    "name": "0xRadikal configs.txt",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 56,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=752, HY2-Sal=10)"
-  },
-  {
     "id": "free-v2ray-configs-hysteria2-txt",
     "name": "0xRadikal hysteria2.txt",
     "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/hysteria2.txt",
@@ -531,15 +1728,6 @@
     "notes": "v17 verified Dec-2026 goldmine (REALITY=559, HY2-Sal=6)"
   },
   {
-    "id": "vless-splate-configs-country-vless-txt",
-    "name": "splatedk-web vless.txt",
-    "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/vless.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 60,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=215, HY2-Sal=3)"
-  },
-  {
     "id": "vless-splate-configs-country-ru-youtube-txt",
     "name": "splatedk-web ru_youtube.txt",
     "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/main/subscriptions/ru_youtube.txt",
@@ -556,24 +1744,6 @@
     "enabled": true,
     "priority": 62,
     "notes": "v17 verified Dec-2026 goldmine (REALITY=250, HY2-Sal=1)"
-  },
-  {
-    "id": "vpn-checker-backend-ru-white-all-part8-txt",
-    "name": "kort0881 ru_white_all_part8.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part8.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 63,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=158, HY2-Sal=1)"
-  },
-  {
-    "id": "vpn-checker-backend-ru-white-all-part12-txt",
-    "name": "kort0881 ru_white_all_part12.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part12.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 64,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=63, HY2-Sal=1)"
   },
   {
     "id": "sbornik-vless-vless-041-txt",
@@ -612,24 +1782,6 @@
     "notes": "v17 verified Dec-2026 goldmine (REALITY=461, HY2-Sal=0)"
   },
   {
-    "id": "vpn-checker-backend-ru-white-all-part5-txt",
-    "name": "kort0881 ru_white_all_part5.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part5.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 69,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=346, HY2-Sal=0)"
-  },
-  {
-    "id": "vpn-checker-backend-ru-white-all-part6-txt",
-    "name": "kort0881 ru_white_all_part6.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part6.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 70,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=322, HY2-Sal=0)"
-  },
-  {
     "id": "vpn-checker-backend-ru-white-all-part1-txt",
     "name": "kort0881 ru_white_all_part1.txt",
     "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part1.txt",
@@ -648,33 +1800,6 @@
     "notes": "v17 verified Dec-2026 goldmine (REALITY=215, HY2-Sal=0)"
   },
   {
-    "id": "vpn-checker-backend-ru-white-all-part4-txt",
-    "name": "kort0881 ru_white_all_part4.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part4.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 73,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=208, HY2-Sal=0)"
-  },
-  {
-    "id": "vpn-checker-backend-ru-white-all-part9-txt",
-    "name": "kort0881 ru_white_all_part9.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part9.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 74,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=183, HY2-Sal=0)"
-  },
-  {
-    "id": "vpn-checker-backend-ru-white-all-part10-txt",
-    "name": "kort0881 ru_white_all_part10.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part10.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 75,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=166, HY2-Sal=0)"
-  },
-  {
     "id": "pypscfg-blacklistchecked-txt",
     "name": "AmazingCoderA BlackListChecked.txt",
     "url": "https://raw.githubusercontent.com/AmazingCoderA/PypsCFG/main/output/BlackListChecked.txt",
@@ -684,15 +1809,6 @@
     "notes": "v17 verified Dec-2026 goldmine (REALITY=145, HY2-Sal=0)"
   },
   {
-    "id": "vpn-checker-backend-ru-white-all-part7-txt",
-    "name": "kort0881 ru_white_all_part7.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part7.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 77,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=109, HY2-Sal=0)"
-  },
-  {
     "id": "pypscfg-liteblacklistchecked-txt",
     "name": "AmazingCoderA LiteBlackListChecked.txt",
     "url": "https://raw.githubusercontent.com/AmazingCoderA/PypsCFG/main/output/LiteBlackListChecked.txt",
@@ -700,15 +1816,6 @@
     "enabled": true,
     "priority": 78,
     "notes": "v17 verified Dec-2026 goldmine (REALITY=105, HY2-Sal=0)"
-  },
-  {
-    "id": "free-v2ray-configs-russia-txt",
-    "name": "0xRadikal Russia.txt",
-    "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/Tunnels/Russia.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 79,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=53, HY2-Sal=0)"
   },
   {
     "id": "pypscfg-whitelistchecked-txt",
@@ -736,15 +1843,6 @@
     "enabled": true,
     "priority": 82,
     "notes": "v17 verified Dec-2026 goldmine (REALITY=26, HY2-Sal=0)"
-  },
-  {
-    "id": "vpn-checker-backend-ru-white-all-part3-txt",
-    "name": "kort0881 ru_white_all_part3.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_all_part3.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 83,
-    "notes": "v17 verified Dec-2026 goldmine (REALITY=16, HY2-Sal=0)"
   },
   {
     "id": "pypscfg-litewhitelistchecked-txt",
@@ -945,15 +2043,6 @@
     "notes": "Live verified (+30 unique / 3961 total REALITY+TLS)"
   },
   {
-    "id": "vlessforu-working-configs-txt",
-    "name": "vlessforu working_configs.txt",
-    "url": "https://sub.vlessfo.ru/vlessforu/working_configs.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 106,
-    "notes": "Wave-2 sub.vlessfo.ru PURE REALITY (+90 unique | ru_sni=46)"
-  },
-  {
     "id": "kort0881-vless-028-txt",
     "name": "kort0881 vless_028.txt",
     "url": "https://raw.githubusercontent.com/kort0881/sbornik-vless/61584fa3bcb8f94cf4d9f370c06e1d0c0bd7424f/subs/vless_028.txt",
@@ -1053,15 +2142,6 @@
     "notes": "Wave-2 raw.githubusercontent.com PURE REALITY (+26 unique | ru_sni=15)"
   },
   {
-    "id": "kort0881-my-euro-all-part10-txt",
-    "name": "kort0881 my_euro_all_part10.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part10.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 118,
-    "notes": "Wave-2 raw.githubusercontent.com PURE REALITY (+26 unique | ru_sni=9)"
-  },
-  {
     "id": "kort0881-ru-white-part1-txt",
     "name": "kort0881 ru_white_part1.txt",
     "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/RU_Best/ru_white_part1.txt",
@@ -1105,15 +2185,6 @@
     "enabled": true,
     "priority": 123,
     "notes": "2026 Pure REALITY (+477 unique | ru_sni=1859)"
-  },
-  {
-    "id": "kort0881-my-euro-all-part15-txt",
-    "name": "kort0881 my_euro_all_part15.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part15.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 124,
-    "notes": "2026 Pure REALITY (+41 unique | ru_sni=2)"
   },
   {
     "id": "splatedk-web-preset-harvester-txt",
@@ -1188,15 +2259,6 @@
     "notes": "Multi-platform t.me PURE REALITY (+9 unique | ru_sni=2)"
   },
   {
-    "id": "githubmirror-bypass-all-txt",
-    "name": "githubmirror bypass-all.txt",
-    "url": "https://fsub.flux.2bd.net/githubmirror/bypass/bypass-all.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 133,
-    "notes": "Wave-2 fsub.flux.2bd.net PURE REALITY (+23 unique | ru_sni=697)"
-  },
-  {
     "id": "tg-freecfghub",
     "name": "TG @FreeCFGHub",
     "url": "https://t.me/s/FreeCFGHub",
@@ -1231,15 +2293,6 @@
     "enabled": true,
     "priority": 137,
     "notes": "Wave-2 raw.githubusercontent.com PURE REALITY (+35 unique | ru_sni=1)"
-  },
-  {
-    "id": "kort0881-my-euro-all-part13-txt",
-    "name": "kort0881 my_euro_all_part13.txt",
-    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part13.txt",
-    "tier": "global_pool",
-    "enabled": true,
-    "priority": 138,
-    "notes": "Wave-2 raw.githubusercontent.com PURE REALITY (+28 unique | ru_sni=2)"
   },
   {
     "id": "tg-v2ry-proxy",
@@ -5146,24 +6199,6 @@
     "enabled": true,
     "priority": 572,
     "notes": "Live verified (+179 unique / 596 total REALITY+TLS)"
-  },
-  {
-    "id": "kasesm-free-vless-sub",
-    "name": "Kasesm Free VLESS Sub",
-    "url": "https://raw.githubusercontent.com/kasesm/Free-Config/main/vless_sub.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 573,
-    "notes": "Live verified (+158 unique / 331 total REALITY+TLS)"
-  },
-  {
-    "id": "kasesm-free-vless-raw",
-    "name": "Kasesm Free VLESS Raw",
-    "url": "https://raw.githubusercontent.com/kasesm/Free-Config/main/vless_raw.txt",
-    "tier": "russia_priority",
-    "enabled": true,
-    "priority": 574,
-    "notes": "Live verified (+18 unique / 326 total REALITY+TLS)"
   },
   {
     "id": "krisxu23-output-v2ray",
