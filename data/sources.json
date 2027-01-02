@@ -306,6 +306,15 @@
     "notes": "Deep-OSINT hidden source (+35 novel / 62 total Port-443 REALITY)"
   },
   {
+    "id": "deep-meta-vpn-checker-backend-my-euro-all-part5-",
+    "name": "meta:vpn-checker-backend my_euro_all_part5.txt?ts=1",
+    "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_all_part5.txt?ts=1798852725",
+    "tier": "russia_priority",
+    "priority": 2,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+23 novel / 40 total Port-443 REALITY)"
+  },
+  {
     "id": "deep-meta-vpn-checker-backend-my-euro-part1-txt-",
     "name": "meta:vpn-checker-backend my_euro_part1.txt?ts=17988",
     "url": "https://raw.githubusercontent.com/kort0881/vpn-checker-backend/main/checked/My_Euro/my_euro_part1.txt?ts=1798806005",
@@ -612,6 +621,15 @@
     "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
   },
   {
+    "id": "tg-deep-goosedev72-vpnsubs",
+    "name": "TG @goosedev72_vpnsubs",
+    "url": "https://t.me/s/goosedev72_vpnsubs",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
     "id": "tg-deep-hamedvpns",
     "name": "TG @hamedvpns",
     "url": "https://t.me/s/hamedvpns",
@@ -621,9 +639,45 @@
     "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
   },
   {
+    "id": "tg-deep-happ-configs",
+    "name": "TG @happ_configs",
+    "url": "https://t.me/s/happ_configs",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
     "id": "tg-deep-leviconfigs",
     "name": "TG @leviconfigs",
     "url": "https://t.me/s/leviconfigs",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-meli-proxyy",
+    "name": "TG @meli_proxyy",
+    "url": "https://t.me/s/meli_proxyy",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-meli-proxyy1",
+    "name": "TG @meli_proxyy1",
+    "url": "https://t.me/s/meli_proxyy1",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-meliproxyy",
+    "name": "TG @meliproxyy",
+    "url": "https://t.me/s/meliproxyy",
     "tier": "russia_priority",
     "priority": 3,
     "enabled": true,
@@ -642,6 +696,24 @@
     "id": "tg-deep-modulvpn",
     "name": "TG @ModulVPN",
     "url": "https://t.me/s/ModulVPN",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-networld-vpn",
+    "name": "TG @networld_vpn",
+    "url": "https://t.me/s/networld_vpn",
+    "tier": "russia_priority",
+    "priority": 3,
+    "enabled": true,
+    "notes": "Deep-OSINT 2-hop Russian Telegram VPN channel (live keys + recursive sub crawler)"
+  },
+  {
+    "id": "tg-deep-oneclickvpnkeys",
+    "name": "TG @oneclickvpnkeys",
+    "url": "https://t.me/s/oneclickvpnkeys",
     "tier": "russia_priority",
     "priority": 3,
     "enabled": true,
@@ -2007,6 +2079,15 @@
     "notes": "Deep-OSINT hidden source (+20 novel / 327 total Port-443 REALITY)"
   },
   {
+    "id": "deep-meta-free-v2ray-configs-allconfigssub-txt",
+    "name": "meta:free-v2ray-configs AllConfigsSub.txt",
+    "url": "https://raw.githubusercontent.com/Danialsamadi/v2go/main/AllConfigsSub.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+7 novel / 135 total Port-443 REALITY)"
+  },
+  {
     "id": "deep-meta-free-v2ray-configs-server-txt",
     "name": "meta:free-v2ray-configs server.txt",
     "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
@@ -2367,6 +2448,15 @@
     "notes": "Deep-OSINT hidden source (+73 novel / 292 total Port-443 REALITY)"
   },
   {
+    "id": "deep-meta-openray-merged-base64-2",
+    "name": "meta:OpenRay merged_base64",
+    "url": "https://raw.githubusercontent.com/coldwater-10/V2Hub3/main/merged_base64",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 6 total Port-443 REALITY)"
+  },
+  {
     "id": "deep-meta-openray-merged-txt",
     "name": "meta:OpenRay merged.txt",
     "url": "https://raw.githubusercontent.com/shabane/kamaji/master/hub/merged.txt",
@@ -2428,6 +2518,15 @@
     "priority": 15,
     "enabled": true,
     "notes": "Deep-OSINT hidden source (+9 novel / 26 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-mix-txt-2",
+    "name": "meta:OpenRay mix.txt",
+    "url": "https://raw.githubusercontent.com/Kwinshadow/TelegramV2rayCollector/refs/heads/main/sublinks/mix.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 6 total Port-443 REALITY)"
   },
   {
     "id": "deep-meta-openray-mix-uri",
@@ -2583,6 +2682,15 @@
     "notes": "Deep-OSINT hidden source (+163 novel / 299 total Port-443 REALITY)"
   },
   {
+    "id": "deep-meta-openray-resistalproxy-server-txt",
+    "name": "meta:OpenRay ResistalProxy_server.txt",
+    "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/ResistalProxy_server.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+6 novel / 10 total Port-443 REALITY)"
+  },
+  {
     "id": "deep-meta-openray-servers-txt",
     "name": "meta:OpenRay servers.txt",
     "url": "https://raw.githubusercontent.com/hans-thomas/v2ray-subscription/refs/heads/master/servers.txt",
@@ -2626,6 +2734,15 @@
     "priority": 15,
     "enabled": true,
     "notes": "Deep-OSINT hidden source (+7 novel / 17 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-openray-sub-txt-2",
+    "name": "meta:OpenRay sub.txt",
+    "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+8 novel / 57 total Port-443 REALITY)"
   },
   {
     "id": "deep-meta-openray-surfboardv2ray-us-txt",
@@ -2752,6 +2869,15 @@
     "priority": 15,
     "enabled": true,
     "notes": "Deep-OSINT hidden source (+11 novel / 119 total Port-443 REALITY)"
+  },
+  {
+    "id": "deep-meta-tgparse-mixed",
+    "name": "meta:TGParse mixed",
+    "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/mixed",
+    "tier": "global_pool",
+    "priority": 15,
+    "enabled": true,
+    "notes": "Deep-OSINT hidden source (+30 novel / 243 total Port-443 REALITY)"
   },
   {
     "id": "deep-meta-v2ray-configs-all-configs-txt",
