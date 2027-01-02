@@ -41,7 +41,9 @@ TROJAN_LINK_RE = re.compile(r"trojan://[^\s<>\"'`\\]+", re.IGNORECASE)
 VMESS_LINK_RE = re.compile(r"vmess://[A-Za-z0-9+/=_-]{24,}", re.IGNORECASE)
 HY2_LINK_RE = re.compile(r"(?:hysteria2|hy2)://[^\s<>\"'`\\]+", re.IGNORECASE)
 
-MOBILE_FRIENDLY_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
+MOBILE_FRIENDLY_PORTS = {443, 80, 333, 9443, 10443}
+# Ports proven 0/3 (0%) on real Russian Wi-Fi & 4G (Cloudflare/proxy standard ports throttled by RKN TSPU)
+BLOCKED_PROXY_PORTS = {2053, 2083, 2087, 2096, 8443, 7443}
 
 # Domains actively blocked or 16KB-throttled by Russian RKN/TSPU as REALITY SNI
 RU_BLOCKED_SNI_SUFFIXES = (
@@ -332,9 +334,10 @@ def parse_vless_uri(
         port = parts.port
     except ValueError:
         return None
-    # Empirically proven on real Russian home Wi-Fi & 4G (Dec 31 2026):
-    # Port 443 achieved 80%+ real pass rate, whereas ports 2053 & 8443 were 0/3 (0%)!
-    if port != 443:
+    # Allow Port 443 + clean custom RU REALITY ports (e.g. 333 worked at 523ms on real phone!),
+    # while blocking Cloudflare/proxy standard ports (2053/8443 = 0/3 on real phone!).
+    # Every port MUST still pass REAL TLS 1.3 + SNI completion on Russian consumer/mobile eyeball ISPs!
+    if not port or port < 1 or port > 65535 or port in BLOCKED_PROXY_PORTS:
         return None
 
     qs = parse_qs(parts.query, keep_blank_values=True)
@@ -555,7 +558,7 @@ def parse_trojan_uri(
         port = parts.port
     except ValueError:
         return None
-    if port != 443:
+    if not port or port < 1 or port > 65535 or port in BLOCKED_PROXY_PORTS:
         return None
 
     qs = parse_qs(parts.query, keep_blank_values=True)

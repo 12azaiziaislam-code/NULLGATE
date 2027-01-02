@@ -1,7 +1,8 @@
 import type { UserRow } from './types';
 
 export const SERVERS_PER_SUBSCRIPTION = 30;
-const MOBILE_FRIENDLY_PORTS = new Set([443, 8443, 2053, 2083, 2087, 2096]);
+const MOBILE_FRIENDLY_PORTS = new Set([443, 80, 333, 9443, 10443]);
+const BLOCKED_PROXY_PORTS = new Set([2053, 2083, 2087, 2096, 8443, 7443]);
 
 const AI_GEMINI_DOMAINS = [
   'domain:gemini.google.com',
@@ -215,7 +216,7 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
         // non-fatal
       }
     }
-    // Exclude gRPC, XHTTP stream-up, plain TLS, Hysteria2 (0/3 on real RU phone), and non-443 ports (0/3 on real RU phone)
+    // Exclude gRPC, XHTTP stream-up, plain TLS, Hysteria2 (0/3 on RU phone), and Cloudflare/proxy ports (2053/8443 = 0/3)
     const protoUpper = r.protocol.toUpperCase();
     const isReality = protoUpper.includes('REALITY');
     if (
@@ -224,7 +225,7 @@ export async function getActiveServerPool(db: D1Database): Promise<CachedServerN
       protoUpper.includes('HYSTERIA') ||
       (network === 'xhttp' && (xhttpMode === 'stream-up' || xhttpMode === 'stream-one')) ||
       !isReality ||
-      r.port !== 443
+      BLOCKED_PROXY_PORTS.has(r.port)
     ) {
       continue;
     }

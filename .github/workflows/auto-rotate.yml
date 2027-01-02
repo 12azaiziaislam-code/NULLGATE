@@ -2,7 +2,7 @@ name: NULLGATE Auto-Rotate & Verify Nodes
 
 on:
   schedule:
-    - cron: "12 * * * *"
+    - cron: "12,42 * * * *"
   workflow_dispatch:
     inputs:
       reason:

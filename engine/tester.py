@@ -1202,8 +1202,9 @@ async def _verify_via_globalping(
                 (m for m in mobile_pool if m.get("asn") != mob_loc_1.get("asn")),
                 mobile_pool[(mob_idx_1 + 1) % len(mobile_pool)],
             )
+            metro_loc_2 = metro_res_pool[(shard_index * 7 + idx + 1) % len(metro_res_pool)]
             bb_alt = reg_loc if (idx % 2 == 0) else rtk_loc
-            phase_b_locs = [mob_loc_2, bb_alt]
+            phase_b_locs = [mob_loc_2, metro_loc_2, bb_alt]
         else:
             phase_a_locs = [
                 {"country": "RU", "asn": 8359, "limit": 1},
@@ -1212,7 +1213,8 @@ async def _verify_via_globalping(
             ]
             phase_b_locs = [
                 {"country": "RU", "asn": 3216, "limit": 1},
-                {"country": "RU", "asn": 12389, "limit": 1},
+                {"country": "RU", "asn": 51570, "limit": 1},
+                {"country": "RU", "asn": 42610, "limit": 1},
             ]
 
         is_udp_proto = getattr(srv.node, "protocol", "vless") == "hysteria"
@@ -1375,14 +1377,15 @@ async def _verify_via_globalping(
                 total_tested += tot_b
                 all_rtts.extend(rtts_b)
 
-        srv.ru_nodes_total = total_tested or 2
+        srv.ru_nodes_total = total_tested or 3
         srv.ru_mobile_passed = 1 if total_mob_ok > 0 else 0
-        # STRICT REAL RUSSIAN CONSUMER/MOBILE EYEBALL GATE (ZERO DATACENTER ASNs!):
-        # Empirically proven on real Russian home Wi-Fi & 4G:
-        #   - Yandex Cloud DC alone gave 1/30 (3.3%) on a real Russian phone (DC bypasses residential TSPU!)
-        #   - Requiring >= 2 independent real Russian eyeball ISPs (MTS/Beeline/MegaFon/Rostelecom/MGTS/Dom.ru)
-        #     achieved 90-100% live pass rate on real Russian phones!
-        if total_passed >= 2 and all_rtts:
+        # TIERED TRUE-TLS REAL RUSSIAN EYEBALL GATE (ZERO DATACENTERS, ZERO TCP-TRACEROUTE, ZERO IN-PROGRESS FAKES!):
+        # Every admitted server MUST have >= 1 ACTUAL COMPLETED TLS 1.3 + SNI handshake from a real Russian
+        # consumer/mobile eyeball ISP (MTS/Beeline/MegaFon/Rostelecom/MGTS/Dom.ru).
+        #   - Gold (ru_nodes_passed >= 2 & ru_mobile_passed == 1): ranked FIRST in allocator.ts
+        #   - Silver (ru_nodes_passed >= 2 & ru_mobile_passed == 0): ranked SECOND
+        #   - Bronze (ru_nodes_passed == 1 true completed TLS): ranked THIRD as clean fallback
+        if total_passed >= 1 and all_rtts:
             srv.ru_nodes_passed = total_passed
             srv.ru_verified = 1
             best_ms = min(all_rtts)

@@ -218,12 +218,14 @@ async def run_pruner() -> int:
             proto_l = str(rp_obj.get("protocol") or "").lower()
             sec_l = str(rp_obj.get("security") or "").lower()
             port_n = int(rp_obj.get("port") or 0)
+            blocked_ports = {2053, 2083, 2087, 2096, 8443, 7443}
             if (
                 '"stream-up"' in raw_p
                 or '"stream-one"' in raw_p
                 or proto_l == "hysteria"
                 or sec_l != "reality"
-                or port_n != 443
+                or port_n in blocked_ports
+                or port_n < 1
             ):
                 dead_ids.append(sid)
                 reasons["blocked_proto_or_port"] = reasons.get("blocked_proto_or_port", 0) + 1
