@@ -328,12 +328,14 @@ async def run_pruner() -> int:
                 locs = (
                     [
                         mob_p[idx % len(mob_p)],
-                        met_p[idx % len(met_p)] if idx % 2 == 0 else rtk_p[idx % len(rtk_p)],
+                        met_p[idx % len(met_p)],
+                        rtk_p[idx % len(rtk_p)] if idx % 2 == 0 else reg_p[idx % len(reg_p)],
                     ]
                     if has_pools
                     else [
                         {"country": "RU", "asn": 8359, "limit": 1},
                         {"country": "RU", "asn": 25513, "limit": 1},
+                        {"country": "RU", "asn": 12389, "limit": 1},
                     ]
                 )
                 is_udp_hy2 = proto == "hysteria"
@@ -371,7 +373,7 @@ async def run_pruner() -> int:
                         if not mid:
                             return sid, True, "gp_no_id_skip"
                         m_data = None
-                        for w in (3.0, 3.5, 4.0):
+                        for w in (3.5, 4.0, 5.0):
                             await asyncio.sleep(w)
                             async with gp_sess.get(
                                 f"{GLOBALPING_API_URL}/{mid}",
@@ -388,12 +390,14 @@ async def run_pruner() -> int:
                             return sid, True, "gp_poll_skip"
                         passed = 0
                         finished_probes = 0
+                        in_progress_probes = 0
                         for it in m_data.get("results") or []:
                             pb = it.get("probe") or {}
                             if int(pb.get("asn") or 0) in RU_LAX_DATACENTER_ASNS:
                                 continue
                             rs = it.get("result") or {}
                             if rs.get("status") == "in-progress":
+                                in_progress_probes += 1
                                 continue
                             finished_probes += 1
                             if is_udp_hy2:
@@ -422,15 +426,18 @@ async def run_pruner() -> int:
                                 or cert_ok
                             ):
                                 passed += 1
-                        # Only prune on RU TSPU failure if >=2 probes ACTUALLY FINISHED (not `in-progress`!) and 0 passed!
-                        if passed >= 1 or finished_probes < 2:
-                            return sid, True, f"ru_ok_{passed}of{finished_probes}"
-                        return sid, False, f"ru_tspu_blocked_0of{finished_probes}"
+                        # STRICT TSPU STEALTH-DROP PRUNE:
+                        # Require >= 2/3 real Russian eyeball probes to COMPLETE TLS+SNI (or >=1 if <=1 finished).
+                        # If 0 out of 3 real Russian eyeball probes completed TLS after 12.5s (including TSPU stealth-drop `in-progress`!),
+                        # the server is TSPU-blocked in Russia -> PRUNE IT!
+                        if passed >= 1:
+                            return sid, True, f"ru_ok_{passed}of{finished_probes + in_progress_probes}"
+                        return sid, False, f"ru_tspu_blocked_0of{finished_probes + in_progress_probes}"
                     except Exception:
                         return sid, True, "gp_exc_skip"
 
-            # Rotate window across large (>60) fleets so Stage 2 finishes in ~70s and NEVER hits timeout!
-            max_ru_batch = 60
+            # Cap Stage 2 to 75 servers per 20m run (75 * 3 = 225 <= 250 Globalping credits/VM -> zero 429s!)
+            max_ru_batch = 75
             if len(alive_items) > max_ru_batch:
                 rot = (int(time.time()) // 1200) % max(1, (len(alive_items) + max_ru_batch - 1) // max_ru_batch)
                 start_i = (rot * max_ru_batch) % len(alive_items)

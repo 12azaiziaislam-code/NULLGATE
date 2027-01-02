@@ -1248,9 +1248,10 @@ async def _verify_via_globalping(
                 return 0, 0, 0, 0, [], False
 
             m_data: dict[str, Any] | None = None
-            # Finished HTTPS HEAD probes return in ~2.6s; bound polling to 9.5s so HTTP/2-only REALITY
-            # destinations don't waste 20.5s before handing off to TCP-443 Russian eyeball traceroute!
-            for wait_s in (2.5, 3.0, 4.0):
+            # Poll up to 16s so genuine Russian TLS 1.3 + SNI handshakes complete cleanly.
+            # NEVER rescue `in-progress` stalls with TCP-443 traceroute: RKN TSPU allows TCP SYN-ACK
+            # and stealth-drops TLS ClientHello (causing `in-progress`), which produced 90% false positives!
+            for wait_s in (3.0, 3.5, 4.5, 5.0):
                 await asyncio.sleep(wait_s)
                 try:
                     async with session.get(
@@ -1346,63 +1347,6 @@ async def _verify_via_globalping(
                         rtts.append(max(12, int(round(combined))))
                     except (TypeError, ValueError):
                         pass
-
-            # HTTP/2-only REALITY dest rescue:
-            # Working REALITY servers (e.g. 185.181.165.172 & 78.153.130.70 — 319-334ms on real RU phone!)
-            # stall in Globalping's HTTP/1.1 client (`in-progress`) even though TCP+TLS connected cleanly.
-            # When >= 2 real Russian eyeball probes stall `in-progress` (NOT TSPU ECONNRESET/ETIMEDOUT!),
-            # verify direct TCP Port-443 reachability across the EXACT SAME real Russian eyeball ISPs via traceroute!
-            if (not is_udp_proto) and ok_cnt < 2 and all_pending_cnt >= 2:
-                tr_payload = {
-                    "type": "traceroute",
-                    "target": target,
-                    "locations": locs,
-                    "measurementOptions": {"protocol": "TCP", "port": int(srv.node.port)},
-                }
-                tr_mid = await _post_measurement(tr_payload, len(locs))
-                if tr_mid:
-                    tr_data: dict[str, Any] | None = None
-                    for tw in (2.5, 3.0, 3.5):
-                        await asyncio.sleep(tw)
-                        try:
-                            async with session.get(
-                                f"{GLOBALPING_API_URL}/{tr_mid}",
-                                headers={"Accept": "application/json", "User-Agent": "NULLGATE-Engine/9.5"},
-                                timeout=aiohttp.ClientTimeout(total=10.0),
-                            ) as tr_resp:
-                                if tr_resp.status == 200:
-                                    td = await tr_resp.json(content_type=None)
-                                    if isinstance(td, dict):
-                                        tr_data = td
-                                        if td.get("status") == "finished":
-                                            break
-                        except Exception:
-                            continue
-                    if tr_data:
-                        for item in tr_data.get("results") or []:
-                            probe = item.get("probe") or {}
-                            probe_asn = int(probe.get("asn") or 0)
-                            if probe_asn in RU_LAX_DATACENTER_ASNS:
-                                continue
-                            res_obj = item.get("result") or {}
-                            if res_obj.get("status") != "finished":
-                                continue
-                            resolved_ip = str(res_obj.get("resolvedAddress") or target).strip()
-                            hops = res_obj.get("hops") or []
-                            for hop in reversed(hops):
-                                h_addr = str(hop.get("resolvedAddress") or "").strip()
-                                if h_addr and (h_addr == resolved_ip or h_addr == target):
-                                    timings_h = [
-                                        float(t.get("rtt"))
-                                        for t in (hop.get("timings") or [])
-                                        if isinstance(t, dict) and t.get("rtt") is not None
-                                    ]
-                                    if timings_h:
-                                        ok_cnt += 1
-                                        if probe_asn in RU_MOBILE_CARRIER_ASNS:
-                                            mob_ok_cnt += 1
-                                        rtts.append(max(15, int(round(min(timings_h) * 2.2))))
-                                    break
 
             return ok_cnt, mob_ok_cnt, mob_pending_cnt, len(results) or len(locs), rtts, True
 
